@@ -5,86 +5,135 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-INPUT_FILE = ROOT / "data" / "pokedex_complete.csv"
+INPUT_FILE = ROOT / "data" / "processed" / "pokedex_complete.csv"
 OUTPUT_FILE = ROOT / "website" / "data" / "pokemon.json"
 
 STAT_COLUMNS = [
-    "Total",
-    "HP",
-    "Attack",
-    "Defense",
-    "Sp. Atk",
-    "Sp. Def",
-    "Speed",
+    "total",
+    "hp",
+    "attack",
+    "defense",
+    "sp_atk",
+    "sp_def",
+    "speed",
 ]
 
 
 def convert_pokemon(row):
     """Convert one consolidated CSV record into a website record."""
 
-    name = row["Name"].strip()
-    types = row["Type"].split()
-    
-    # Canonical image path, relative to the project root.
-    image_path = row["Image File Path"].strip()
+    name = row["name"].strip()
+    types = row["type"].split()
 
-    if not image_path:
-        raise ValueError(f"Missing image path for {name}")
+    pokemon_id = row["pokemon_id"].strip()
+    image_url = row["image_url"].strip()
 
-    image_file = ROOT / image_path
+    image_file_path = row["image_file_path"].strip()
+
+    # Keep local image paths for compatibility during migration.
+    if not image_file_path:
+        raise ValueError(f"Missing local image path for {name}")
+
+    image_file = ROOT / image_file_path
 
     if not image_file.is_file():
         raise FileNotFoundError(
-            f"Image not found for {name}: {image_path}"
+            f"Image not found for {name}: {image_file_path}"
         )
 
-    # Browser path, relative to website/index.html.
-    browser_image_path = f"../{Path(image_path).as_posix()}"
+    pokedex_number = int(row["pokedex_number"])
 
-    pokedex_number = int(row["Pokedex Number"])
-
-    image_number = (
-        int(float(row["Image File Number"]))
-        if row["Image File Number"].strip()
+    image_file_number = (
+        int(float(row["image_file_number"]))
+        if row["image_file_number"].strip()
         else None
     )
 
     pokemon = {
-        # Explicit identifiers
-        "Pokemon ID": row["Pokemon ID"],
-        "Pokedex Number": pokedex_number,
-        "Image File Number": image_number,
-        "Image File Path": image_path,
+        # Canonical identifiers
+        "pokemon_id": pokemon_id or None,
+        "pokedex_number": pokedex_number,
+
+        # Image information
+        "image_url": image_url or None,
+        "image_file_number": image_file_number,
+        "image_file_path": image_file_path,
 
         # Display information
+        "name": name,
+        "type_1": types[0] if types else "",
+        "type_2": types[1] if len(types) > 1 else "",
+        "number_of_types": 2 if len(types) > 1 else 1,
+
+        # Existing browser image path
+        "image": f"../{Path(image_file_path).as_posix()}",
+
+        # Backward compatibility with existing frontend
+        "Number": pokedex_number,
+        "Pokemon ID": pokemon_id,
         "Name": name,
+        "Image": f"../{Path(image_file_path).as_posix()}",
         "Type 1": types[0] if types else "",
         "Type 2": types[1] if len(types) > 1 else "",
-        "Number of Types": 2 if len(types) > 1 and types[1] else 1,
-
-        # Browser-ready image path
-        "Image": browser_image_path,
-
-        # Backward compatibility with existing frontend code
-        "Number": pokedex_number,
     }
 
+    # Pokémon stats
     for stat in STAT_COLUMNS:
         pokemon[stat] = int(row[stat])
 
-    pokemon["isMega"] = "mega" in name.casefold().split()
+    # Boolean and evolution metadata
+    boolean_fields = [
+        "is_mega",
+        "is_default_variety",
+        "is_legendary",
+        "is_mythical",
+        "is_baby",
+        "is_last_stage",
+    ]
 
-    pokemon["isAlternate"] = any(
-        marker in name
+    for field in boolean_fields:
+        value = row[field].strip().casefold()
+        pokemon[field] = value in ("true", "1")
+
+    numeric_fields = [
+        "species_id",
+        "generation_introduced",
+        "evolution_line_generation",
+        "evolution_chain_id",
+        "number_of_stages",
+        "stage",
+    ]
+
+    for field in numeric_fields:
+        value = row[field].strip()
+        pokemon[field] = int(float(value)) if value else None
+
+    text_fields = [
+        "species",
+        "region",
+        "regional_form",
+        "form",
+    ]
+
+    for field in text_fields:
+        value = row[field].strip()
+        pokemon[field] = value or None
+
+    pokemon["is_alternate"] = any(
+        marker in name.casefold()
         for marker in [
-            "Alolan",
-            "Galarian",
-            "Hisuian",
-            "Paldean",
-            "Partner",
-            "Breed",
+            "alolan",
+            "galarian",
+            "hisuian",
+            "paldean",
+            "partner",
+            "breed",
         ]
     )
+
+    # Temporary compatibility with the previous frontend.
+    pokemon["isMega"] = pokemon["is_mega"]
+    pokemon["isAlternate"] = pokemon["is_alternate"]
 
     return pokemon
 

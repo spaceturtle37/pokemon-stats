@@ -1,77 +1,108 @@
 
 import json
-import requests
 from pathlib import Path
 
+
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT_FILE = ROOT / "data" / "pokemon_evolution.json"
 
-API_URL = "https://pokeapi.co/api/v2/evolution-chain/"
+INPUT_DIR = ROOT / "data" / "raw" / "pokeapi" / "evolution-chain"
+OUTPUT_DIR = ROOT / "data" / "processed"
+OUTPUT_FILE = OUTPUT_DIR / "pokemon_evolution.json"
 
-def get_all_evolution_chains():
-    """Download all available evolution chains."""
 
-    response = requests.get(
-        API_URL,
-        params={"limit": 1000},
-        timeout=30,
+def load_evolution_chains():
+    """Load all locally cached evolution-chain responses."""
+
+    files = sorted(
+        INPUT_DIR.glob("*.json"),
+        key=lambda path: int(path.stem)
+        if path.stem.isdigit()
+        else float("inf"),
     )
-    response.raise_for_status()
 
-    return response.json()["results"]
+    if not files:
+        raise FileNotFoundError(
+            f"No evolution-chain JSON files found in {INPUT_DIR}"
+        )
+
+    chains = []
+
+    for path in files:
+        with path.open(encoding="utf-8") as file:
+            chains.append((path.stem, json.load(file)))
+
+    return chains
 
 
 def process_chain(chain, stage, records):
-    """Recursively process an evolutionary family tree."""
+    """Record every Pokémon and its evolutionary stage."""
 
     name = chain["species"]["name"]
 
     records[name] = {
-        "Stage": stage,
+        "stage": stage,
     }
 
     for evolution in chain["evolves_to"]:
         process_chain(evolution, stage + 1, records)
 
 
-def main():
-    print("Retrieving evolution chains...")
+def get_max_stage(chain, stage=1):
+    """Find the deepest stage in an evolutionary family."""
 
-    chains = get_all_evolution_chains()
+    if not chain["evolves_to"]:
+        return stage
+
+    return max(
+        get_max_stage(evolution, stage + 1)
+        for evolution in chain["evolves_to"]
+    )
+
+
+def main():
+    print("Reading locally cached evolution chains...")
+
+    chains = load_evolution_chains()
+
+    print(f"Evolution chains found: {len(chains)}")
 
     evolution_data = {}
 
-    for index, chain_reference in enumerate(chains, start=1):
-        response = requests.get(
-            chain_reference["url"],
-            timeout=30,
-        )
-        response.raise_for_status()
+    for index, (chain_id, chain_data) in enumerate(chains, start=1):
 
-        chain_data = response.json()
+        root = chain_data["chain"]
 
-        process_chain(
-            chain_data["chain"],
-            1,
-            evolution_data,
-        )
+        family_records = {}
+
+        process_chain(root, 1, family_records)
+
+        number_of_stages = get_max_stage(root)
+
+        for name, pokemon in family_records.items():
+
+            stage = pokemon["stage"]
+
+            evolution_data[name] = {
+                "evolution_chain_id": int(chain_id),
+                "number_of_stages": number_of_stages,
+                "stage": stage,
+                "is_last_stage": stage == number_of_stages,
+            }
 
         if index % 50 == 0:
             print(f"Processed {index}/{len(chains)} chains")
 
-    # Determine the maximum stage in each evolutionary family.
-    # Every branch shares the same total number of stages.
-    for pokemon in evolution_data.values():
-        pokemon["Number of Stages"] = 0
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Reconstruct family maximums from the chain traversal.
-    # Each chain is processed independently in the loop above.
+    with OUTPUT_FILE.open("w", encoding="utf-8") as file:
+        json.dump(
+            evolution_data,
+            file,
+            indent=4,
+            ensure_ascii=False,
+        )
 
-    print("Evolution data retrieved:", len(evolution_data))
-
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as file:
-        json.dump(evolution_data, file, indent=4)
-
+    print("\nEvolution data generated:", len(evolution_data))
     print("Exported:", OUTPUT_FILE)
 
 

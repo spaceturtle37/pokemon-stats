@@ -13,4 +13,5 @@ pokedex/
 Output_data/
 .vscode/settings.json
 Test/
+data/raw/
 # add any large raw files you don't want in git

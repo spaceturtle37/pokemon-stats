@@ -1,0 +1,6152 @@
+{
+    "bulbasaur": {
+        "evolution_chain_id": 1,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "ivysaur": {
+        "evolution_chain_id": 1,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "venusaur": {
+        "evolution_chain_id": 1,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "charmander": {
+        "evolution_chain_id": 2,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "charmeleon": {
+        "evolution_chain_id": 2,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "charizard": {
+        "evolution_chain_id": 2,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "squirtle": {
+        "evolution_chain_id": 3,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "wartortle": {
+        "evolution_chain_id": 3,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "blastoise": {
+        "evolution_chain_id": 3,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "caterpie": {
+        "evolution_chain_id": 4,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "metapod": {
+        "evolution_chain_id": 4,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "butterfree": {
+        "evolution_chain_id": 4,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "weedle": {
+        "evolution_chain_id": 5,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "kakuna": {
+        "evolution_chain_id": 5,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "beedrill": {
+        "evolution_chain_id": 5,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "pidgey": {
+        "evolution_chain_id": 6,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "pidgeotto": {
+        "evolution_chain_id": 6,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "pidgeot": {
+        "evolution_chain_id": 6,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "rattata": {
+        "evolution_chain_id": 7,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "raticate": {
+        "evolution_chain_id": 7,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "spearow": {
+        "evolution_chain_id": 8,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "fearow": {
+        "evolution_chain_id": 8,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "ekans": {
+        "evolution_chain_id": 9,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "arbok": {
+        "evolution_chain_id": 9,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "pichu": {
+        "evolution_chain_id": 10,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "pikachu": {
+        "evolution_chain_id": 10,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "raichu": {
+        "evolution_chain_id": 10,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "sandshrew": {
+        "evolution_chain_id": 11,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "sandslash": {
+        "evolution_chain_id": 11,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "nidoran-f": {
+        "evolution_chain_id": 12,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "nidorina": {
+        "evolution_chain_id": 12,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "nidoqueen": {
+        "evolution_chain_id": 12,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "nidoran-m": {
+        "evolution_chain_id": 13,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "nidorino": {
+        "evolution_chain_id": 13,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "nidoking": {
+        "evolution_chain_id": 13,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "cleffa": {
+        "evolution_chain_id": 14,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "clefairy": {
+        "evolution_chain_id": 14,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "clefable": {
+        "evolution_chain_id": 14,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "vulpix": {
+        "evolution_chain_id": 15,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "ninetales": {
+        "evolution_chain_id": 15,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "igglybuff": {
+        "evolution_chain_id": 16,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "jigglypuff": {
+        "evolution_chain_id": 16,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "wigglytuff": {
+        "evolution_chain_id": 16,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "zubat": {
+        "evolution_chain_id": 17,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "golbat": {
+        "evolution_chain_id": 17,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "crobat": {
+        "evolution_chain_id": 17,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "oddish": {
+        "evolution_chain_id": 18,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "gloom": {
+        "evolution_chain_id": 18,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "vileplume": {
+        "evolution_chain_id": 18,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "bellossom": {
+        "evolution_chain_id": 18,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "paras": {
+        "evolution_chain_id": 19,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "parasect": {
+        "evolution_chain_id": 19,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "venonat": {
+        "evolution_chain_id": 20,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "venomoth": {
+        "evolution_chain_id": 20,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "diglett": {
+        "evolution_chain_id": 21,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dugtrio": {
+        "evolution_chain_id": 21,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "meowth": {
+        "evolution_chain_id": 22,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "persian": {
+        "evolution_chain_id": 22,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "perrserker": {
+        "evolution_chain_id": 22,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "psyduck": {
+        "evolution_chain_id": 23,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "golduck": {
+        "evolution_chain_id": 23,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "mankey": {
+        "evolution_chain_id": 24,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "primeape": {
+        "evolution_chain_id": 24,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "annihilape": {
+        "evolution_chain_id": 24,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "growlithe": {
+        "evolution_chain_id": 25,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "arcanine": {
+        "evolution_chain_id": 25,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "poliwag": {
+        "evolution_chain_id": 26,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "poliwhirl": {
+        "evolution_chain_id": 26,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "poliwrath": {
+        "evolution_chain_id": 26,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "politoed": {
+        "evolution_chain_id": 26,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "abra": {
+        "evolution_chain_id": 27,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "kadabra": {
+        "evolution_chain_id": 27,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "alakazam": {
+        "evolution_chain_id": 27,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "machop": {
+        "evolution_chain_id": 28,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "machoke": {
+        "evolution_chain_id": 28,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "machamp": {
+        "evolution_chain_id": 28,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "bellsprout": {
+        "evolution_chain_id": 29,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "weepinbell": {
+        "evolution_chain_id": 29,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "victreebel": {
+        "evolution_chain_id": 29,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "tentacool": {
+        "evolution_chain_id": 30,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "tentacruel": {
+        "evolution_chain_id": 30,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "geodude": {
+        "evolution_chain_id": 31,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "graveler": {
+        "evolution_chain_id": 31,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "golem": {
+        "evolution_chain_id": 31,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "ponyta": {
+        "evolution_chain_id": 32,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "rapidash": {
+        "evolution_chain_id": 32,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "slowpoke": {
+        "evolution_chain_id": 33,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "slowbro": {
+        "evolution_chain_id": 33,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "slowking": {
+        "evolution_chain_id": 33,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "magnemite": {
+        "evolution_chain_id": 34,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "magneton": {
+        "evolution_chain_id": 34,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "magnezone": {
+        "evolution_chain_id": 34,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "farfetchd": {
+        "evolution_chain_id": 35,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "sirfetchd": {
+        "evolution_chain_id": 35,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "doduo": {
+        "evolution_chain_id": 36,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dodrio": {
+        "evolution_chain_id": 36,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "seel": {
+        "evolution_chain_id": 37,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dewgong": {
+        "evolution_chain_id": 37,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "grimer": {
+        "evolution_chain_id": 38,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "muk": {
+        "evolution_chain_id": 38,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "shellder": {
+        "evolution_chain_id": 39,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "cloyster": {
+        "evolution_chain_id": 39,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "gastly": {
+        "evolution_chain_id": 40,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "haunter": {
+        "evolution_chain_id": 40,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "gengar": {
+        "evolution_chain_id": 40,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "onix": {
+        "evolution_chain_id": 41,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "steelix": {
+        "evolution_chain_id": 41,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "drowzee": {
+        "evolution_chain_id": 42,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "hypno": {
+        "evolution_chain_id": 42,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "krabby": {
+        "evolution_chain_id": 43,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "kingler": {
+        "evolution_chain_id": 43,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "voltorb": {
+        "evolution_chain_id": 44,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "electrode": {
+        "evolution_chain_id": 44,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "exeggcute": {
+        "evolution_chain_id": 45,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "exeggutor": {
+        "evolution_chain_id": 45,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "cubone": {
+        "evolution_chain_id": 46,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "marowak": {
+        "evolution_chain_id": 46,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "tyrogue": {
+        "evolution_chain_id": 47,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "hitmonlee": {
+        "evolution_chain_id": 47,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "hitmonchan": {
+        "evolution_chain_id": 47,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "hitmontop": {
+        "evolution_chain_id": 47,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "lickitung": {
+        "evolution_chain_id": 48,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "lickilicky": {
+        "evolution_chain_id": 48,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "koffing": {
+        "evolution_chain_id": 49,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "weezing": {
+        "evolution_chain_id": 49,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "rhyhorn": {
+        "evolution_chain_id": 50,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "rhydon": {
+        "evolution_chain_id": 50,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "rhyperior": {
+        "evolution_chain_id": 50,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "happiny": {
+        "evolution_chain_id": 51,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "chansey": {
+        "evolution_chain_id": 51,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "blissey": {
+        "evolution_chain_id": 51,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "tangela": {
+        "evolution_chain_id": 52,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "tangrowth": {
+        "evolution_chain_id": 52,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "kangaskhan": {
+        "evolution_chain_id": 53,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "horsea": {
+        "evolution_chain_id": 54,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "seadra": {
+        "evolution_chain_id": 54,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "kingdra": {
+        "evolution_chain_id": 54,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "goldeen": {
+        "evolution_chain_id": 55,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "seaking": {
+        "evolution_chain_id": 55,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "staryu": {
+        "evolution_chain_id": 56,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "starmie": {
+        "evolution_chain_id": 56,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "mime-jr": {
+        "evolution_chain_id": 57,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "mr-mime": {
+        "evolution_chain_id": 57,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "mr-rime": {
+        "evolution_chain_id": 57,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "scyther": {
+        "evolution_chain_id": 58,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "scizor": {
+        "evolution_chain_id": 58,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "kleavor": {
+        "evolution_chain_id": 58,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "smoochum": {
+        "evolution_chain_id": 59,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "jynx": {
+        "evolution_chain_id": 59,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "elekid": {
+        "evolution_chain_id": 60,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "electabuzz": {
+        "evolution_chain_id": 60,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "electivire": {
+        "evolution_chain_id": 60,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "magby": {
+        "evolution_chain_id": 61,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "magmar": {
+        "evolution_chain_id": 61,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "magmortar": {
+        "evolution_chain_id": 61,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "pinsir": {
+        "evolution_chain_id": 62,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "tauros": {
+        "evolution_chain_id": 63,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "magikarp": {
+        "evolution_chain_id": 64,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "gyarados": {
+        "evolution_chain_id": 64,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "lapras": {
+        "evolution_chain_id": 65,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "ditto": {
+        "evolution_chain_id": 66,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "eevee": {
+        "evolution_chain_id": 67,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "vaporeon": {
+        "evolution_chain_id": 67,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "jolteon": {
+        "evolution_chain_id": 67,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "flareon": {
+        "evolution_chain_id": 67,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "espeon": {
+        "evolution_chain_id": 67,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "umbreon": {
+        "evolution_chain_id": 67,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "leafeon": {
+        "evolution_chain_id": 67,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "glaceon": {
+        "evolution_chain_id": 67,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "sylveon": {
+        "evolution_chain_id": 67,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "porygon": {
+        "evolution_chain_id": 68,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "porygon2": {
+        "evolution_chain_id": 68,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "porygon-z": {
+        "evolution_chain_id": 68,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "omanyte": {
+        "evolution_chain_id": 69,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "omastar": {
+        "evolution_chain_id": 69,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "kabuto": {
+        "evolution_chain_id": 70,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "kabutops": {
+        "evolution_chain_id": 70,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "aerodactyl": {
+        "evolution_chain_id": 71,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "munchlax": {
+        "evolution_chain_id": 72,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "snorlax": {
+        "evolution_chain_id": 72,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "articuno": {
+        "evolution_chain_id": 73,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "zapdos": {
+        "evolution_chain_id": 74,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "moltres": {
+        "evolution_chain_id": 75,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "dratini": {
+        "evolution_chain_id": 76,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dragonair": {
+        "evolution_chain_id": 76,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "dragonite": {
+        "evolution_chain_id": 76,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "mewtwo": {
+        "evolution_chain_id": 77,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "mew": {
+        "evolution_chain_id": 78,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "chikorita": {
+        "evolution_chain_id": 79,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "bayleef": {
+        "evolution_chain_id": 79,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "meganium": {
+        "evolution_chain_id": 79,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "cyndaquil": {
+        "evolution_chain_id": 80,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "quilava": {
+        "evolution_chain_id": 80,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "typhlosion": {
+        "evolution_chain_id": 80,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "totodile": {
+        "evolution_chain_id": 81,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "croconaw": {
+        "evolution_chain_id": 81,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "feraligatr": {
+        "evolution_chain_id": 81,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "sentret": {
+        "evolution_chain_id": 82,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "furret": {
+        "evolution_chain_id": 82,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "hoothoot": {
+        "evolution_chain_id": 83,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "noctowl": {
+        "evolution_chain_id": 83,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "ledyba": {
+        "evolution_chain_id": 84,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "ledian": {
+        "evolution_chain_id": 84,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "spinarak": {
+        "evolution_chain_id": 85,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "ariados": {
+        "evolution_chain_id": 85,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "chinchou": {
+        "evolution_chain_id": 86,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "lanturn": {
+        "evolution_chain_id": 86,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "togepi": {
+        "evolution_chain_id": 87,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "togetic": {
+        "evolution_chain_id": 87,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "togekiss": {
+        "evolution_chain_id": 87,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "natu": {
+        "evolution_chain_id": 88,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "xatu": {
+        "evolution_chain_id": 88,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "mareep": {
+        "evolution_chain_id": 89,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "flaaffy": {
+        "evolution_chain_id": 89,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "ampharos": {
+        "evolution_chain_id": 89,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "azurill": {
+        "evolution_chain_id": 90,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "marill": {
+        "evolution_chain_id": 90,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "azumarill": {
+        "evolution_chain_id": 90,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "bonsly": {
+        "evolution_chain_id": 91,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "sudowoodo": {
+        "evolution_chain_id": 91,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "hoppip": {
+        "evolution_chain_id": 92,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "skiploom": {
+        "evolution_chain_id": 92,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "jumpluff": {
+        "evolution_chain_id": 92,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "aipom": {
+        "evolution_chain_id": 93,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "ambipom": {
+        "evolution_chain_id": 93,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "sunkern": {
+        "evolution_chain_id": 94,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "sunflora": {
+        "evolution_chain_id": 94,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "yanma": {
+        "evolution_chain_id": 95,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "yanmega": {
+        "evolution_chain_id": 95,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "wooper": {
+        "evolution_chain_id": 96,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "quagsire": {
+        "evolution_chain_id": 96,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "clodsire": {
+        "evolution_chain_id": 96,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "murkrow": {
+        "evolution_chain_id": 97,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "honchkrow": {
+        "evolution_chain_id": 97,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "misdreavus": {
+        "evolution_chain_id": 98,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "mismagius": {
+        "evolution_chain_id": 98,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "unown": {
+        "evolution_chain_id": 99,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "wynaut": {
+        "evolution_chain_id": 100,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "wobbuffet": {
+        "evolution_chain_id": 100,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "girafarig": {
+        "evolution_chain_id": 101,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "farigiraf": {
+        "evolution_chain_id": 101,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "pineco": {
+        "evolution_chain_id": 102,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "forretress": {
+        "evolution_chain_id": 102,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "dunsparce": {
+        "evolution_chain_id": 103,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dudunsparce": {
+        "evolution_chain_id": 103,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "gligar": {
+        "evolution_chain_id": 104,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "gliscor": {
+        "evolution_chain_id": 104,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "snubbull": {
+        "evolution_chain_id": 105,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "granbull": {
+        "evolution_chain_id": 105,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "qwilfish": {
+        "evolution_chain_id": 106,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "overqwil": {
+        "evolution_chain_id": 106,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "shuckle": {
+        "evolution_chain_id": 107,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "heracross": {
+        "evolution_chain_id": 108,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "sneasel": {
+        "evolution_chain_id": 109,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "weavile": {
+        "evolution_chain_id": 109,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "sneasler": {
+        "evolution_chain_id": 109,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "teddiursa": {
+        "evolution_chain_id": 110,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "ursaring": {
+        "evolution_chain_id": 110,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "ursaluna": {
+        "evolution_chain_id": 110,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "slugma": {
+        "evolution_chain_id": 111,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "magcargo": {
+        "evolution_chain_id": 111,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "swinub": {
+        "evolution_chain_id": 112,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "piloswine": {
+        "evolution_chain_id": 112,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "mamoswine": {
+        "evolution_chain_id": 112,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "corsola": {
+        "evolution_chain_id": 113,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "cursola": {
+        "evolution_chain_id": 113,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "remoraid": {
+        "evolution_chain_id": 114,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "octillery": {
+        "evolution_chain_id": 114,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "delibird": {
+        "evolution_chain_id": 115,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "mantyke": {
+        "evolution_chain_id": 116,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "mantine": {
+        "evolution_chain_id": 116,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "skarmory": {
+        "evolution_chain_id": 117,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "houndour": {
+        "evolution_chain_id": 118,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "houndoom": {
+        "evolution_chain_id": 118,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "phanpy": {
+        "evolution_chain_id": 119,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "donphan": {
+        "evolution_chain_id": 119,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "stantler": {
+        "evolution_chain_id": 120,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "wyrdeer": {
+        "evolution_chain_id": 120,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "smeargle": {
+        "evolution_chain_id": 121,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "miltank": {
+        "evolution_chain_id": 122,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "raikou": {
+        "evolution_chain_id": 123,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "entei": {
+        "evolution_chain_id": 124,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "suicune": {
+        "evolution_chain_id": 125,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "larvitar": {
+        "evolution_chain_id": 126,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "pupitar": {
+        "evolution_chain_id": 126,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "tyranitar": {
+        "evolution_chain_id": 126,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "lugia": {
+        "evolution_chain_id": 127,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "ho-oh": {
+        "evolution_chain_id": 128,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "celebi": {
+        "evolution_chain_id": 129,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "treecko": {
+        "evolution_chain_id": 130,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "grovyle": {
+        "evolution_chain_id": 130,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "sceptile": {
+        "evolution_chain_id": 130,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "torchic": {
+        "evolution_chain_id": 131,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "combusken": {
+        "evolution_chain_id": 131,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "blaziken": {
+        "evolution_chain_id": 131,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "mudkip": {
+        "evolution_chain_id": 132,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "marshtomp": {
+        "evolution_chain_id": 132,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "swampert": {
+        "evolution_chain_id": 132,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "poochyena": {
+        "evolution_chain_id": 133,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "mightyena": {
+        "evolution_chain_id": 133,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "zigzagoon": {
+        "evolution_chain_id": 134,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "linoone": {
+        "evolution_chain_id": 134,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "obstagoon": {
+        "evolution_chain_id": 134,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "wurmple": {
+        "evolution_chain_id": 135,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "silcoon": {
+        "evolution_chain_id": 135,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "beautifly": {
+        "evolution_chain_id": 135,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "cascoon": {
+        "evolution_chain_id": 135,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "dustox": {
+        "evolution_chain_id": 135,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "lotad": {
+        "evolution_chain_id": 136,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "lombre": {
+        "evolution_chain_id": 136,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "ludicolo": {
+        "evolution_chain_id": 136,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "seedot": {
+        "evolution_chain_id": 137,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "nuzleaf": {
+        "evolution_chain_id": 137,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "shiftry": {
+        "evolution_chain_id": 137,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "taillow": {
+        "evolution_chain_id": 138,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "swellow": {
+        "evolution_chain_id": 138,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "wingull": {
+        "evolution_chain_id": 139,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "pelipper": {
+        "evolution_chain_id": 139,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "ralts": {
+        "evolution_chain_id": 140,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "kirlia": {
+        "evolution_chain_id": 140,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "gardevoir": {
+        "evolution_chain_id": 140,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "gallade": {
+        "evolution_chain_id": 140,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "surskit": {
+        "evolution_chain_id": 141,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "masquerain": {
+        "evolution_chain_id": 141,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "shroomish": {
+        "evolution_chain_id": 142,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "breloom": {
+        "evolution_chain_id": 142,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "slakoth": {
+        "evolution_chain_id": 143,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "vigoroth": {
+        "evolution_chain_id": 143,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "slaking": {
+        "evolution_chain_id": 143,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "nincada": {
+        "evolution_chain_id": 144,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "ninjask": {
+        "evolution_chain_id": 144,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "shedinja": {
+        "evolution_chain_id": 144,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "whismur": {
+        "evolution_chain_id": 145,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "loudred": {
+        "evolution_chain_id": 145,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "exploud": {
+        "evolution_chain_id": 145,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "makuhita": {
+        "evolution_chain_id": 146,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "hariyama": {
+        "evolution_chain_id": 146,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "nosepass": {
+        "evolution_chain_id": 147,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "probopass": {
+        "evolution_chain_id": 147,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "skitty": {
+        "evolution_chain_id": 148,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "delcatty": {
+        "evolution_chain_id": 148,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "sableye": {
+        "evolution_chain_id": 149,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "mawile": {
+        "evolution_chain_id": 150,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "aron": {
+        "evolution_chain_id": 151,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "lairon": {
+        "evolution_chain_id": 151,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "aggron": {
+        "evolution_chain_id": 151,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "meditite": {
+        "evolution_chain_id": 152,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "medicham": {
+        "evolution_chain_id": 152,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "electrike": {
+        "evolution_chain_id": 153,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "manectric": {
+        "evolution_chain_id": 153,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "plusle": {
+        "evolution_chain_id": 154,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "minun": {
+        "evolution_chain_id": 155,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "volbeat": {
+        "evolution_chain_id": 156,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "illumise": {
+        "evolution_chain_id": 157,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "budew": {
+        "evolution_chain_id": 158,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "roselia": {
+        "evolution_chain_id": 158,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "roserade": {
+        "evolution_chain_id": 158,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "gulpin": {
+        "evolution_chain_id": 159,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "swalot": {
+        "evolution_chain_id": 159,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "carvanha": {
+        "evolution_chain_id": 160,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "sharpedo": {
+        "evolution_chain_id": 160,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "wailmer": {
+        "evolution_chain_id": 161,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "wailord": {
+        "evolution_chain_id": 161,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "numel": {
+        "evolution_chain_id": 162,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "camerupt": {
+        "evolution_chain_id": 162,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "torkoal": {
+        "evolution_chain_id": 163,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "spoink": {
+        "evolution_chain_id": 164,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "grumpig": {
+        "evolution_chain_id": 164,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "spinda": {
+        "evolution_chain_id": 165,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "trapinch": {
+        "evolution_chain_id": 166,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "vibrava": {
+        "evolution_chain_id": 166,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "flygon": {
+        "evolution_chain_id": 166,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "cacnea": {
+        "evolution_chain_id": 167,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "cacturne": {
+        "evolution_chain_id": 167,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "swablu": {
+        "evolution_chain_id": 168,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "altaria": {
+        "evolution_chain_id": 168,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "zangoose": {
+        "evolution_chain_id": 169,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "seviper": {
+        "evolution_chain_id": 170,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "lunatone": {
+        "evolution_chain_id": 171,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "solrock": {
+        "evolution_chain_id": 172,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "barboach": {
+        "evolution_chain_id": 173,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "whiscash": {
+        "evolution_chain_id": 173,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "corphish": {
+        "evolution_chain_id": 174,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "crawdaunt": {
+        "evolution_chain_id": 174,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "baltoy": {
+        "evolution_chain_id": 175,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "claydol": {
+        "evolution_chain_id": 175,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "lileep": {
+        "evolution_chain_id": 176,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "cradily": {
+        "evolution_chain_id": 176,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "anorith": {
+        "evolution_chain_id": 177,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "armaldo": {
+        "evolution_chain_id": 177,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "feebas": {
+        "evolution_chain_id": 178,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "milotic": {
+        "evolution_chain_id": 178,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "castform": {
+        "evolution_chain_id": 179,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "kecleon": {
+        "evolution_chain_id": 180,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "shuppet": {
+        "evolution_chain_id": 181,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "banette": {
+        "evolution_chain_id": 181,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "duskull": {
+        "evolution_chain_id": 182,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dusclops": {
+        "evolution_chain_id": 182,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "dusknoir": {
+        "evolution_chain_id": 182,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "tropius": {
+        "evolution_chain_id": 183,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "chingling": {
+        "evolution_chain_id": 184,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "chimecho": {
+        "evolution_chain_id": 184,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "absol": {
+        "evolution_chain_id": 185,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "snorunt": {
+        "evolution_chain_id": 186,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "glalie": {
+        "evolution_chain_id": 186,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "froslass": {
+        "evolution_chain_id": 186,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "spheal": {
+        "evolution_chain_id": 187,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "sealeo": {
+        "evolution_chain_id": 187,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "walrein": {
+        "evolution_chain_id": 187,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "clamperl": {
+        "evolution_chain_id": 188,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "huntail": {
+        "evolution_chain_id": 188,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "gorebyss": {
+        "evolution_chain_id": 188,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "relicanth": {
+        "evolution_chain_id": 189,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "luvdisc": {
+        "evolution_chain_id": 190,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "bagon": {
+        "evolution_chain_id": 191,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "shelgon": {
+        "evolution_chain_id": 191,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "salamence": {
+        "evolution_chain_id": 191,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "beldum": {
+        "evolution_chain_id": 192,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "metang": {
+        "evolution_chain_id": 192,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "metagross": {
+        "evolution_chain_id": 192,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "regirock": {
+        "evolution_chain_id": 193,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "regice": {
+        "evolution_chain_id": 194,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "registeel": {
+        "evolution_chain_id": 195,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "latias": {
+        "evolution_chain_id": 196,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "latios": {
+        "evolution_chain_id": 197,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "kyogre": {
+        "evolution_chain_id": 198,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "groudon": {
+        "evolution_chain_id": 199,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "rayquaza": {
+        "evolution_chain_id": 200,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "jirachi": {
+        "evolution_chain_id": 201,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "deoxys": {
+        "evolution_chain_id": 202,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "turtwig": {
+        "evolution_chain_id": 203,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "grotle": {
+        "evolution_chain_id": 203,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "torterra": {
+        "evolution_chain_id": 203,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "chimchar": {
+        "evolution_chain_id": 204,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "monferno": {
+        "evolution_chain_id": 204,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "infernape": {
+        "evolution_chain_id": 204,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "piplup": {
+        "evolution_chain_id": 205,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "prinplup": {
+        "evolution_chain_id": 205,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "empoleon": {
+        "evolution_chain_id": 205,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "starly": {
+        "evolution_chain_id": 206,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "staravia": {
+        "evolution_chain_id": 206,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "staraptor": {
+        "evolution_chain_id": 206,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "bidoof": {
+        "evolution_chain_id": 207,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "bibarel": {
+        "evolution_chain_id": 207,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "kricketot": {
+        "evolution_chain_id": 208,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "kricketune": {
+        "evolution_chain_id": 208,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "shinx": {
+        "evolution_chain_id": 209,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "luxio": {
+        "evolution_chain_id": 209,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "luxray": {
+        "evolution_chain_id": 209,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "cranidos": {
+        "evolution_chain_id": 211,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "rampardos": {
+        "evolution_chain_id": 211,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "shieldon": {
+        "evolution_chain_id": 212,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "bastiodon": {
+        "evolution_chain_id": 212,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "burmy": {
+        "evolution_chain_id": 213,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "wormadam": {
+        "evolution_chain_id": 213,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "mothim": {
+        "evolution_chain_id": 213,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "combee": {
+        "evolution_chain_id": 214,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "vespiquen": {
+        "evolution_chain_id": 214,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "pachirisu": {
+        "evolution_chain_id": 215,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "buizel": {
+        "evolution_chain_id": 216,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "floatzel": {
+        "evolution_chain_id": 216,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "cherubi": {
+        "evolution_chain_id": 217,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "cherrim": {
+        "evolution_chain_id": 217,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "shellos": {
+        "evolution_chain_id": 218,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "gastrodon": {
+        "evolution_chain_id": 218,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "drifloon": {
+        "evolution_chain_id": 219,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "drifblim": {
+        "evolution_chain_id": 219,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "buneary": {
+        "evolution_chain_id": 220,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "lopunny": {
+        "evolution_chain_id": 220,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "glameow": {
+        "evolution_chain_id": 221,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "purugly": {
+        "evolution_chain_id": 221,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "stunky": {
+        "evolution_chain_id": 223,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "skuntank": {
+        "evolution_chain_id": 223,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "bronzor": {
+        "evolution_chain_id": 224,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "bronzong": {
+        "evolution_chain_id": 224,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "chatot": {
+        "evolution_chain_id": 228,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "spiritomb": {
+        "evolution_chain_id": 229,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "gible": {
+        "evolution_chain_id": 230,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "gabite": {
+        "evolution_chain_id": 230,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "garchomp": {
+        "evolution_chain_id": 230,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "riolu": {
+        "evolution_chain_id": 232,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "lucario": {
+        "evolution_chain_id": 232,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "hippopotas": {
+        "evolution_chain_id": 233,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "hippowdon": {
+        "evolution_chain_id": 233,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "skorupi": {
+        "evolution_chain_id": 234,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "drapion": {
+        "evolution_chain_id": 234,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "croagunk": {
+        "evolution_chain_id": 235,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "toxicroak": {
+        "evolution_chain_id": 235,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "carnivine": {
+        "evolution_chain_id": 236,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "finneon": {
+        "evolution_chain_id": 237,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "lumineon": {
+        "evolution_chain_id": 237,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "snover": {
+        "evolution_chain_id": 239,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "abomasnow": {
+        "evolution_chain_id": 239,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "rotom": {
+        "evolution_chain_id": 240,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "uxie": {
+        "evolution_chain_id": 241,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "mesprit": {
+        "evolution_chain_id": 242,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "azelf": {
+        "evolution_chain_id": 243,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "dialga": {
+        "evolution_chain_id": 244,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "palkia": {
+        "evolution_chain_id": 245,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "heatran": {
+        "evolution_chain_id": 246,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "regigigas": {
+        "evolution_chain_id": 247,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "giratina": {
+        "evolution_chain_id": 248,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "cresselia": {
+        "evolution_chain_id": 249,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "phione": {
+        "evolution_chain_id": 250,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "manaphy": {
+        "evolution_chain_id": 250,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "darkrai": {
+        "evolution_chain_id": 252,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "shaymin": {
+        "evolution_chain_id": 253,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "arceus": {
+        "evolution_chain_id": 254,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "victini": {
+        "evolution_chain_id": 255,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "snivy": {
+        "evolution_chain_id": 256,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "servine": {
+        "evolution_chain_id": 256,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "serperior": {
+        "evolution_chain_id": 256,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "tepig": {
+        "evolution_chain_id": 257,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "pignite": {
+        "evolution_chain_id": 257,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "emboar": {
+        "evolution_chain_id": 257,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "oshawott": {
+        "evolution_chain_id": 258,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dewott": {
+        "evolution_chain_id": 258,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "samurott": {
+        "evolution_chain_id": 258,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "patrat": {
+        "evolution_chain_id": 259,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "watchog": {
+        "evolution_chain_id": 259,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "lillipup": {
+        "evolution_chain_id": 260,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "herdier": {
+        "evolution_chain_id": 260,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "stoutland": {
+        "evolution_chain_id": 260,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "purrloin": {
+        "evolution_chain_id": 261,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "liepard": {
+        "evolution_chain_id": 261,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "pansage": {
+        "evolution_chain_id": 262,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "simisage": {
+        "evolution_chain_id": 262,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "pansear": {
+        "evolution_chain_id": 263,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "simisear": {
+        "evolution_chain_id": 263,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "panpour": {
+        "evolution_chain_id": 264,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "simipour": {
+        "evolution_chain_id": 264,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "munna": {
+        "evolution_chain_id": 265,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "musharna": {
+        "evolution_chain_id": 265,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "pidove": {
+        "evolution_chain_id": 266,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "tranquill": {
+        "evolution_chain_id": 266,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "unfezant": {
+        "evolution_chain_id": 266,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "blitzle": {
+        "evolution_chain_id": 267,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "zebstrika": {
+        "evolution_chain_id": 267,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "roggenrola": {
+        "evolution_chain_id": 268,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "boldore": {
+        "evolution_chain_id": 268,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "gigalith": {
+        "evolution_chain_id": 268,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "woobat": {
+        "evolution_chain_id": 269,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "swoobat": {
+        "evolution_chain_id": 269,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "drilbur": {
+        "evolution_chain_id": 270,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "excadrill": {
+        "evolution_chain_id": 270,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "audino": {
+        "evolution_chain_id": 271,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "timburr": {
+        "evolution_chain_id": 272,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "gurdurr": {
+        "evolution_chain_id": 272,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "conkeldurr": {
+        "evolution_chain_id": 272,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "tympole": {
+        "evolution_chain_id": 273,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "palpitoad": {
+        "evolution_chain_id": 273,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "seismitoad": {
+        "evolution_chain_id": 273,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "throh": {
+        "evolution_chain_id": 274,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "sawk": {
+        "evolution_chain_id": 275,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "sewaddle": {
+        "evolution_chain_id": 276,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "swadloon": {
+        "evolution_chain_id": 276,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "leavanny": {
+        "evolution_chain_id": 276,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "venipede": {
+        "evolution_chain_id": 277,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "whirlipede": {
+        "evolution_chain_id": 277,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "scolipede": {
+        "evolution_chain_id": 277,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "cottonee": {
+        "evolution_chain_id": 278,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "whimsicott": {
+        "evolution_chain_id": 278,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "petilil": {
+        "evolution_chain_id": 279,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "lilligant": {
+        "evolution_chain_id": 279,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "basculin": {
+        "evolution_chain_id": 280,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "basculegion": {
+        "evolution_chain_id": 280,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "sandile": {
+        "evolution_chain_id": 281,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "krokorok": {
+        "evolution_chain_id": 281,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "krookodile": {
+        "evolution_chain_id": 281,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "darumaka": {
+        "evolution_chain_id": 282,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "darmanitan": {
+        "evolution_chain_id": 282,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "maractus": {
+        "evolution_chain_id": 283,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "dwebble": {
+        "evolution_chain_id": 284,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "crustle": {
+        "evolution_chain_id": 284,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "scraggy": {
+        "evolution_chain_id": 285,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "scrafty": {
+        "evolution_chain_id": 285,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "sigilyph": {
+        "evolution_chain_id": 286,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "yamask": {
+        "evolution_chain_id": 287,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "cofagrigus": {
+        "evolution_chain_id": 287,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "runerigus": {
+        "evolution_chain_id": 287,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "tirtouga": {
+        "evolution_chain_id": 288,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "carracosta": {
+        "evolution_chain_id": 288,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "archen": {
+        "evolution_chain_id": 289,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "archeops": {
+        "evolution_chain_id": 289,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "trubbish": {
+        "evolution_chain_id": 290,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "garbodor": {
+        "evolution_chain_id": 290,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "zorua": {
+        "evolution_chain_id": 291,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "zoroark": {
+        "evolution_chain_id": 291,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "minccino": {
+        "evolution_chain_id": 292,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "cinccino": {
+        "evolution_chain_id": 292,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "gothita": {
+        "evolution_chain_id": 293,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "gothorita": {
+        "evolution_chain_id": 293,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "gothitelle": {
+        "evolution_chain_id": 293,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "solosis": {
+        "evolution_chain_id": 294,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "duosion": {
+        "evolution_chain_id": 294,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "reuniclus": {
+        "evolution_chain_id": 294,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "ducklett": {
+        "evolution_chain_id": 295,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "swanna": {
+        "evolution_chain_id": 295,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "vanillite": {
+        "evolution_chain_id": 296,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "vanillish": {
+        "evolution_chain_id": 296,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "vanilluxe": {
+        "evolution_chain_id": 296,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "deerling": {
+        "evolution_chain_id": 297,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "sawsbuck": {
+        "evolution_chain_id": 297,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "emolga": {
+        "evolution_chain_id": 298,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "karrablast": {
+        "evolution_chain_id": 299,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "escavalier": {
+        "evolution_chain_id": 299,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "foongus": {
+        "evolution_chain_id": 300,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "amoonguss": {
+        "evolution_chain_id": 300,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "frillish": {
+        "evolution_chain_id": 301,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "jellicent": {
+        "evolution_chain_id": 301,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "alomomola": {
+        "evolution_chain_id": 302,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "joltik": {
+        "evolution_chain_id": 303,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "galvantula": {
+        "evolution_chain_id": 303,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "ferroseed": {
+        "evolution_chain_id": 304,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "ferrothorn": {
+        "evolution_chain_id": 304,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "klink": {
+        "evolution_chain_id": 305,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "klang": {
+        "evolution_chain_id": 305,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "klinklang": {
+        "evolution_chain_id": 305,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "tynamo": {
+        "evolution_chain_id": 306,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "eelektrik": {
+        "evolution_chain_id": 306,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "eelektross": {
+        "evolution_chain_id": 306,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "elgyem": {
+        "evolution_chain_id": 307,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "beheeyem": {
+        "evolution_chain_id": 307,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "litwick": {
+        "evolution_chain_id": 308,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "lampent": {
+        "evolution_chain_id": 308,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "chandelure": {
+        "evolution_chain_id": 308,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "axew": {
+        "evolution_chain_id": 309,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "fraxure": {
+        "evolution_chain_id": 309,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "haxorus": {
+        "evolution_chain_id": 309,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "cubchoo": {
+        "evolution_chain_id": 310,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "beartic": {
+        "evolution_chain_id": 310,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "cryogonal": {
+        "evolution_chain_id": 311,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "shelmet": {
+        "evolution_chain_id": 312,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "accelgor": {
+        "evolution_chain_id": 312,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "stunfisk": {
+        "evolution_chain_id": 313,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "mienfoo": {
+        "evolution_chain_id": 314,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "mienshao": {
+        "evolution_chain_id": 314,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "druddigon": {
+        "evolution_chain_id": 315,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "golett": {
+        "evolution_chain_id": 316,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "golurk": {
+        "evolution_chain_id": 316,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "pawniard": {
+        "evolution_chain_id": 317,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "bisharp": {
+        "evolution_chain_id": 317,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "kingambit": {
+        "evolution_chain_id": 317,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "bouffalant": {
+        "evolution_chain_id": 318,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "rufflet": {
+        "evolution_chain_id": 319,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "braviary": {
+        "evolution_chain_id": 319,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "vullaby": {
+        "evolution_chain_id": 320,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "mandibuzz": {
+        "evolution_chain_id": 320,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "heatmor": {
+        "evolution_chain_id": 321,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "durant": {
+        "evolution_chain_id": 322,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "deino": {
+        "evolution_chain_id": 323,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "zweilous": {
+        "evolution_chain_id": 323,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "hydreigon": {
+        "evolution_chain_id": 323,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "larvesta": {
+        "evolution_chain_id": 324,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "volcarona": {
+        "evolution_chain_id": 324,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "cobalion": {
+        "evolution_chain_id": 325,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "terrakion": {
+        "evolution_chain_id": 326,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "virizion": {
+        "evolution_chain_id": 327,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "tornadus": {
+        "evolution_chain_id": 328,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "thundurus": {
+        "evolution_chain_id": 329,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "reshiram": {
+        "evolution_chain_id": 330,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "zekrom": {
+        "evolution_chain_id": 331,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "landorus": {
+        "evolution_chain_id": 332,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "kyurem": {
+        "evolution_chain_id": 333,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "keldeo": {
+        "evolution_chain_id": 334,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "meloetta": {
+        "evolution_chain_id": 335,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "genesect": {
+        "evolution_chain_id": 336,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "chespin": {
+        "evolution_chain_id": 337,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "quilladin": {
+        "evolution_chain_id": 337,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "chesnaught": {
+        "evolution_chain_id": 337,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "fennekin": {
+        "evolution_chain_id": 338,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "braixen": {
+        "evolution_chain_id": 338,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "delphox": {
+        "evolution_chain_id": 338,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "froakie": {
+        "evolution_chain_id": 339,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "frogadier": {
+        "evolution_chain_id": 339,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "greninja": {
+        "evolution_chain_id": 339,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "bunnelby": {
+        "evolution_chain_id": 340,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "diggersby": {
+        "evolution_chain_id": 340,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "fletchling": {
+        "evolution_chain_id": 341,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "fletchinder": {
+        "evolution_chain_id": 341,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "talonflame": {
+        "evolution_chain_id": 341,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "scatterbug": {
+        "evolution_chain_id": 342,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "spewpa": {
+        "evolution_chain_id": 342,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "vivillon": {
+        "evolution_chain_id": 342,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "litleo": {
+        "evolution_chain_id": 343,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "pyroar": {
+        "evolution_chain_id": 343,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "flabebe": {
+        "evolution_chain_id": 344,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "floette": {
+        "evolution_chain_id": 344,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "florges": {
+        "evolution_chain_id": 344,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "skiddo": {
+        "evolution_chain_id": 345,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "gogoat": {
+        "evolution_chain_id": 345,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "pancham": {
+        "evolution_chain_id": 346,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "pangoro": {
+        "evolution_chain_id": 346,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "furfrou": {
+        "evolution_chain_id": 347,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "espurr": {
+        "evolution_chain_id": 348,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "meowstic": {
+        "evolution_chain_id": 348,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "honedge": {
+        "evolution_chain_id": 349,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "doublade": {
+        "evolution_chain_id": 349,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "aegislash": {
+        "evolution_chain_id": 349,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "spritzee": {
+        "evolution_chain_id": 350,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "aromatisse": {
+        "evolution_chain_id": 350,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "swirlix": {
+        "evolution_chain_id": 351,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "slurpuff": {
+        "evolution_chain_id": 351,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "inkay": {
+        "evolution_chain_id": 352,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "malamar": {
+        "evolution_chain_id": 352,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "binacle": {
+        "evolution_chain_id": 353,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "barbaracle": {
+        "evolution_chain_id": 353,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "skrelp": {
+        "evolution_chain_id": 354,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dragalge": {
+        "evolution_chain_id": 354,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "clauncher": {
+        "evolution_chain_id": 355,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "clawitzer": {
+        "evolution_chain_id": 355,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "helioptile": {
+        "evolution_chain_id": 356,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "heliolisk": {
+        "evolution_chain_id": 356,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "tyrunt": {
+        "evolution_chain_id": 357,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "tyrantrum": {
+        "evolution_chain_id": 357,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "amaura": {
+        "evolution_chain_id": 358,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "aurorus": {
+        "evolution_chain_id": 358,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "hawlucha": {
+        "evolution_chain_id": 359,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "dedenne": {
+        "evolution_chain_id": 360,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "carbink": {
+        "evolution_chain_id": 361,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "goomy": {
+        "evolution_chain_id": 362,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "sliggoo": {
+        "evolution_chain_id": 362,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "goodra": {
+        "evolution_chain_id": 362,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "klefki": {
+        "evolution_chain_id": 363,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "phantump": {
+        "evolution_chain_id": 364,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "trevenant": {
+        "evolution_chain_id": 364,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "pumpkaboo": {
+        "evolution_chain_id": 365,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "gourgeist": {
+        "evolution_chain_id": 365,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "bergmite": {
+        "evolution_chain_id": 366,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "avalugg": {
+        "evolution_chain_id": 366,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "noibat": {
+        "evolution_chain_id": 367,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "noivern": {
+        "evolution_chain_id": 367,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "xerneas": {
+        "evolution_chain_id": 368,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "yveltal": {
+        "evolution_chain_id": 369,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "zygarde": {
+        "evolution_chain_id": 370,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "diancie": {
+        "evolution_chain_id": 371,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "hoopa": {
+        "evolution_chain_id": 372,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "volcanion": {
+        "evolution_chain_id": 373,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "rowlet": {
+        "evolution_chain_id": 374,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dartrix": {
+        "evolution_chain_id": 374,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "decidueye": {
+        "evolution_chain_id": 374,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "litten": {
+        "evolution_chain_id": 375,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "torracat": {
+        "evolution_chain_id": 375,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "incineroar": {
+        "evolution_chain_id": 375,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "popplio": {
+        "evolution_chain_id": 376,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "brionne": {
+        "evolution_chain_id": 376,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "primarina": {
+        "evolution_chain_id": 376,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "pikipek": {
+        "evolution_chain_id": 377,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "trumbeak": {
+        "evolution_chain_id": 377,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "toucannon": {
+        "evolution_chain_id": 377,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "yungoos": {
+        "evolution_chain_id": 378,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "gumshoos": {
+        "evolution_chain_id": 378,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "grubbin": {
+        "evolution_chain_id": 379,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "charjabug": {
+        "evolution_chain_id": 379,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "vikavolt": {
+        "evolution_chain_id": 379,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "crabrawler": {
+        "evolution_chain_id": 380,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "crabominable": {
+        "evolution_chain_id": 380,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "oricorio": {
+        "evolution_chain_id": 381,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "cutiefly": {
+        "evolution_chain_id": 382,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "ribombee": {
+        "evolution_chain_id": 382,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "rockruff": {
+        "evolution_chain_id": 383,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "lycanroc": {
+        "evolution_chain_id": 383,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "wishiwashi": {
+        "evolution_chain_id": 384,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "mareanie": {
+        "evolution_chain_id": 385,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "toxapex": {
+        "evolution_chain_id": 385,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "mudbray": {
+        "evolution_chain_id": 386,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "mudsdale": {
+        "evolution_chain_id": 386,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "dewpider": {
+        "evolution_chain_id": 387,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "araquanid": {
+        "evolution_chain_id": 387,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "fomantis": {
+        "evolution_chain_id": 388,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "lurantis": {
+        "evolution_chain_id": 388,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "morelull": {
+        "evolution_chain_id": 389,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "shiinotic": {
+        "evolution_chain_id": 389,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "salandit": {
+        "evolution_chain_id": 390,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "salazzle": {
+        "evolution_chain_id": 390,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "stufful": {
+        "evolution_chain_id": 391,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "bewear": {
+        "evolution_chain_id": 391,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "bounsweet": {
+        "evolution_chain_id": 392,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "steenee": {
+        "evolution_chain_id": 392,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "tsareena": {
+        "evolution_chain_id": 392,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "comfey": {
+        "evolution_chain_id": 393,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "oranguru": {
+        "evolution_chain_id": 394,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "passimian": {
+        "evolution_chain_id": 395,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "wimpod": {
+        "evolution_chain_id": 396,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "golisopod": {
+        "evolution_chain_id": 396,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "sandygast": {
+        "evolution_chain_id": 397,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "palossand": {
+        "evolution_chain_id": 397,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "pyukumuku": {
+        "evolution_chain_id": 398,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "type-null": {
+        "evolution_chain_id": 399,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "silvally": {
+        "evolution_chain_id": 399,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "minior": {
+        "evolution_chain_id": 400,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "komala": {
+        "evolution_chain_id": 401,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "turtonator": {
+        "evolution_chain_id": 402,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "togedemaru": {
+        "evolution_chain_id": 403,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "mimikyu": {
+        "evolution_chain_id": 404,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "bruxish": {
+        "evolution_chain_id": 405,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "drampa": {
+        "evolution_chain_id": 406,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "dhelmise": {
+        "evolution_chain_id": 407,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "jangmo-o": {
+        "evolution_chain_id": 408,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "hakamo-o": {
+        "evolution_chain_id": 408,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "kommo-o": {
+        "evolution_chain_id": 408,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "tapu-koko": {
+        "evolution_chain_id": 409,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "tapu-lele": {
+        "evolution_chain_id": 410,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "tapu-bulu": {
+        "evolution_chain_id": 411,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "tapu-fini": {
+        "evolution_chain_id": 412,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "cosmog": {
+        "evolution_chain_id": 413,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "cosmoem": {
+        "evolution_chain_id": 413,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "solgaleo": {
+        "evolution_chain_id": 413,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "lunala": {
+        "evolution_chain_id": 413,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "nihilego": {
+        "evolution_chain_id": 414,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "buzzwole": {
+        "evolution_chain_id": 415,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "pheromosa": {
+        "evolution_chain_id": 416,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "xurkitree": {
+        "evolution_chain_id": 417,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "celesteela": {
+        "evolution_chain_id": 418,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "kartana": {
+        "evolution_chain_id": 419,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "guzzlord": {
+        "evolution_chain_id": 420,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "necrozma": {
+        "evolution_chain_id": 421,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "magearna": {
+        "evolution_chain_id": 422,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "marshadow": {
+        "evolution_chain_id": 423,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "poipole": {
+        "evolution_chain_id": 424,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "naganadel": {
+        "evolution_chain_id": 424,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "stakataka": {
+        "evolution_chain_id": 425,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "blacephalon": {
+        "evolution_chain_id": 426,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "zeraora": {
+        "evolution_chain_id": 427,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "meltan": {
+        "evolution_chain_id": 428,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "melmetal": {
+        "evolution_chain_id": 428,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "grookey": {
+        "evolution_chain_id": 430,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "thwackey": {
+        "evolution_chain_id": 430,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "rillaboom": {
+        "evolution_chain_id": 430,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "scorbunny": {
+        "evolution_chain_id": 431,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "raboot": {
+        "evolution_chain_id": 431,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "cinderace": {
+        "evolution_chain_id": 431,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "sobble": {
+        "evolution_chain_id": 432,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "drizzile": {
+        "evolution_chain_id": 432,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "inteleon": {
+        "evolution_chain_id": 432,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "skwovet": {
+        "evolution_chain_id": 433,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "greedent": {
+        "evolution_chain_id": 433,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "rookidee": {
+        "evolution_chain_id": 434,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "corvisquire": {
+        "evolution_chain_id": 434,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "corviknight": {
+        "evolution_chain_id": 434,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "blipbug": {
+        "evolution_chain_id": 435,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dottler": {
+        "evolution_chain_id": 435,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "orbeetle": {
+        "evolution_chain_id": 435,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "nickit": {
+        "evolution_chain_id": 436,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "thievul": {
+        "evolution_chain_id": 436,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "gossifleur": {
+        "evolution_chain_id": 437,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "eldegoss": {
+        "evolution_chain_id": 437,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "wooloo": {
+        "evolution_chain_id": 438,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dubwool": {
+        "evolution_chain_id": 438,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "chewtle": {
+        "evolution_chain_id": 439,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "drednaw": {
+        "evolution_chain_id": 439,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "yamper": {
+        "evolution_chain_id": 440,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "boltund": {
+        "evolution_chain_id": 440,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "rolycoly": {
+        "evolution_chain_id": 441,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "carkol": {
+        "evolution_chain_id": 441,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "coalossal": {
+        "evolution_chain_id": 441,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "applin": {
+        "evolution_chain_id": 442,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "flapple": {
+        "evolution_chain_id": 442,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "appletun": {
+        "evolution_chain_id": 442,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "dipplin": {
+        "evolution_chain_id": 442,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "hydrapple": {
+        "evolution_chain_id": 442,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "silicobra": {
+        "evolution_chain_id": 443,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "sandaconda": {
+        "evolution_chain_id": 443,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "cramorant": {
+        "evolution_chain_id": 444,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "arrokuda": {
+        "evolution_chain_id": 445,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "barraskewda": {
+        "evolution_chain_id": 445,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "toxel": {
+        "evolution_chain_id": 446,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "toxtricity": {
+        "evolution_chain_id": 446,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "sizzlipede": {
+        "evolution_chain_id": 447,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "centiskorch": {
+        "evolution_chain_id": 447,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "clobbopus": {
+        "evolution_chain_id": 448,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "grapploct": {
+        "evolution_chain_id": 448,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "sinistea": {
+        "evolution_chain_id": 449,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "polteageist": {
+        "evolution_chain_id": 449,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "hatenna": {
+        "evolution_chain_id": 450,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "hattrem": {
+        "evolution_chain_id": 450,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "hatterene": {
+        "evolution_chain_id": 450,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "impidimp": {
+        "evolution_chain_id": 451,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "morgrem": {
+        "evolution_chain_id": 451,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "grimmsnarl": {
+        "evolution_chain_id": 451,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "milcery": {
+        "evolution_chain_id": 452,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "alcremie": {
+        "evolution_chain_id": 452,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "falinks": {
+        "evolution_chain_id": 453,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "pincurchin": {
+        "evolution_chain_id": 454,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "snom": {
+        "evolution_chain_id": 455,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "frosmoth": {
+        "evolution_chain_id": 455,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "stonjourner": {
+        "evolution_chain_id": 456,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "eiscue": {
+        "evolution_chain_id": 457,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "indeedee": {
+        "evolution_chain_id": 458,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "morpeko": {
+        "evolution_chain_id": 459,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "cufant": {
+        "evolution_chain_id": 460,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "copperajah": {
+        "evolution_chain_id": 460,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "dracozolt": {
+        "evolution_chain_id": 461,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "arctozolt": {
+        "evolution_chain_id": 462,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "dracovish": {
+        "evolution_chain_id": 463,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "arctovish": {
+        "evolution_chain_id": 464,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "duraludon": {
+        "evolution_chain_id": 465,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "archaludon": {
+        "evolution_chain_id": 465,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "dreepy": {
+        "evolution_chain_id": 466,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "drakloak": {
+        "evolution_chain_id": 466,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "dragapult": {
+        "evolution_chain_id": 466,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "zacian": {
+        "evolution_chain_id": 467,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "zamazenta": {
+        "evolution_chain_id": 468,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "eternatus": {
+        "evolution_chain_id": 469,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "kubfu": {
+        "evolution_chain_id": 470,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "urshifu": {
+        "evolution_chain_id": 470,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "zarude": {
+        "evolution_chain_id": 471,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "regieleki": {
+        "evolution_chain_id": 472,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "regidrago": {
+        "evolution_chain_id": 473,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "glastrier": {
+        "evolution_chain_id": 474,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "spectrier": {
+        "evolution_chain_id": 475,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "calyrex": {
+        "evolution_chain_id": 476,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "enamorus": {
+        "evolution_chain_id": 477,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "sprigatito": {
+        "evolution_chain_id": 478,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "floragato": {
+        "evolution_chain_id": 478,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "meowscarada": {
+        "evolution_chain_id": 478,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "fuecoco": {
+        "evolution_chain_id": 479,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "crocalor": {
+        "evolution_chain_id": 479,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "skeledirge": {
+        "evolution_chain_id": 479,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "quaxly": {
+        "evolution_chain_id": 480,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "quaxwell": {
+        "evolution_chain_id": 480,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "quaquaval": {
+        "evolution_chain_id": 480,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "lechonk": {
+        "evolution_chain_id": 481,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "oinkologne": {
+        "evolution_chain_id": 481,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "tarountula": {
+        "evolution_chain_id": 482,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "spidops": {
+        "evolution_chain_id": 482,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "nymble": {
+        "evolution_chain_id": 483,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "lokix": {
+        "evolution_chain_id": 483,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "pawmi": {
+        "evolution_chain_id": 484,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "pawmo": {
+        "evolution_chain_id": 484,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "pawmot": {
+        "evolution_chain_id": 484,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "tandemaus": {
+        "evolution_chain_id": 485,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "maushold": {
+        "evolution_chain_id": 485,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "fidough": {
+        "evolution_chain_id": 486,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dachsbun": {
+        "evolution_chain_id": 486,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "smoliv": {
+        "evolution_chain_id": 487,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "dolliv": {
+        "evolution_chain_id": 487,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "arboliva": {
+        "evolution_chain_id": 487,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "squawkabilly": {
+        "evolution_chain_id": 488,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "nacli": {
+        "evolution_chain_id": 489,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "naclstack": {
+        "evolution_chain_id": 489,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "garganacl": {
+        "evolution_chain_id": 489,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "charcadet": {
+        "evolution_chain_id": 490,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "armarouge": {
+        "evolution_chain_id": 490,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "ceruledge": {
+        "evolution_chain_id": 490,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "tadbulb": {
+        "evolution_chain_id": 491,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "bellibolt": {
+        "evolution_chain_id": 491,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "wattrel": {
+        "evolution_chain_id": 492,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "kilowattrel": {
+        "evolution_chain_id": 492,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "maschiff": {
+        "evolution_chain_id": 493,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "mabosstiff": {
+        "evolution_chain_id": 493,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "shroodle": {
+        "evolution_chain_id": 494,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "grafaiai": {
+        "evolution_chain_id": 494,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "bramblin": {
+        "evolution_chain_id": 495,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "brambleghast": {
+        "evolution_chain_id": 495,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "toedscool": {
+        "evolution_chain_id": 496,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "toedscruel": {
+        "evolution_chain_id": 496,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "klawf": {
+        "evolution_chain_id": 497,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "capsakid": {
+        "evolution_chain_id": 498,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "scovillain": {
+        "evolution_chain_id": 498,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "rellor": {
+        "evolution_chain_id": 499,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "rabsca": {
+        "evolution_chain_id": 499,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "flittle": {
+        "evolution_chain_id": 500,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "espathra": {
+        "evolution_chain_id": 500,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "tinkatink": {
+        "evolution_chain_id": 501,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "tinkatuff": {
+        "evolution_chain_id": 501,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "tinkaton": {
+        "evolution_chain_id": 501,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "wiglett": {
+        "evolution_chain_id": 502,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "wugtrio": {
+        "evolution_chain_id": 502,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "bombirdier": {
+        "evolution_chain_id": 503,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "finizen": {
+        "evolution_chain_id": 504,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "palafin": {
+        "evolution_chain_id": 504,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "varoom": {
+        "evolution_chain_id": 505,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "revavroom": {
+        "evolution_chain_id": 505,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "cyclizar": {
+        "evolution_chain_id": 506,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "orthworm": {
+        "evolution_chain_id": 507,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "glimmet": {
+        "evolution_chain_id": 508,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "glimmora": {
+        "evolution_chain_id": 508,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "greavard": {
+        "evolution_chain_id": 509,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "houndstone": {
+        "evolution_chain_id": 509,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "flamigo": {
+        "evolution_chain_id": 510,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "cetoddle": {
+        "evolution_chain_id": 511,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "cetitan": {
+        "evolution_chain_id": 511,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "veluza": {
+        "evolution_chain_id": 512,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "dondozo": {
+        "evolution_chain_id": 513,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "tatsugiri": {
+        "evolution_chain_id": 514,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "great-tusk": {
+        "evolution_chain_id": 515,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "scream-tail": {
+        "evolution_chain_id": 516,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "brute-bonnet": {
+        "evolution_chain_id": 517,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "flutter-mane": {
+        "evolution_chain_id": 518,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "slither-wing": {
+        "evolution_chain_id": 519,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "sandy-shocks": {
+        "evolution_chain_id": 520,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "iron-treads": {
+        "evolution_chain_id": 521,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "iron-bundle": {
+        "evolution_chain_id": 522,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "iron-hands": {
+        "evolution_chain_id": 523,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "iron-jugulis": {
+        "evolution_chain_id": 524,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "iron-moth": {
+        "evolution_chain_id": 525,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "iron-thorns": {
+        "evolution_chain_id": 526,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "frigibax": {
+        "evolution_chain_id": 527,
+        "number_of_stages": 3,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "arctibax": {
+        "evolution_chain_id": 527,
+        "number_of_stages": 3,
+        "stage": 2,
+        "is_last_stage": false
+    },
+    "baxcalibur": {
+        "evolution_chain_id": 527,
+        "number_of_stages": 3,
+        "stage": 3,
+        "is_last_stage": true
+    },
+    "gimmighoul": {
+        "evolution_chain_id": 528,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "gholdengo": {
+        "evolution_chain_id": 528,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "wo-chien": {
+        "evolution_chain_id": 529,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "chien-pao": {
+        "evolution_chain_id": 530,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "ting-lu": {
+        "evolution_chain_id": 531,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "chi-yu": {
+        "evolution_chain_id": 532,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "roaring-moon": {
+        "evolution_chain_id": 533,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "iron-valiant": {
+        "evolution_chain_id": 534,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "koraidon": {
+        "evolution_chain_id": 535,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "miraidon": {
+        "evolution_chain_id": 536,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "walking-wake": {
+        "evolution_chain_id": 537,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "iron-leaves": {
+        "evolution_chain_id": 538,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "poltchageist": {
+        "evolution_chain_id": 539,
+        "number_of_stages": 2,
+        "stage": 1,
+        "is_last_stage": false
+    },
+    "sinistcha": {
+        "evolution_chain_id": 539,
+        "number_of_stages": 2,
+        "stage": 2,
+        "is_last_stage": true
+    },
+    "okidogi": {
+        "evolution_chain_id": 540,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "munkidori": {
+        "evolution_chain_id": 541,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "fezandipiti": {
+        "evolution_chain_id": 542,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "ogerpon": {
+        "evolution_chain_id": 543,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "gouging-fire": {
+        "evolution_chain_id": 544,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "raging-bolt": {
+        "evolution_chain_id": 545,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "iron-crown": {
+        "evolution_chain_id": 546,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "iron-boulder": {
+        "evolution_chain_id": 547,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "terapagos": {
+        "evolution_chain_id": 548,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    },
+    "pecharunt": {
+        "evolution_chain_id": 549,
+        "number_of_stages": 1,
+        "stage": 1,
+        "is_last_stage": true
+    }
+}

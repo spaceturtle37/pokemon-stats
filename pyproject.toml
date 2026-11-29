@@ -18,4 +18,5 @@ dependencies = [
     "networkx",
     "plotly",
     "lxml",
+    "requests",
 ]
