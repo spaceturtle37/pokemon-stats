@@ -981,9 +981,7 @@ function getThreeSigmaEllipseRange(pca, axis) {
     const mean = axis === "x" ? pca.meanX : pca.meanY;
     const component = axis === "x" ? 0 : 1;
 
-    // For an orthonormal eigensystem, the marginal variance is
-    // sum(lambda_i * v_i_axis^2). The 3-sigma ellipse reaches
-    // mean +/- 3 * sqrt(that variance) on this coordinate.
+    // The outer 2D joint-confidence boundary uses the 3σ chi-square radius.
     const variance = pca.eigenpairs.reduce((sum, pair) => {
         return sum + Math.max(0, pair.value) *
             Math.pow(pair.vector[component], 2);
@@ -1511,22 +1509,22 @@ function createScatterLayout(
         },
         legend2: {
             title: { text: "6×6 PCA Projections" },
-            orientation: "h", x: 0, y: -0.22,
+            orientation: "h", x: 0, y: -0.54,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend3: {
             title: { text: "6×6 Confidence Regions" },
-            orientation: "h", x: 0, y: -0.38,
+            orientation: "h", x: 0, y: -0.70,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend4: {
             title: { text: "2×2 PCA Components · Scaled to 3σ" },
-            orientation: "h", x: 0, y: -0.54,
+            orientation: "h", x: 0, y: -0.22,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend5: {
             title: { text: "2×2 Confidence Regions" },
-            orientation: "h", x: 0, y: -0.70,
+            orientation: "h", x: 0, y: -0.38,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
 
