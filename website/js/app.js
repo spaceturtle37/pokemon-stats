@@ -264,9 +264,14 @@ function populateCheckboxGroup(containerId,options){
     allInput.addEventListener("change",()=>{inputs.slice(1).forEach(x=>x.checked=allInput.checked);updateChart();});
     inputs.slice(1).forEach(x=>x.addEventListener("change",()=>{updateAll();updateChart();}));updateAll();
 }
-function getCheckedFilterValues(id){return [...document.getElementById(id).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value).filter(x=>x!=="__all__");}
+function getCheckedFilterValues(id){
+    const inputs=[...document.getElementById(id).querySelectorAll('input[type="checkbox"]')].slice(1);
+    const checked=inputs.filter(input=>input.checked).map(input=>input.value);
+    if(checked.length===inputs.length)return [];
+    return checked.length?checked:["__none__"];
+}
 function populateCheckboxFilters(){
-    const stages=[...new Set(pokemonData.map(p=>Number(p.stage)).filter(Number.isFinite))].sort((a,b)=>a-b);
+    const stages=[...new Set(pokemonData.filter(p=>p.stage!==null&&p.stage!==undefined&&p.stage!=="").map(p=>Number(p.stage)).filter(Number.isFinite))].sort((a,b)=>a-b);
     populateCheckboxGroup("evolution-stage-filter",stages.map(stage=>({value:String(stage),label:`Stage ${stage}`})));
     populateCheckboxGroup("legendary-filter",[{value:"standard",label:"Non-legendary / non-mythical"},{value:"legendary",label:"Legendary"},{value:"mythical",label:"Mythical"}]);
     const forms=[...new Set(pokemonData.map(p=>String(p.regional_form||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -275,7 +280,7 @@ function populateCheckboxFilters(){
 function getColorCategory(p,mode,primary,secondary){
     switch(mode){
         case "type":return getDisplayType(p,primary,secondary)||"Unknown";
-        case "stage":return Number.isFinite(Number(p.stage))?`Stage ${p.stage}`:"Unknown";
+        case "stage":return p.stage!==null&&p.stage!==undefined&&p.stage!==""&&Number.isFinite(Number(p.stage))?`Stage ${p.stage}`:"Unknown";
         case "legendary":return p.is_legendary===true?"Legendary":p.is_mythical===true?"Mythical":"Standard";
         case "regional":return p.regional_form||"No regional variant";
         case "generation":return p.generation_introduced?`Generation ${p.generation_introduced}`:"Unknown";
@@ -1604,7 +1609,7 @@ function updateChart() {
     const selectedPrimary=document.getElementById("type-filter").value;
     const selectedSecondary=document.getElementById("secondary-type-filter").value;
     const colorMode=document.getElementById("color-by").value;
-    populateColorLegend(analysisData,colorMode,selectedPrimary,selectedSecondary);
+    populateColorLegend(visualData,colorMode,selectedPrimary,selectedSecondary);
 
     document.getElementById("x-axis-label").textContent = standardized
         ? `${xStat} (z-score)`
