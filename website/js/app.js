@@ -1856,9 +1856,6 @@ function resetFilters() {
         const all=root.querySelector('input[value="__all__"]');if(all){all.checked=true;all.indeterminate=false;}
     });
     document.getElementById("color-by").value="type";
-    document.getElementById("evolution-stage-filter").value = "all";
-    document.getElementById("legendary-filter").value = "all";
-    document.getElementById("regional-form-filter").value = "all";
 
     document.getElementById("min-total").value = 0;
     document.getElementById("min-total-value").textContent = "0";
