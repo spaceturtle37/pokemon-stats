@@ -247,11 +247,20 @@ function populateSelect(elementId, options, preserveDefault = false) {
 // =========================================
 
 function getDisplayType(pokemon, selectedPrimary = "all", selectedSecondary = "all") {
-    const type1=pokemon.type_1,type2=pokemon.type_2;
-    if(selectedPrimary!=="all"&&selectedSecondary!=="all")return type1===selectedPrimary?type2:type1;
-    if(selectedPrimary!=="all")return type2||type1;
-    if(selectedSecondary!=="all")return type1;
-    return type1;
+    const type1 = pokemon.type_1;
+    const type2 = pokemon.type_2;
+
+    // With both type filters active, the first selected type is the stable
+    // color category. With one active, color by the complementary type.
+    if (selectedPrimary !== "all" && selectedSecondary !== "all") {
+        return selectedPrimary;
+    }
+    const selected = selectedPrimary !== "all" ? selectedPrimary : selectedSecondary;
+    if (selected !== "all") {
+        if (type1 === selected) return type2 || type1;
+        if (type2 === selected) return type1;
+    }
+    return type1 || type2 || "Unknown";
 }
 function populateCheckboxGroup(containerId,options){
     const root=document.getElementById(containerId);root.replaceChildren();
