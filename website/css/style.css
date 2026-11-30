@@ -878,3 +878,95 @@ footer {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+
+
+/* =========================================
+   CUSTOM POKEMON TYPE VISIBILITY LEGEND
+========================================= */
+
+.pokemon-type-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 22px;
+    margin: 0 0 12px 4px;
+}
+
+.type-legend-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.type-legend-heading {
+    color: var(--muted);
+    font-family: monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+}
+
+.type-legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.type-legend-button {
+    cursor: pointer;
+    font: inherit;
+    transition: opacity 0.15s, filter 0.15s;
+}
+
+.type-legend-button.is-hidden {
+    opacity: 0.38;
+    filter: grayscale(0.8);
+    text-decoration: line-through;
+}
+
+.type-legend-button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+}
+
+/* =========================================
+   UPCOMING VISUALIZATIONS
+========================================= */
+
+.future-visualizations {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 30px;
+}
+
+.future-visualization-card {
+    padding: 18px 20px;
+    background: rgba(21, 35, 56, 0.65);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    scroll-margin-top: 18px;
+}
+
+.future-visualization-card .eyebrow {
+    margin-bottom: 5px;
+}
+
+.future-visualization-card h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.future-visualization-card p:last-child {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@media (max-width: 550px) {
+    .future-visualizations {
+        grid-template-columns: 1fr;
+    }
+}
