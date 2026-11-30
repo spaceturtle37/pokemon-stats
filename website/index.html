@@ -27,12 +27,13 @@
                 <h2>Plot Controls</h2>
                 <div class="control-group"><label for="x-axis">X Axis</label><select id="x-axis"></select></div>
                 <div class="control-group" id="y-control"><label for="y-axis">Y Axis</label><select id="y-axis"></select></div>
-                <div class="control-group"><label for="type-filter">Primary Type</label><select id="type-filter"><option value="all">All Types</option></select></div>
-                <div class="control-group"><label for="secondary-type-filter">Secondary Type</label><select id="secondary-type-filter"><option value="all">Any Secondary Type</option></select></div>
+                <div class="control-group"><label for="type-filter">Primary Type (either slot)</label><select id="type-filter"><option value="all">All Types</option></select></div>
+                <div class="control-group"><label for="secondary-type-filter">Secondary Type (either slot)</label><select id="secondary-type-filter"><option value="all">Any Type</option></select></div>
                 <div class="control-group"><label for="type-count-filter">Number of Types</label><select id="type-count-filter"><option value="all">All</option><option value="1">1 — Single Type</option><option value="2">2 — Dual Type</option></select></div>
-                <div class="control-group"><label for="evolution-stage-filter">Evolution Stage</label><select id="evolution-stage-filter"><option value="all">All Stages</option><option value="1">Stage 1</option><option value="2">Stage 2</option><option value="3">Stage 3</option></select></div>
-                <div class="control-group"><label for="legendary-filter">Legendary Status</label><select id="legendary-filter"><option value="all">All Pokémon</option><option value="legendary">Legendary only</option><option value="nonlegendary">Non-legendary</option></select></div>
-                <div class="control-group"><label for="regional-form-filter">Regional Variant</label><select id="regional-form-filter"><option value="all">All Forms</option><option value="none">No Regional Variant</option></select></div>
+                <div class="control-group"><label>Evolution Stage</label><div id="evolution-stage-filter" class="checkbox-filter"></div></div>
+                <div class="control-group"><label>Legendary Status</label><div id="legendary-filter" class="checkbox-filter"></div></div>
+                <div class="control-group"><label>Regional Variant</label><div id="regional-form-filter" class="checkbox-filter"></div></div>
+                <div class="control-group"><label for="color-by">Color Points By</label><select id="color-by"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></select></div>
                 <div class="control-group">
                     <label for="min-total">Minimum Base Total</label>
                     <input id="min-total" type="range" min="0" max="800" value="0" step="10">
