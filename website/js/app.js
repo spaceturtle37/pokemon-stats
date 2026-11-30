@@ -312,8 +312,13 @@ function populateColorLegend(data,mode,primary,secondary){
         values.forEach(value=>{const item=document.createElement(interactive?"button":"span");if(interactive){item.type="button";item.className="pokemon-type-badge type-legend-button";const hidden=hiddenPokemonTypes.has(value);item.classList.toggle("is-hidden",hidden);item.setAttribute("aria-pressed",String(!hidden));item.addEventListener("click",()=>{hiddenPokemonTypes.has(value)?hiddenPokemonTypes.delete(value):hiddenPokemonTypes.add(value);updateChart();});}else item.className="pokemon-type-badge color-category-badge";item.textContent=interactive?value.toUpperCase():value;item.style.backgroundColor=getCategoryColor(value,mode);items.appendChild(item);});
         group.append(heading,items);return group;
     };
-    if(mode==="type")root.replaceChildren(makeGroup("Visible Types",categories.filter(x=>!hiddenPokemonTypes.has(x)),true),makeGroup("Hidden Types",categories.filter(x=>hiddenPokemonTypes.has(x)),true));
-    else root.replaceChildren(makeGroup("Point Categories",categories));
+    const typeCategories=[...new Set(data.map(p=>getDisplayType(p,primary,secondary)))].sort((a,b)=>a.localeCompare(b));
+    const typeGroups=[
+        makeGroup("Visible Types",typeCategories.filter(x=>!hiddenPokemonTypes.has(x)),true),
+        makeGroup("Hidden Types",typeCategories.filter(x=>hiddenPokemonTypes.has(x)),true)
+    ];
+    if(mode==="type")root.replaceChildren(...typeGroups);
+    else root.replaceChildren(...typeGroups,makeGroup("Point Categories",categories));
     const meanKey=document.createElement("div");
     meanKey.className="mean-marker-key";
     meanKey.textContent="◆ Category mean";
@@ -1265,9 +1270,6 @@ function createPokemonTraces(visualData,xStat,yStat,statistics,standardized){
     }
     return traces;
 }
-
-// =========================================
-// HISTOGRAMS
 
 // =========================================
 // HISTOGRAMS
