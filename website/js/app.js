@@ -1428,7 +1428,7 @@ function drawMarginalHistogram(
     trace.marker = { color, line: { color: "#152338", width: 1 } };
     trace.opacity = 0.88;
 
-    const sharedMargins = { l: 55, r: 18, t: 12, b: 235 };
+    const sharedMargins = { l: 55, r: 18, t: 12, b: 285 };
     const layout = {
         autosize: true,
         paper_bgcolor: "transparent",
