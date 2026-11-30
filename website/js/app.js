@@ -2001,7 +2001,14 @@ function resetFilters() {
         const all=root.querySelector('input[value="__all__"]');if(all){all.checked=true;all.indeterminate=false;}
     });
     document.getElementById("color-by").value="type";
-    setScatterLayerMode("both");
+    scatterLayerMode = "both";
+    [["points", "points-layer-button"], ["centroids", "centroids-layer-button"], ["both", "both-layer-button"]]
+        .forEach(([mode, id]) => {
+            const button = document.getElementById(id);
+            const active = mode === "both";
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", String(active));
+        });
 
     document.getElementById("min-total").value = 0;
     document.getElementById("min-total-value").textContent = "0";
