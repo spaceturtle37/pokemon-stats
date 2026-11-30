@@ -314,6 +314,10 @@ function populateColorLegend(data,mode,primary,secondary){
     };
     if(mode==="type")root.replaceChildren(makeGroup("Visible Types",categories.filter(x=>!hiddenPokemonTypes.has(x)),true),makeGroup("Hidden Types",categories.filter(x=>hiddenPokemonTypes.has(x)),true));
     else root.replaceChildren(makeGroup("Point Categories",categories));
+    const meanKey=document.createElement("div");
+    meanKey.className="mean-marker-key";
+    meanKey.textContent="◆ Category mean";
+    root.appendChild(meanKey);
 }
 
 function getFilteredPokemon() {
@@ -1721,17 +1725,15 @@ function initializeChartInteractions(chartId) {
         if (!eventData || !eventData.points) return;
 
         const selectedIds = eventData.points
+            .filter(point => chart.data[point.curveNumber]?.meta?.traceRole === "pokemonCategory")
             .map(point => {
-
-                const custom = chart.data[point.curveNumber]
-                    ?.customdata?.[point.pointNumber];
-
-                return Array.isArray(custom)
-                    ? custom[11]
-                    : null;
+                const custom = chart.data[point.curveNumber]?.customdata?.[point.pointNumber];
+                return Array.isArray(custom) ? custom[11] : null;
             })
             .filter(Number.isInteger);
 
+        // Category-mean diamonds are visual summaries, not selectable Pokémon.
+        if (!selectedIds.length) return;
         selectedPokemonIds = new Set(selectedIds);
 
         updateChart();
