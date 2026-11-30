@@ -9,7 +9,8 @@ let palettes = {};
 // Statistical feature visibility.
 const visualFeatureVisibility = {
     linearFit: false,
-    linearFit6: false,
+    meanX: false,
+    meanY: false,
     pcaEllipse1: false,
     pcaEllipse2: false,
     pcaEllipse3: false,
@@ -126,7 +127,7 @@ function initializeDashboard() {
     populateSelect("y-axis", STAT_COLUMNS);
 
     document.getElementById("x-axis").value = "Attack";
-    document.getElementById("y-axis").value = "Speed";
+    document.getElementById("y-axis").value = "Defense";
 
     const types = Object.keys(palettes.types)
         .filter(type => type[0] === type[0].toUpperCase())
@@ -134,6 +135,10 @@ function initializeDashboard() {
 
     populateSelect("type-filter", types, true);
     populateSelect("secondary-type-filter", types);
+    populateRegionalFormFilter();
+    ["evolution-stage-filter", "legendary-filter", "regional-form-filter"].forEach(id => {
+        document.getElementById(id).addEventListener("change", updateChart);
+    });
 
     document.getElementById("secondary-type-filter").add(
         new Option("Any Secondary Type", "all"),
@@ -268,6 +273,17 @@ function getDisplayType(
 }
 
 
+function populateRegionalFormFilter() {
+    const select = document.getElementById("regional-form-filter");
+    const forms = [...new Set(pokemonData.map(p => String(p.regional_form || "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+    select.replaceChildren(
+        new Option("All Forms", "all"),
+        new Option("No Regional Variant", "none"),
+        ...forms.map(form => new Option(form, form.toLowerCase()))
+    );
+}
+
 // =========================================
 // FILTER DATA — VISUAL DATA
 // =========================================
@@ -289,6 +305,9 @@ function getFilteredPokemon() {
 
     const search = document.getElementById("search")
         .value.trim().toLowerCase();
+    const selectedStage = document.getElementById("evolution-stage-filter").value;
+    const legendaryMode = document.getElementById("legendary-filter").value;
+    const regionalForm = document.getElementById("regional-form-filter").value;
 
     return pokemonData.filter(pokemon => {
 
@@ -307,16 +326,20 @@ function getFilteredPokemon() {
         const matchesTotal =
             pokemon.total >= minTotal;
 
-        const matchesSearch =
-            pokemon.name.toLowerCase().includes(search);
+        const matchesSearch = String(pokemon.name || "").toLowerCase().includes(search);
+        const stage = Number(pokemon.stage);
+        const matchesStage = selectedStage === "all" || stage === Number(selectedStage);
+        const isLegendary = pokemon.is_legendary === true;
+        const matchesLegendary = legendaryMode === "all" ||
+            (legendaryMode === "legendary" && isLegendary) ||
+            (legendaryMode === "nonlegendary" && !isLegendary);
+        const form = String(pokemon.regional_form || "").trim().toLowerCase();
+        const matchesRegionalForm = regionalForm === "all" ||
+            (regionalForm === "none" && !form) || form === regionalForm;
 
-        return (
-            matchesPrimaryType &&
-            matchesSecondaryType &&
-            matchesTypeCount &&
-            matchesTotal &&
-            matchesSearch
-        );
+        return matchesPrimaryType && matchesSecondaryType && matchesTypeCount &&
+            matchesTotal && matchesSearch && matchesStage && matchesLegendary &&
+            matchesRegionalForm;
     });
 }
 
@@ -746,68 +769,6 @@ function getComponentProjection(
 }
 
 
-// Fit Y as a function of the other five base-stat dimensions. The
-// displayed 6D fit is the slice through the multivariate regression at the
-// reference means of the other predictors, projected onto the selected X/Y plane.
-function solveLinearSystem(matrix, vector) {
-    const a = matrix.map((row, i) => [...row, vector[i]]);
-    const n = vector.length;
-    for (let col = 0; col < n; col++) {
-        let pivot = col;
-        for (let row = col + 1; row < n; row++) {
-            if (Math.abs(a[row][col]) > Math.abs(a[pivot][col])) pivot = row;
-        }
-        if (Math.abs(a[pivot][col]) < 1e-10) return null;
-        [a[col], a[pivot]] = [a[pivot], a[col]];
-        const divisor = a[col][col];
-        for (let j = col; j <= n; j++) a[col][j] /= divisor;
-        for (let row = 0; row < n; row++) {
-            if (row === col) continue;
-            const factor = a[row][col];
-            for (let j = col; j <= n; j++) a[row][j] -= factor * a[col][j];
-        }
-    }
-    return a.map(row => row[n]);
-}
-
-function createSixDimensionalLinearFitTrace(data, xStat, yStat, statistics) {
-    if (!PCA_FEATURES.includes(yStat) || !PCA_FEATURES.includes(xStat) || xStat === yStat || data.length < 7) return null;
-    const predictors = PCA_FEATURES.filter(feature => feature !== yStat);
-    const xIndex = predictors.indexOf(xStat);
-    if (xIndex < 0) return null;
-    const rows = data.map(p => [1, ...predictors.map(feature => getStandardizedValue(p, feature, statistics)), getStandardizedValue(p, yStat, statistics)])
-        .filter(row => row.every(Number.isFinite));
-    if (rows.length <= predictors.length + 1) return null;
-    const n = predictors.length + 1;
-    const xtx = Array.from({length:n}, () => Array(n).fill(0));
-    const xty = Array(n).fill(0);
-    rows.forEach(row => {
-        for (let i=0;i<n;i++) {
-            xty[i] += row[i] * row[n];
-            for (let j=0;j<n;j++) xtx[i][j] += row[i] * row[j];
-        }
-    });
-    const beta = solveLinearSystem(xtx, xty);
-    if (!beta) return null;
-    const xValues = data.map(p => getStandardizedValue(p, xStat, statistics)).filter(Number.isFinite);
-    if (!xValues.length) return null;
-    const minX = Math.min(...xValues), maxX = Math.max(...xValues);
-    const meanX = xValues.reduce((a,b)=>a+b,0)/xValues.length;
-    // Center the displayed line at the data means; other predictors are held at their means.
-    const slope = beta[xIndex + 1];
-    const meanY = data.map(p => getStandardizedValue(p, yStat, statistics)).filter(Number.isFinite).reduce((a,b)=>a+b,0) / data.length;
-    return {
-        legend: "legend2", meta: { visualFeature: "linearFit6" },
-        x: [minX, maxX], y: [meanY + slope*(minX-meanX), meanY + slope*(maxX-meanX)],
-        mode: "lines", type: "scatter", name: "6D Linear Fit (projected)",
-        line: {color:"#FF5555", width:3, dash:"solid"}, opacity:0.9, hoverinfo:"skip"
-    };
-}
-
-// =========================================
-// PCA OVERLAY TRACES
-// =========================================
-
 function createPCAOverlayTraces(
     pca,
     xStat,
@@ -953,7 +914,7 @@ function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistic
         }
         traces.push({
             meta: { visualFeature: `pca6Ellipse${sigma}` },
-            x, y, mode: "lines", type: "scatter", legend: "legend2",
+            x, y, mode: "lines", type: "scatter", legend: "legend3",
             name: `${coverageLabels[index]} Confidence Projection`,
             line: { color: colors[index], width: 1.8, dash: dashes[index] },
             hoverinfo: "skip"
@@ -1028,7 +989,7 @@ function getThreeSigmaEllipseRange(pca, axis) {
             Math.pow(pair.vector[component], 2);
     }, 0);
 
-    const radius = 3 * Math.sqrt(Math.max(0, variance));
+    const radius = 3.4394 * Math.sqrt(Math.max(0, variance));
     const padding = Math.max(radius * 0.04, 0.05);
 
     return [mean - radius - padding, mean + radius + padding];
@@ -1108,8 +1069,8 @@ function createTwoDimensionalPCAOverlayTraces(pca) {
             y,
             mode: "lines",
             type: "scatter",
-            legend: "legend3",
-            name: `${coverageLabels[index]} Confidence Ellipse`,
+            legend: "legend5",
+            name: `${coverageLabels[index]} Confidence Region`,
             line: {
                 color: ellipseColors[index],
                 width: 1.7,
@@ -1122,7 +1083,7 @@ function createTwoDimensionalPCAOverlayTraces(pca) {
     // Principal directions of the selected 2D subsystem.
     pca.eigenpairs.forEach((pair, index) => {
 
-        const radius = 3 * Math.sqrt(Math.max(0, pair.value));
+        const radius = 3.4394 * Math.sqrt(Math.max(0, pair.value));
         if (radius <= 1e-10) return;
 
         traces.push({
@@ -1137,8 +1098,8 @@ function createTwoDimensionalPCAOverlayTraces(pca) {
             ],
             mode: "lines",
             type: "scatter",
-            legend: "legend3",
-            name: `PC${index + 1}`,
+            legend: "legend4",
+            name: `PC${index + 1} (scaled to 3σ)`,
             line: {
                 color: index === 0 ? "#FFFFFF" : "#94A3B8",
                 width: 2,
@@ -1218,6 +1179,44 @@ function getCoordinateRange(
     ];
 }
 
+
+function renderPokemonTypeLegend(visualData, selectedPrimary, selectedSecondary) {
+    const root = document.getElementById("pokemon-type-legend");
+    if (!root) return;
+    const types = [...new Set(visualData.map(p => getDisplayType(p, selectedPrimary, selectedSecondary)))].sort();
+    const makeGroup = (label, groupTypes) => {
+        const group = document.createElement("div");
+        group.className = "type-legend-group";
+        const heading = document.createElement("div");
+        heading.className = "type-legend-heading";
+        heading.textContent = label;
+        const items = document.createElement("div");
+        items.className = "type-legend-items";
+        groupTypes.forEach(type => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "pokemon-type-badge type-legend-button";
+            button.textContent = type.toUpperCase();
+            button.style.backgroundColor = palettes.types[type] || "#777777";
+            const hidden = hiddenPokemonTypes.has(type);
+            button.classList.toggle("is-hidden", hidden);
+            button.setAttribute("aria-pressed", String(!hidden));
+            button.setAttribute("aria-label", `${type}: ${hidden ? "hidden" : "visible"}. Toggle visibility`);
+            button.addEventListener("click", () => {
+                if (hiddenPokemonTypes.has(type)) hiddenPokemonTypes.delete(type);
+                else hiddenPokemonTypes.add(type);
+                updateChart();
+            });
+            items.appendChild(button);
+        });
+        group.append(heading, items);
+        return group;
+    };
+    root.replaceChildren(
+        makeGroup("Visible Types", types.filter(t => !hiddenPokemonTypes.has(t))),
+        makeGroup("Hidden Types", types.filter(t => hiddenPokemonTypes.has(t)))
+    );
+}
 
 // =========================================
 // POKEMON SCATTER TRACES
@@ -1308,9 +1307,7 @@ function createPokemonTraces(
                 type: "scatter",
 
                 name: type,
-                legend: "legend",
-
-                showlegend: includeLegend,
+                showlegend: false,
 
                 marker: {
                     color: palettes.types[type] || "#999999",
@@ -1474,39 +1471,6 @@ function createScatterLayout(
 
     const shapes = [];
 
-    const lineMeans = statistics;
-    const xMeanRaw = lineMeans[xStat]?.mean ?? 0;
-    const yMeanRaw = lineMeans[yStat]?.mean ?? 0;
-    const referenceX = standardized
-        ? (xMeanRaw - statistics[xStat].mean) / statistics[xStat].standardDeviation
-        : xMeanRaw;
-    const referenceY = standardized
-        ? (yMeanRaw - statistics[yStat].mean) / statistics[yStat].standardDeviation
-        : yMeanRaw;
-    const referenceColor = "#F59E0B";
-
-    shapes.push({
-        type: "line",
-        x0: referenceX,
-        x1: referenceX,
-        y0: 0,
-        y1: 1,
-        xref: "x",
-        yref: "paper",
-        line: { color: referenceColor, width: 1.5, dash: "dash" }
-    });
-
-    shapes.push({
-        type: "line",
-        x0: 0,
-        x1: 1,
-        y0: referenceY,
-        y1: referenceY,
-        xref: "paper",
-        yref: "y",
-        line: { color: referenceColor, width: 1.5, dash: "dash" }
-    });
-
     return {
         autosize: true,
         paper_bgcolor: "transparent",
@@ -1516,9 +1480,8 @@ function createScatterLayout(
             family: "Manrope, sans-serif"
         },
 
-        // The larger bottom margin reserves space for the three legend rows.
-        // The Y marginal histogram uses these same top/bottom values.
-        margin: { l: 55, r: 18, t: 12, b: 235, autoexpand: false },
+        // Reserve space for the five statistical legend rows.
+        margin: { l: 55, r: 18, t: 12, b: 285, autoexpand: false },
 
         xaxis: {
             title: { text: "" },
@@ -1542,30 +1505,29 @@ function createScatterLayout(
         selectdirection: "any",
 
         legend: {
-            title: { text: "Pokémon Types" },
-            orientation: "h",
-            x: 0,
-            y: -0.04,
-            bgcolor: "rgba(0,0,0,0)",
-            font: { color: "#c5d0de", size: 10 }
+            title: { text: "2×2 Subsystem · Means & Linear Fit" },
+            orientation: "h", x: 0, y: -0.06,
+            bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
-
         legend2: {
-            title: { text: "6×6 Projections" },
-            orientation: "h",
-            x: 0,
-            y: -0.23,
-            bgcolor: "rgba(0,0,0,0)",
-            font: { color: "#c5d0de", size: 10 }
+            title: { text: "6×6 PCA Projections" },
+            orientation: "h", x: 0, y: -0.22,
+            bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
-
         legend3: {
-            title: { text: "2×2 Subsystem" },
-            orientation: "h",
-            x: 0,
-            y: -0.42,
-            bgcolor: "rgba(0,0,0,0)",
-            font: { color: "#c5d0de", size: 10 }
+            title: { text: "6×6 Confidence Regions" },
+            orientation: "h", x: 0, y: -0.38,
+            bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
+        },
+        legend4: {
+            title: { text: "2×2 PCA Components · Scaled to 3σ" },
+            orientation: "h", x: 0, y: -0.54,
+            bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
+        },
+        legend5: {
+            title: { text: "2×2 Confidence Regions" },
+            orientation: "h", x: 0, y: -0.70,
+            bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
 
         hoverlabel: {
@@ -1591,24 +1553,19 @@ function getDisplayAxisRanges(data, xStat, yStat, statistics, standardized, pca2
     const xRange = getCoordinateRange(data, xStat, statistics, standardized);
     const yRange = getCoordinateRange(data, yStat, statistics, standardized);
 
-    if (pca2) {
-        let ellipseX = getThreeSigmaEllipseRange(pca2, "x");
-        let ellipseY = getThreeSigmaEllipseRange(pca2, "y");
-
-        if (!standardized) {
-            const sx = statistics[xStat];
-            const sy = statistics[yStat];
-            ellipseX = ellipseX.map(value => sx.mean + value * sx.standardDeviation);
-            ellipseY = ellipseY.map(value => sy.mean + value * sy.standardDeviation);
-        }
-
-        const projectedX = getSixDimensionalProjectionRange(pca6, xStat, statistics);
-        const projectedY = getSixDimensionalProjectionRange(pca6, yStat, statistics);
-        const expandedX = expandRangeToInclude(expandRangeToInclude(xRange, ellipseX), projectedX);
-        const expandedY = expandRangeToInclude(expandRangeToInclude(yRange, ellipseY), projectedY);
-        xRange.splice(0, 2, ...expandedX);
-        yRange.splice(0, 2, ...expandedY);
+    let ellipseX = getThreeSigmaEllipseRange(pca2, "x");
+    let ellipseY = getThreeSigmaEllipseRange(pca2, "y");
+    if (!standardized && ellipseX && ellipseY) {
+        const sx = statistics[xStat], sy = statistics[yStat];
+        ellipseX = ellipseX.map(value => sx.mean + value * sx.standardDeviation);
+        ellipseY = ellipseY.map(value => sy.mean + value * sy.standardDeviation);
     }
+    const projectedX = getSixDimensionalProjectionRange(pca6, xStat, statistics);
+    const projectedY = getSixDimensionalProjectionRange(pca6, yStat, statistics);
+    const expandedX = expandRangeToInclude(expandRangeToInclude(xRange, ellipseX), projectedX);
+    const expandedY = expandRangeToInclude(expandRangeToInclude(yRange, ellipseY), projectedY);
+    xRange.splice(0, 2, ...expandedX);
+    yRange.splice(0, 2, ...expandedY);
 
     return { xRange, yRange };
 }
@@ -1637,6 +1594,25 @@ function drawScatter(
         visualData, xStat, yStat, statistics, standardized, true
     );
 
+    const meanX = pca2?.meanX ?? 0;
+    const meanY = pca2?.meanY ?? 0;
+    const meanXValue = standardized ? meanX : statistics[xStat].mean + meanX * statistics[xStat].standardDeviation;
+    const meanYValue = standardized ? meanY : statistics[yStat].mean + meanY * statistics[yStat].standardDeviation;
+    traces.push({
+        meta: { visualFeature: "meanX" },
+        x: [meanXValue, meanXValue], y: yRange,
+        mode: "lines", type: "scatter", legend: "legend",
+        name: "Mean X", line: { color: "#F87171", width: 1.8, dash: "dash" },
+        hoverinfo: "skip"
+    });
+    traces.push({
+        meta: { visualFeature: "meanY" },
+        x: xRange, y: [meanYValue, meanYValue],
+        mode: "lines", type: "scatter", legend: "legend",
+        name: "Mean Y", line: { color: "#FB923C", width: 1.8, dash: "dash" },
+        hoverinfo: "skip"
+    });
+
     const regression = calculateLinearRegression(
         analysisData, xStat, yStat, statistics, standardized
     );
@@ -1647,7 +1623,7 @@ function drawScatter(
             : `r = ${regression.r.toFixed(3)}`;
 
         traces.push({
-            legend: "legend3",
+            legend: "legend",
             meta: { visualFeature: "linearFit" },
             x: regression.x,
             y: regression.y,
@@ -1664,8 +1640,6 @@ function drawScatter(
     // transform every PCA overlay back into the reference's original units.
     let pcaTraces = [];
     if (pca6) {
-        const fit6 = createSixDimensionalLinearFitTrace(analysisData, xStat, yStat, statistics);
-        if (fit6) pcaTraces.push(fit6);
         pcaTraces.push(...createSixDimensionalProjectedEllipseTraces(pca6, xStat, yStat, statistics));
         pcaTraces.push(...createPCAOverlayTraces(pca6, xStat, yStat, statistics));
     }
@@ -1745,7 +1719,7 @@ function updateChart() {
     if (selectedPrimary !== "all" && selectedSecondary !== "all") colorLabel = "Point colors: Complementary Type";
     else if (selectedPrimary !== "all") colorLabel = `Point colors: Other Type (if Dualtype), else ${selectedPrimary}`;
     else if (selectedSecondary !== "all") colorLabel = `Point colors: Other Type (if Dualtype), else ${selectedSecondary}`;
-    document.getElementById("color-legend-label").textContent = colorLabel;
+    renderPokemonTypeLegend(visualData, selectedPrimary, selectedSecondary);
 
     document.getElementById("x-axis-label").textContent = standardized
         ? `${xStat} (z-score)`
@@ -1986,6 +1960,9 @@ function resetFilters() {
     document.getElementById("type-filter").value = "all";
     document.getElementById("secondary-type-filter").value = "all";
     document.getElementById("type-count-filter").value = "all";
+    document.getElementById("evolution-stage-filter").value = "all";
+    document.getElementById("legendary-filter").value = "all";
+    document.getElementById("regional-form-filter").value = "all";
 
     document.getElementById("min-total").value = 0;
     document.getElementById("min-total-value").textContent = "0";
@@ -1993,7 +1970,7 @@ function resetFilters() {
     document.getElementById("search").value = "";
 
     document.getElementById("x-axis").value = "Attack";
-    document.getElementById("y-axis").value = "Speed";
+    document.getElementById("y-axis").value = "Defense";
     isStandardizedView = false;
     document.getElementById("raw-view-button").classList.add("active");
     document.getElementById("raw-view-button").setAttribute("aria-pressed", "true");
