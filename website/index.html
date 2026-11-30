@@ -55,6 +55,14 @@
                             <p id="view-description">Original Pokémon base-stat values</p>
                         </div>
                         <div class="standardization-controls">
+                            <div class="layer-display-control">
+                                <span>Show</span>
+                                <div class="view-toggle" role="group" aria-label="Scatter data layers">
+                                    <button id="points-layer-button" type="button" aria-pressed="false">Pokémon</button>
+                                    <button id="centroids-layer-button" type="button" aria-pressed="false">Centroids</button>
+                                    <button id="both-layer-button" type="button" class="active" aria-pressed="true">Both</button>
+                                </div>
+                            </div>
                             <div class="view-toggle" role="group" aria-label="Data display mode">
                                 <button id="raw-view-button" type="button" class="active" aria-pressed="true">Raw</button>
                                 <button id="standard-view-button" type="button" aria-pressed="false">Standardized</button>
