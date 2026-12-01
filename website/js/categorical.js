@@ -31,6 +31,174 @@ const CATEGORICAL_COLORS = [
 
 let categoricalPlotMode = "bubble";
 
+
+const QUANTITATIVE_STATS = {
+    Total: "total", HP: "hp", Attack: "attack", Defense: "defense",
+    "Sp. Atk": "sp_atk", "Sp. Def": "sp_def", Speed: "speed"
+};
+
+function initializeQuantitativeExplorer() {
+    const xSelect = document.getElementById("quantitative-x");
+    const ySelect = document.getElementById("quantitative-y");
+    const modeSelect = document.getElementById("quantitative-plot-type");
+    if (!xSelect || !ySelect || !modeSelect) return;
+
+    Object.keys(QUANTITATIVE_STATS).forEach(label => {
+        xSelect.add(new Option(label, label));
+        ySelect.add(new Option(label, label));
+    });
+    xSelect.value = "Attack";
+    ySelect.value = "Defense";
+    [xSelect, ySelect, modeSelect].forEach(control => control.addEventListener("change", () => {
+        renderQuantitativeExplorer(getAnalysisPokemon(getFilteredPokemon()));
+    }));
+}
+
+function normalQuantile(probability) {
+    // Peter J. Acklam's rational approximation to the inverse standard-normal CDF.
+    const a = [-39.6968302866538, 220.946098424521, -275.928510446969, 138.357751867269, -30.6647980661472, 2.50662827745924];
+    const b = [-54.4760987982241, 161.585836858041, -155.698979859887, 66.8013118877197, -13.2806815528857];
+    const c = [-0.00778489400243029, -0.322396458041136, -2.40075827716184, -2.54973253934373, 4.37466414146497, 2.93816398269878];
+    const d = [0.00778469570904146, 0.32246712907004, 2.445134137143, 3.75440866190742];
+    const low = 0.02425, high = 1 - low;
+    if (probability <= 0 || probability >= 1) return NaN;
+    if (probability < low) {
+        const q = Math.sqrt(-2 * Math.log(probability));
+        return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+            ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    }
+    if (probability > high) {
+        const q = Math.sqrt(-2 * Math.log(1 - probability));
+        return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+            ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    }
+    const q = probability - 0.5, r = q * q;
+    return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+        (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+function sampleQuantile(sorted, probability) {
+    if (!sorted.length) return NaN;
+    const position = (sorted.length - 1) * probability;
+    const lower = Math.floor(position), upper = Math.ceil(position);
+    return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
+}
+
+function renderQuantitativeExplorer(data) {
+    const chart = document.getElementById("quantitative-chart");
+    if (!chart || !window.Plotly || !data) return;
+
+    const xName = document.getElementById("quantitative-x").value;
+    const yName = document.getElementById("quantitative-y").value;
+    const xField = QUANTITATIVE_STATS[xName], yField = QUANTITATIVE_STATS[yName];
+    const mode = document.getElementById("quantitative-plot-type").value;
+    const points = data.map(p => ({ name: p.name || "Pokémon", x: Number(p[xField]), y: Number(p[yField]) }))
+        .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
+    const xs = points.map(p => p.x), ys = points.map(p => p.y);
+    const traces = [];
+    let title = xName + " vs " + yName;
+    let caption = "";
+    let xTitle = xName, yTitle = yName;
+
+    if (mode === "density") {
+        traces.push({
+            type: "histogram2dcontour", x: xs, y: ys, ncontours: 18,
+            colorscale: [[0, "#152338"], [0.35, "#247c91"], [1, "#65d6d1"]],
+            contours: { coloring: "fill", showlines: true },
+            colorbar: { title: "Density", tickfont: { color: "#c5d0de" } },
+            hovertemplate: xName + ": %{x:.1f}<br>" + yName + ": %{y:.1f}<br>Density: %{z}<extra></extra>"
+        });
+        caption = "Smoothed 2D density contours show where Pokémon are concentrated. This is useful when individual scatter points overlap heavily.";
+        title = "2D Density: " + yName + " vs " + xName;
+    } else if (mode === "histogram2d") {
+        traces.push({
+            type: "histogram2d", x: xs, y: ys, nbinsx: 24, nbinsy: 24,
+            colorscale: [[0, "#152338"], [0.35, "#247c91"], [1, "#65d6d1"]],
+            colorbar: { title: "Count", tickfont: { color: "#c5d0de" } },
+            hovertemplate: xName + " bin: %{x}<br>" + yName + " bin: %{y}<br>Pokémon: %{z}<extra></extra>"
+        });
+        caption = "Each tile counts Pokémon in an X/Y bin. Unlike a scatter plot, this makes dense regions and sparse regions easy to compare.";
+        title = "2D Histogram: " + yName + " vs " + xName;
+    } else if (mode === "qq") {
+        const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+        const standardDeviation = values => {
+            const m = mean(values);
+            return Math.sqrt(values.reduce((sum, value) => sum + (value - m) ** 2, 0) / Math.max(1, values.length - 1));
+        };
+        const qqTraces = [];
+        [[xName, xs, "#65d6d1"], [yName, ys, "#f5d66f"]].forEach(([name, values, color]) => {
+            const sorted = [...values].sort((a, b) => a - b);
+            const m = mean(sorted), sd = standardDeviation(sorted);
+            if (!sd) return;
+            const n = Math.min(100, sorted.length);
+            const theoretical = [], observed = [];
+            for (let i = 0; i < n; i++) {
+                const probability = (i + 0.5) / n;
+                theoretical.push(normalQuantile(probability));
+                observed.push((sampleQuantile(sorted, probability) - m) / sd);
+            }
+            qqTraces.push({
+                type: "scatter", mode: "markers", name,
+                x: theoretical, y: observed,
+                marker: { color, size: 6, opacity: 0.78 },
+                hovertemplate: name + "<br>Theoretical normal quantile: %{x:.2f}<br>Observed standardized quantile: %{y:.2f}<extra></extra>"
+            });
+        });
+        traces.push(...qqTraces);
+        const extent = Math.max(3, ...qqTraces.flatMap(t => [...t.x.map(Math.abs), ...t.y.map(Math.abs)]));
+        traces.push({
+            type: "scatter", mode: "lines", name: "Normal reference",
+            x: [-extent, extent], y: [-extent, extent],
+            line: { color: "#f1f5fb", dash: "dash", width: 1.5 },
+            hoverinfo: "skip"
+        });
+        title = "Normal Q–Q Plot";
+        xTitle = "Theoretical Standard-Normal Quantiles";
+        yTitle = "Observed Standardized Quantiles";
+        caption = "Each selected stat is standardized and compared with theoretical normal quantiles. Points near the dashed line are consistent with a normal marginal distribution; systematic curvature or tail departures indicate non-normality. This checks each stat separately, not whether X and Y are jointly normal.";
+    } else if (mode === "residuals") {
+        const n = points.length;
+        const meanX = xs.reduce((a, b) => a + b, 0) / n;
+        const meanY = ys.reduce((a, b) => a + b, 0) / n;
+        const varianceX = xs.reduce((sum, x) => sum + (x - meanX) ** 2, 0);
+        const slope = varianceX ? xs.reduce((sum, x, i) => sum + (x - meanX) * (ys[i] - meanY), 0) / varianceX : 0;
+        const intercept = meanY - slope * meanX;
+        const fitted = points.map(p => intercept + slope * p.x);
+        const residuals = points.map((p, i) => p.y - fitted[i]);
+        traces.push({
+            type: "scatter", mode: "markers", name: "Pokémon",
+            x: fitted, y: residuals,
+            text: points.map(p => p.name),
+            marker: { color: "#65d6d1", size: 7, opacity: 0.7 },
+            hovertemplate: "%{text}<br>Fitted: %{x:.2f}<br>Residual: %{y:.2f}<extra></extra>"
+        });
+        const minFit = Math.min(...fitted), maxFit = Math.max(...fitted);
+        traces.push({ type: "scatter", mode: "lines", name: "Zero residual", x: [minFit, maxFit], y: [0, 0], line: { color: "#f5d66f", dash: "dash" }, hoverinfo: "skip" });
+        title = "Residuals vs Fitted: " + yName + " ~ " + xName;
+        xTitle = "Fitted " + yName;
+        yTitle = "Residual (" + yName + ")";
+        caption = "Residuals from the least-squares linear fit of " + yName + " on " + xName + ". Look for random scatter around zero; curves suggest nonlinearity and changing vertical spread suggests non-constant variance.";
+    } else {
+        traces.push({
+            type: "scatter", mode: "markers", name: "Pokémon",
+            x: xs, y: ys, text: points.map(p => p.name),
+            marker: { color: "#65d6d1", size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } },
+            hovertemplate: "%{text}<br>" + xName + ": %{x}<br>" + yName + ": %{y}<extra></extra>"
+        });
+        title = yName + " vs " + xName;
+        caption = "Each point is one Pokémon. This view is useful for inspecting the relationship, clusters, outliers, and possible nonlinear patterns.";
+    }
+
+    const layout = categoricalBaseLayout(xTitle, yTitle);
+    layout.margin = { l: 78, r: 35, t: 25, b: 75 };
+    layout.showlegend = true;
+    layout.legend = { orientation: "h", y: -0.2, font: { color: "#c5d0de" } };
+    document.getElementById("quantitative-chart-title").textContent = title;
+    document.getElementById("quantitative-population").textContent = points.length.toLocaleString() + " Pokémon";
+    document.getElementById("quantitative-chart-caption").textContent = caption;
+    Plotly.react(chart, traces, layout, { responsive: true, displaylogo: false });
+}
+
 function initializeCategoricalExplorer() {
     const plotSelect = document.getElementById("categorical-plot-type");
     const xSelect = document.getElementById("categorical-x");
@@ -61,6 +229,7 @@ function initializeCategoricalExplorer() {
     metricSelect.addEventListener("change", () => renderCategoricalExplorer(getAnalysisPokemon(getFilteredPokemon())));
 
     initializeMixedExplorer();
+    initializeQuantitativeExplorer();
     syncCategoricalControls();
 }
 
@@ -506,5 +675,6 @@ function renderMixedExplorer(data) {
 
 function updateCategoricalExplorer(data) {
     renderCategoricalExplorer(data);
+    renderQuantitativeExplorer(data);
     renderMixedExplorer(data);
 }
