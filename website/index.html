@@ -73,7 +73,7 @@
                     <div class="control-group"><label for="x-axis">X Axis</label><select id="x-axis"></select></div>
                     <div class="control-group" id="y-control"><label for="y-axis">Y Axis</label><select id="y-axis"></select></div>
                     <div class="control-group"><label for="color-by">Color Points By</label><select id="color-by"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></select></div>
-                    <div class="control-group"><label for="quantitative-plot-type">Visualization</label><select id="quantitative-plot-type"><option value="marginal">Scatter with Marginal Histograms</option><option value="scatter">Scatter Only</option><option value="density">2D Density Contours</option><option value="histogram2d">2D Histogram</option><option value="residuals">Residuals vs Fitted</option><option value="qq">Normal Q–Q Comparison</option></select></div>
+                    <div class="control-group"><label for="quantitative-plot-type">Visualization</label><select id="quantitative-plot-type"><option value="marginal">Scatter with Marginal Histograms</option><option value="scatter">Scatter Only</option><option value="density">2D Density Contours</option><option value="histogram2d">2D Histogram</option><option value="residuals">Regression + Residuals</option></select></div>
                 </div>
                 
                 <div id="color-category-legend" class="color-category-legend" aria-label="Point color categories"></div>
@@ -118,6 +118,11 @@
                     <div id="quantitative-chart-panel" class="categorical-chart-panel quantitative-alternate-view">
                         <div class="categorical-chart-heading"><div><p class="eyebrow">QUANTITATIVE RELATIONSHIP</p><h3 id="quantitative-chart-title">Defense vs Attack</h3></div><span id="quantitative-population" class="population-fraction">— Pokémon</span></div>
                         <div id="quantitative-chart" class="categorical-chart" role="img" aria-label="Interactive quantitative data visualization"></div>
+                        <div id="residual-diagnostic-view" class="residual-diagnostic-view" hidden>
+                            <div class="residual-toggle-row"><span>Residual segments from observed points to the fitted line</span><button id="residual-segments-toggle" type="button" class="active" aria-pressed="true">Hide residual segments</button></div>
+                            <div id="residual-original-chart" class="residual-diagnostic-chart" role="img" aria-label="Original scatter plot with linear fit and optional residual segments"></div>
+                            <div id="residual-vs-x-chart" class="residual-diagnostic-chart residual-bottom-chart" role="img" aria-label="Residuals plotted against the original X variable"></div>
+                        </div>
                         <p class="chart-caption" id="quantitative-chart-caption">Each point is one Pokémon.</p>
                     </div>
                 </section>
