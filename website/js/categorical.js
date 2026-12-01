@@ -287,6 +287,8 @@ function renderCategoricalExplorer(data) {
     } else {
         const xValues = categoricalSort(new Set(data.map(p => categoricalValue(p, xKey))), xKey, data);
         const yValues = categoricalSort(new Set(data.map(p => categoricalValue(p, yKey))), yKey, data);
+        const dualTypeAxes = (xKey === "type_1" || xKey === "type_2")
+            && (yKey === "type_1" || yKey === "type_2");
         const counts = new Map();
         data.forEach(pokemon => {
             const x = categoricalValue(pokemon, xKey);
@@ -330,8 +332,6 @@ function renderCategoricalExplorer(data) {
             caption = "Each bar is an X category, subdivided by Y category. Choose counts or percentages within each X category.";
         } else {
             const xs = [], ys = [], sizes = [], hover = [], pairColors = [];
-            const dualTypeAxes = (xKey === "type_1" || xKey === "type_2")
-                && (yKey === "type_1" || yKey === "type_2");
             xValues.forEach(x => yValues.forEach(y => {
                 const count = counts.get(JSON.stringify([x, y])) || 0;
                 if (!count) return;
