@@ -172,8 +172,12 @@ function hslToHex({ h, s, l }) {
     return "#" + rgb.map(channel => Math.round((channel + m) * 255).toString(16).padStart(2, "0")).join("");
 }
 
+function categoricalTypeBase(type) {
+    return palettes?.types?.[type] || palettes?.types?.[String(type).toLowerCase()] || "#888888";
+}
+
 function categoricalTypeColor(type, otherValue, otherValues) {
-    const base = palettes?.types?.[type] || palettes?.types?.[String(type).toLowerCase()] || "#888888";
+    const base = categoricalTypeBase(type);
     const hsl = hexToHsl(base);
     const index = Math.max(0, otherValues.indexOf(String(otherValue)));
     const steps = Math.max(1, otherValues.length - 1);
@@ -217,7 +221,7 @@ function renderCategoricalExplorer(data) {
         const statKey = yKey.startsWith("stat:") ? yKey.slice(5) : "Total";
         const statField = CATEGORICAL_STATS[statKey];
         const xValues = categoricalSort(new Set(data.map(p => categoricalValue(p, xKey))), xKey, data);
-        const colors = new Map(xValues.map((value, i) => [value, CATEGORICAL_COLORS[i % CATEGORICAL_COLORS.length]]));
+        const colors = new Map(xValues.map((value, i) => [value, (xKey === "type_1" || xKey === "type_2") ? categoricalTypeBase(value) : CATEGORICAL_COLORS[i % CATEGORICAL_COLORS.length]]));
         if (mode === "box") {
             xValues.forEach(value => {
                 const group = data.filter(p => categoricalValue(p, xKey) === value);
@@ -298,7 +302,7 @@ function renderCategoricalExplorer(data) {
                 traces.push({
                     type: "bar", name: y, x: xValues,
                     y: xValues.map(x => valueAt(x, y)),
-                    marker: { color: CATEGORICAL_COLORS[index % CATEGORICAL_COLORS.length] },
+                    marker: { color: (yKey === "type_1" || yKey === "type_2") ? categoricalTypeBase(y) : CATEGORICAL_COLORS[index % CATEGORICAL_COLORS.length] },
                     hovertemplate: xLabel + ": %{x}<br>" + categoricalAxisLabel(yKey) + ": " + y + "<br>" + valueLabel + ": %{y:.1f}<extra></extra>"
                 });
             });
