@@ -205,8 +205,7 @@ function renderQuantitativeExplorer(data) {
             paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,0.25)",
             font: { family: "Manrope, sans-serif", color: "#c5d0de", size: 11 },
             margin: { l: 78, r: 30, t: 38, b: 18 },
-            showlegend: true,
-            legend: { orientation: "h", y: 1.18, x: 0, font: { color: "#c5d0de", size: 10 } },
+            showlegend: false,
             hoverlabel: { bgcolor: "#152338", bordercolor: "#65d6d1", font: { color: "#f1f5fb" } },
             xaxis: { title: "", range: lineX, gridcolor: "#29394f", zeroline: false },
             yaxis: { gridcolor: "#29394f", zeroline: false, automargin: true }
