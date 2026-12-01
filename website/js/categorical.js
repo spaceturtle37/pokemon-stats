@@ -113,7 +113,16 @@ function renderQuantitativeExplorer(data) {
         document.getElementById("quantitative-chart-title").textContent = yName + " vs " + xName;
         document.getElementById("quantitative-population").textContent = "0 Pokémon";
         document.getElementById("quantitative-chart-caption").textContent = "No Pokémon match the current filters and selection.";
-        Plotly.react(chart, [], categoricalBaseLayout(xName, yName), { responsive: true, displaylogo: false });
+        if (mode === "residuals") {
+            const empty = (message, xTitle, yTitle) => ({
+                ...categoricalBaseLayout(xTitle, yTitle),
+                annotations: [{ text: message, showarrow: false, x: 0.5, y: 0.5, xref: "paper", yref: "paper", font: { color: "#c5d0de" } }]
+            });
+            Plotly.react(document.getElementById("residual-original-chart"), [], empty("No Pokémon match the current filters", xName, yName), { responsive: true, displaylogo: false });
+            Plotly.react(document.getElementById("residual-vs-x-chart"), [], empty("No residuals to display", xName, "Residual (" + yName + ")"), { responsive: true, displaylogo: false });
+        } else {
+            Plotly.react(chart, [], categoricalBaseLayout(xName, yName), { responsive: true, displaylogo: false });
+        }
         return;
     }
     let title = xName + " vs " + yName;
@@ -149,7 +158,6 @@ function renderQuantitativeExplorer(data) {
         const fitted = points.map(p => intercept + slope * p.x);
         const residuals = points.map((p, i) => p.y - fitted[i]);
         const minX = Math.min(...xs), maxX = Math.max(...xs);
-        const minY = Math.min(...ys), maxY = Math.max(...ys);
         const lineX = minX === maxX ? [minX - 1, maxX + 1] : [minX, maxX];
         const lineY = lineX.map(x => intercept + slope * x);
         const pointColors = points.map(p => palettes?.types?.[p.pokemon.type_1] || "#65d6d1");
