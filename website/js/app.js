@@ -215,6 +215,7 @@ function initializeDashboard() {
         count: pokemonData.length
     };
 
+    initializeCategoricalExplorer();
     updateChart();
 }
 
@@ -1714,6 +1715,9 @@ function updateChart() {
 
     const visualData = getFilteredPokemon();
     const analysisData = getAnalysisPokemon(visualData);
+    if (typeof updateCategoricalExplorer === "function") {
+        updateCategoricalExplorer(analysisData);
+    }
     const fractionLabel = document.getElementById("population-fraction");
     if (fractionLabel) {
         fractionLabel.textContent = `${analysisData.length.toLocaleString()} / ${pokemonData.length.toLocaleString()} Pokémon`;
