@@ -62,6 +62,8 @@ const STAT_FIELDS = {
 };
 
 const STAT_COLUMNS = Object.keys(STAT_FIELDS);
+const STAT_DISPLAY_LABELS = { Total: "Total Stats" };
+function statDisplayLabel(stat) { return STAT_DISPLAY_LABELS[stat] || stat; }
 
 // Total is derived from the six base stats.
 // PCA itself uses only these six features.
@@ -284,7 +286,7 @@ function populateSelect(elementId, options, preserveDefault = false) {
     }
 
     options.forEach(option => {
-        const entry = new Option(option, option);
+        const entry = new Option(statDisplayLabel(option), option);
         if (elementId === "type-filter" || elementId === "secondary-type-filter") {
             const color = palettes?.types?.[option];
             if (color) {
