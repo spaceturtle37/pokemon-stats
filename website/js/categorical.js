@@ -273,20 +273,20 @@ function renderSingleVariableExplorer(data) {
          yaxis: { title: "Observed standardized quantiles", gridcolor: "#29394f" }, showlegend: false }, config);
 
     // One marker per Pokémon; a deterministic vertical jitter reveals ties.
-    const dotX = [], dotY = [], dotNames = [], dotValues = [], dotColors = [];
+    const dotX = [], dotY = [], dotNames = [], dotDetails = [], dotColors = [];
     observations.forEach((item, i) => {
         const pokemon = item.pokemon;
         dotX.push(item.value);
         dotY.push(((i * 0.61803398875) % 1 - 0.5) * 0.72);
         dotNames.push(pokemon.name || "Pokémon");
-        dotValues.push(item.value);
+        dotDetails.push([item.value, pokemon.type_1 || "Unknown", pokemon.type_2 || "—", Number(pokemon.total) || "—"]);
         dotColors.push(palettes?.types?.[pokemon.type_1] || "#65d6d1");
     });
     Plotly.react(dot, [{
         type: "scatter", mode: "markers", name: "Pokémon",
-        x: dotX, y: dotY, text: dotNames, customdata: dotValues,
+        x: dotX, y: dotY, text: dotNames, customdata: dotDetails,
         marker: { color: dotColors, size: 7, opacity: 0.78, line: { color: "#0c1422", width: 0.5 } },
-        hovertemplate: "%{text}<br>" + stat + ": %{customdata}<extra></extra>"
+        hovertemplate: "%{text}<br>" + stat + ": %{customdata[0]}<br>Types: %{customdata[1]} / %{customdata[2]}<br>Base total: %{customdata[3]}<extra></extra>"
     }], { ...base, xaxis: { title: stat, gridcolor: "#29394f" },
          yaxis: { visible: false, showgrid: false, zeroline: false, range: [-0.55, 0.55] }, showlegend: false }, config);
 
