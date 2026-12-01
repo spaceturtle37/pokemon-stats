@@ -2007,7 +2007,11 @@ function initializePokemonHoverForChart(chartId) {
         } else if (chartId === "mixed-chart") {
             coordinate.textContent = String(custom[1]) + " · " + (document.getElementById("mixed-y")?.value.replace("stat:", "") || "Stat") + ": " + custom[0];
         } else {
-            coordinate.textContent = "X: " + Number(point.x).toFixed(2) + " · Y: " + Number(point.y).toFixed(2);
+            const xLabel = document.getElementById("x-axis")?.value || "X";
+            const yLabel = chartId === "residual-vs-x-chart" ? "Residual" : (document.getElementById("y-axis")?.value || "Y");
+            const displayX = Number(point.x).toFixed(2);
+            const displayY = Number(point.y).toFixed(2);
+            coordinate.textContent = xLabel + ": " + displayX + " · " + yLabel + ": " + displayY;
         }
         info.append(heading, number, typeRow, totalLine, coordinate);
         card.append(image, info);
