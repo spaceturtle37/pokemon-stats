@@ -25,16 +25,13 @@
         </section>
         <div class="stat-lab-layout">
             <aside class="control-panel">
-                <h2>Plot Controls</h2>
-                <div class="control-group"><label for="x-axis">X Axis</label><select id="x-axis"></select></div>
-                <div class="control-group" id="y-control"><label for="y-axis">Y Axis</label><select id="y-axis"></select></div>
+                <h2>Global Filters</h2>
                 <div class="control-group"><label for="type-filter">Primary Type (either slot)</label><select id="type-filter"><option value="all">All Types</option></select></div>
                 <div class="control-group"><label for="secondary-type-filter">Secondary Type (either slot)</label><select id="secondary-type-filter"><option value="all">Any Type</option></select></div>
                 <div class="control-group"><label for="type-count-filter">Number of Types</label><select id="type-count-filter"><option value="all">All</option><option value="1">1 — Single Type</option><option value="2">2 — Dual Type</option></select></div>
                 <div class="control-group"><label>Evolution Stage</label><div id="evolution-stage-filter" class="checkbox-filter"></div></div>
                 <div class="control-group"><label>Legendary Status</label><div id="legendary-filter" class="checkbox-filter"></div></div>
                 <div class="control-group"><label>Regional Variant</label><div id="regional-form-filter" class="checkbox-filter"></div></div>
-                <div class="control-group"><label for="color-by">Color Points By</label><select id="color-by"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></select></div>
                 <div class="control-group">
                     <label for="min-total">Minimum Base Total</label>
                     <input id="min-total" type="range" min="0" max="800" value="0" step="10">
@@ -60,6 +57,8 @@
             <section id="stat-lab" class="categorical-section quantitative-legacy-section">
                 <div class="chart-heading">
                     <div><p class="eyebrow">EXPLORE THE DATA</p><h2>Stat Relationships</h2></div>
+                <div class="scatter-axis-controls"><div class="control-group"><label for="x-axis">X Axis</label><select id="x-axis"></select></div><div class="control-group" id="y-control"><label for="y-axis">Y Axis</label><select id="y-axis"></select></div><div class="control-group"><label for="color-by">Color Points By</label><select id="color-by"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></select></div></div>
+                
                     <div class="chart-heading-meta"><span id="population-fraction" class="population-fraction">— / — Pokémon</span><span class="live-tag">● LIVE DATA</span></div>
                 </div>
                 <div id="pokemon-type-legend" class="pokemon-type-legend" aria-label="Pokémon type visibility"></div>
