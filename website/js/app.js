@@ -1487,8 +1487,8 @@ function drawMarginalHistogram(
         customdata: binDetails,
         orientation: "h",
         hovertemplate: standardized
-            ? `Bin: [%{customdata[0]:.2f}, %{customdata[1]:.2f}]<br>Count: %{customdata[2]}<extra></extra>`
-            : `Bin: [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Count: %{customdata[2]}<extra></extra>`
+            ? `${stat}: [%{customdata[0]:.2f}, %{customdata[1]:.2f}]<br>Pokémon: %{customdata[2]}<extra></extra>`
+            : `${stat}: [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Pokémon: %{customdata[2]}<extra></extra>`
     };
     trace.marker = { color, line: { color: "#152338", width: 1 } };
     trace.opacity = 0.88;
