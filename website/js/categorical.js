@@ -394,14 +394,16 @@ function renderCategoricalExplorer(data) {
             layout.xaxis.tickvals = xValues.map((_, index) => index);
             layout.xaxis.ticktext = xValues;
             layout.xaxis.range = [-0.5, xValues.length - 0.5];
-            layout.xaxis.categoryarray = undefined;
+            delete layout.xaxis.categoryorder;
+            delete layout.xaxis.categoryarray;
 
             layout.yaxis.type = "linear";
             layout.yaxis.tickmode = "array";
             layout.yaxis.tickvals = yValues.map((_, index) => index);
             layout.yaxis.ticktext = yValues;
             layout.yaxis.range = [-0.5, yValues.length - 0.5];
-            layout.yaxis.categoryarray = undefined;
+            delete layout.yaxis.categoryorder;
+            delete layout.yaxis.categoryarray;
         } else {
             layout.yaxis.type = "category";
             layout.yaxis.categoryorder = "array";
