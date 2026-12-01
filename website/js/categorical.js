@@ -227,6 +227,7 @@ function renderCategoricalExplorer(data) {
     const metric = document.getElementById("categorical-metric").value;
     const mode = categoricalPlotMode;
     const xLabel = categoricalAxisLabel(xKey);
+    const yLabel = categoricalAxisLabel(yKey);
     const title = document.getElementById("categorical-chart-title");
     const population = document.getElementById("categorical-population");
     population.textContent = data.length.toLocaleString() + " Pokémon";
