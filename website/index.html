@@ -14,7 +14,7 @@
 <body>
     <header class="topbar">
         <a class="brand" href="index.html"><span class="brand-icon">P</span> POKÉMON <strong>STATS</strong></a>
-        <nav><a class="active" href="#stat-lab">Stat Lab</a><a href="#facetgrid">Facetgrid</a><a href="#pairplot">Pairplot</a></nav>
+        <nav><a class="active" href="#stat-lab">Continuous</a><a href="#categorical-explorer">Categorical</a><a href="#facetgrid">Facetgrid</a><a href="#pairplot">Pairplot</a></nav>
         <span class="top-tag">DATA PLAYGROUND</span>
     </header>
     <main>
@@ -98,6 +98,55 @@
                 </section>
                 <p class="chart-caption">Hover over points to inspect individual Pokémon. Use box or lasso selection in either scatter plot to filter both views.</p>
             </section>
+        </section>
+        <section id="categorical-explorer" class="categorical-section">
+            <div class="categorical-intro">
+                <p class="eyebrow">DISCRETE DATA ANALYSIS</p>
+                <h2>Categorical Explorer</h2>
+                <p>Explore how Pokémon are distributed across categories, and compare numeric stats between groups. This section uses the active filters and Pokémon selection from the Continuous Explorer.</p>
+            </div>
+            <div class="categorical-workspace">
+                <aside class="categorical-controls">
+                    <h3>Plot Controls</h3>
+                    <div class="control-group">
+                        <label for="categorical-plot-type">Visualization</label>
+                        <select id="categorical-plot-type">
+                            <option value="bubble">Bubble Matrix</option>
+                            <option value="heatmap">Categorical Heatmap</option>
+                            <option value="stacked">Stacked Bar Chart</option>
+                            <option value="beeswarm">Beeswarm Plot</option>
+                            <option value="box">Box Plot</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="categorical-x">X Variable</label>
+                        <select id="categorical-x"></select>
+                    </div>
+                    <div class="control-group" id="categorical-y-group">
+                        <label for="categorical-y">Y Variable</label>
+                        <select id="categorical-y"></select>
+                    </div>
+                    <div class="control-group" id="categorical-metric-group">
+                        <label for="categorical-metric">Cell / bar value</label>
+                        <select id="categorical-metric">
+                            <option value="count">Pokémon count</option>
+                            <option value="row-percent">% within X category</option>
+                        </select>
+                    </div>
+                    <p class="categorical-control-note" id="categorical-plot-note">Each bubble represents the number of Pokémon in an X/Y category combination.</p>
+                </aside>
+                <div class="categorical-chart-panel">
+                    <div class="categorical-chart-heading">
+                        <div>
+                            <p class="eyebrow">GROUPS &amp; DISTRIBUTIONS</p>
+                            <h3 id="categorical-chart-title">Evolution Stage by Evolution Line Length</h3>
+                        </div>
+                        <span id="categorical-population" class="population-fraction">— Pokémon</span>
+                    </div>
+                    <div id="categorical-chart" class="categorical-chart" role="img" aria-label="Interactive categorical data visualization"></div>
+                    <p class="chart-caption" id="categorical-chart-caption">Bubble size represents the number of Pokémon in each category combination.</p>
+                </div>
+            </div>
         </section>
         <section id="future-visualizations" class="future-visualizations" aria-label="Upcoming visualizations">
             <article id="facetgrid" class="future-visualization-card">
