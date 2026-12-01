@@ -1442,3 +1442,20 @@ footer {
 .single-categorical-section { margin-top: 28px; }
 .single-categorical-section .categorical-chart { height: 470px; }
 .pokemon-hover-card { z-index: 1000; }
+
+
+/* Different hues for choices within each global filter category. */
+#type-count-filter .filter-chip { --chip-hue: 190; }
+#evolution-stage-filter .filter-chip:nth-child(1) { --chip-hue: 205; }
+#evolution-stage-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
+#evolution-stage-filter .filter-chip:nth-child(3) { --chip-hue: 135; }
+#legendary-filter .filter-chip:nth-child(1) { --chip-hue: 195; }
+#legendary-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
+#legendary-filter .filter-chip:nth-child(3) { --chip-hue: 285; }
+#regional-form-filter .filter-chip:nth-child(1) { --chip-hue: 215; }
+#regional-form-filter .filter-chip:nth-child(2) { --chip-hue: 330; }
+#regional-form-filter .filter-chip:nth-child(3) { --chip-hue: 145; }
+#regional-form-filter .filter-chip:nth-child(4) { --chip-hue: 35; }
+#regional-form-filter .filter-chip:nth-child(5) { --chip-hue: 265; }
+#regional-form-filter .filter-chip:nth-child(6) { --chip-hue: 185; }
+#regional-form-filter .filter-chip:nth-child(7) { --chip-hue: 5; }
