@@ -14,7 +14,7 @@
 <body>
     <header class="topbar">
         <a class="brand" href="index.html"><span class="brand-icon">P</span> POKÉMON <strong>STATS</strong></a>
-        <nav><a class="active" href="#stat-lab">Continuous</a><a href="#quantitative-explorer">Quantitative</a><a href="#categorical-explorer">Categorical</a><a href="#mixed-explorer">Mixed Variables</a><a href="#facetgrid">Facetgrid</a><a href="#pairplot">Pairplot</a></nav>
+        <nav><a href="#single-variable-explorer">Single Variable</a><a href="#quantitative-explorer">Two Quantitative</a><a href="#categorical-explorer">Two Categorical</a><a href="#mixed-explorer">Two Mixed</a></nav>
         <span class="top-tag">DATA PLAYGROUND</span>
     </header>
     <main>
@@ -23,7 +23,7 @@
             <h1>Welcome to the <span>Stat Lab.</span></h1>
             <p>Explore Pokémon statistics, discover patterns, and experiment with interactive visualizations.</p>
         </section>
-        <section id="stat-lab" class="workspace">
+        <div class="stat-lab-layout">
             <aside class="control-panel">
                 <h2>Plot Controls</h2>
                 <div class="control-group"><label for="x-axis">X Axis</label><select id="x-axis"></select></div>
@@ -43,7 +43,21 @@
                 <div class="control-group"><label for="search">Find Pokémon</label><input id="search" type="search" placeholder="Search Pokémon..."></div>
                 <button id="reset-button" type="button">Reset Filters</button>
             </aside>
-            <section class="chart-panel">
+            <div class="analysis-content">
+            <section id="single-variable-explorer" class="categorical-section single-variable-section">
+                <div class="categorical-intro"><p class="eyebrow">ONE-DIMENSIONAL ANALYSIS</p><h2>Single-Variable Explorer</h2><p>Inspect the distribution of one Pokémon statistic using a histogram and a normal Q–Q plot. Both views use the same selected variable and active global filters.</p></div>
+                <div class="categorical-workspace single-variable-workspace">
+                    <aside class="categorical-controls"><h3>Plot Controls</h3><div class="control-group"><label for="single-variable-stat">Quantitative Variable</label><select id="single-variable-stat"></select></div><p class="categorical-control-note">The histogram shows the observed distribution. The Q–Q plot compares its quantiles with a normal distribution; points near the reference line indicate approximate normality.</p></aside>
+                    <div class="single-variable-charts"><div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">DISTRIBUTION</p><h3 id="single-histogram-title">Total Distribution</h3></div><span id="single-variable-population" class="population-fraction">— Pokémon</span></div><div id="single-histogram-chart" class="categorical-chart" role="img" aria-label="Histogram of selected Pokémon statistic"></div></div><div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">NORMALITY</p><h3>Normal Q–Q Plot</h3></div></div><div id="single-qq-chart" class="categorical-chart" role="img" aria-label="Normal quantile-quantile plot"></div></div></div>
+                </div>
+            </section>
+        <section id="quantitative-explorer" class="categorical-section">
+            <div class="categorical-intro">
+                <p class="eyebrow">QUANTITATIVE DATA ANALYSIS</p>
+                <h2>Two Quantitative Variables</h2>
+                <p>Explore relationships between two numerical stats. Compare individual observations, density, residual patterns, and regression diagnostics. The advanced scatter view below retains its filters, regression, PCA, and selection tools.</p>
+            </div>
+            <section id="stat-lab" class="categorical-section quantitative-legacy-section">
                 <div class="chart-heading">
                     <div><p class="eyebrow">EXPLORE THE DATA</p><h2>Stat Relationships</h2></div>
                     <div class="chart-heading-meta"><span id="population-fraction" class="population-fraction">— / — Pokémon</span><span class="live-tag">● LIVE DATA</span></div>
@@ -100,12 +114,6 @@
             </section>
         </section>
 
-        <section id="quantitative-explorer" class="categorical-section">
-            <div class="categorical-intro">
-                <p class="eyebrow">QUANTITATIVE DATA ANALYSIS</p>
-                <h2>Quantitative Explorer</h2>
-                <p>Explore relationships between two numerical stats. Compare individual observations, density, residual patterns, and each variable's marginal normality. All views respect the active Pokémon filters and selection.</p>
-            </div>
             <div class="categorical-workspace">
                 <aside class="categorical-controls">
                     <h3>Plot Controls</h3>
@@ -145,7 +153,7 @@
         <section id="categorical-explorer" class="categorical-section">
             <div class="categorical-intro">
                 <p class="eyebrow">DISCRETE DATA ANALYSIS</p>
-                <h2>Categorical Explorer</h2>
+                <h2>Two Categorical Variables</h2>
                 <p>Explore relationships between two discrete variables using bubble matrices, heatmaps, and stacked bars. This section uses the active filters and Pokémon selection from the Continuous Explorer.</p>
             </div>
             <div class="categorical-workspace">
@@ -192,7 +200,7 @@
         <section id="mixed-explorer" class="categorical-section">
             <div class="categorical-intro">
                 <p class="eyebrow">CATEGORICAL + QUANTITATIVE DATA</p>
-                <h2>Mixed-Variable Explorer</h2>
+                <h2>Two Mixed Variable Types</h2>
                 <p>Compare a quantitative Pokémon stat across discrete categories. Beeswarm plots show individual Pokémon; box plots summarize each group's distribution.</p>
             </div>
             <div class="categorical-workspace">
@@ -228,6 +236,8 @@
                 </div>
             </div>
         </section>
+            </div>
+        </div>
         <section id="future-visualizations" class="future-visualizations" aria-label="Upcoming visualizations">
             <article id="facetgrid" class="future-visualization-card">
                 <p class="eyebrow">COMING SOON</p>
