@@ -350,11 +350,22 @@ function renderSingleVariableExplorer(data) {
     const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / count;
     const sd = Math.sqrt(variance) || 1;
 
+    const histogramBinSize = 10;
+    const histogramStart = Math.floor(Math.min(...values) / histogramBinSize) * histogramBinSize;
+    const histogramEnd = Math.ceil(Math.max(...values) / histogramBinSize) * histogramBinSize + histogramBinSize;
+    const histogramCounts = Array(Math.max(1, Math.ceil((histogramEnd - histogramStart) / histogramBinSize))).fill(0);
+    values.forEach(value => {
+        const bin = Math.min(histogramCounts.length - 1, Math.floor((value - histogramStart) / histogramBinSize));
+        histogramCounts[bin] += 1;
+    });
+    const histogramCenters = histogramCounts.map((_, i) => histogramStart + (i + 0.5) * histogramBinSize);
+    const histogramDetails = histogramCounts.map((value, i) => [histogramStart + i * histogramBinSize, histogramStart + (i + 1) * histogramBinSize, value]);
     Plotly.react(histogram, [{
-        type: "histogram", x: values, nbinsx: Math.min(30, Math.max(8, Math.ceil(Math.sqrt(count)))),
+        type: "bar", x: histogramCenters, y: histogramCounts, width: histogramBinSize * 0.96,
+        customdata: histogramDetails,
         marker: { color: "#65d6d1", line: { color: "#0c1422", width: 1 } },
-        hovertemplate: stat + " bin: %{x}<br>Pokémon count: %{y}<extra></extra>"
-    }], { ...base, xaxis: { title: stat, gridcolor: "#29394f" }, yaxis: { title: "Pokémon count", gridcolor: "#29394f" } }, config);
+        hovertemplate: stat + ": [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Pokémon: %{customdata[2]}<extra></extra>"
+    }], { ...base, xaxis: { title: stat, gridcolor: "#29394f", dtick: 10 }, yaxis: { title: "Pokémon count", gridcolor: "#29394f", rangemode: "tozero" } }, config);
 
     const theoretical = [], observed = [];
     const n = Math.min(count, 250);
