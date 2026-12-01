@@ -190,6 +190,7 @@ function renderQuantitativeExplorer(data) {
             {
                 type: "scatter", mode: "markers", name: "Pokémon",
                 x: xs, y: ys, text: hoverNames,
+                customdata: points.map((p, i) => [p.x, p.y, p.pokemon.type_1, p.pokemon.type_2, p.pokemon.total, p.pokemon.hp, p.pokemon.attack, p.pokemon.defense, p.pokemon.sp_atk, p.pokemon.sp_def, p.pokemon.speed, p.pokemon.image_url || (p.pokemon.image_file_path ? "../" + p.pokemon.image_file_path : ""), p.pokemon.pokedex_number, pokemonRowIds?.get?.(p.pokemon) ?? -1]),
                 marker: { color: pointColors, size: 7, opacity: 0.72, line: { color: "#0c1422", width: 0.5 } },
                 hovertemplate: "%{text}<br>" + xName + ": %{x:.2f}<br>" + yName + ": %{y:.2f}<extra></extra>"
             },
@@ -208,10 +209,9 @@ function renderQuantitativeExplorer(data) {
             {
                 type: "scatter", mode: "markers", name: "Residuals",
                 x: xs, y: residuals, text: hoverNames,
-                customdata: points.map(p => [p.x, p.y, p.pokemon.type_1, p.pokemon.type_2, p.pokemon.total, p.pokemon.hp, p.pokemon.attack, p.pokemon.defense, p.pokemon.sp_atk, p.pokemon.sp_def, p.pokemon.speed, p.pokemon.image_url || (p.pokemon.image_file_path ? "../" + p.pokemon.image_file_path : ""), p.pokemon.pokedex_number, pokemonRowIds?.get?.(p.pokemon) ?? -1]),
+                customdata: points.map((p, i) => [p.x, p.y, fitted[i], p.pokemon.type_1, p.pokemon.type_2, p.pokemon.total, p.pokemon.hp, p.pokemon.attack, p.pokemon.defense, p.pokemon.sp_atk, p.pokemon.sp_def, p.pokemon.speed, p.pokemon.image_url || (p.pokemon.image_file_path ? "../" + p.pokemon.image_file_path : ""), p.pokemon.pokedex_number, pokemonRowIds?.get?.(p.pokemon) ?? -1]),
                 marker: { color: pointColors, size: 7, opacity: 0.72, line: { color: "#0c1422", width: 0.5 } },
-                customdata: fitted,
-                hovertemplate: "%{text}<br>" + xName + ": %{x:.2f}<br>Fitted " + yName + ": %{customdata:.2f}<br>Residual: %{y:.2f}<extra></extra>"
+                hovertemplate: "%{text}<br>" + xName + ": %{x:.2f}<br>Fitted " + yName + ": %{customdata[2]:.2f}<br>Residual: %{y:.2f}<extra></extra>"
             },
             {
                 type: "scatter", mode: "lines", name: "Zero residual",
