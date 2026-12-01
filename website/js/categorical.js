@@ -379,6 +379,92 @@ function renderCategoricalExplorer(data) {
     Plotly.react(chart, traces, layout, { responsive: true, displaylogo: false });
 }
 
+
+function initializeMixedExplorer() {
+    const xSelect = document.getElementById("mixed-x");
+    const ySelect = document.getElementById("mixed-y");
+    const modeSelect = document.getElementById("mixed-plot-type");
+    if (!xSelect || !ySelect || !modeSelect) return;
+
+    Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => xSelect.add(new Option(field.label, key)));
+    Object.keys(CATEGORICAL_STATS).forEach(label => ySelect.add(new Option(label, "stat:" + label)));
+    xSelect.value = "type_1";
+    ySelect.value = "stat:Total";
+    [xSelect, ySelect, modeSelect].forEach(control => control.addEventListener("change", () => {
+        renderMixedExplorer(getAnalysisPokemon(getFilteredPokemon()));
+    }));
+}
+
+function renderMixedExplorer(data) {
+    const chart = document.getElementById("mixed-chart");
+    if (!chart || !window.Plotly || !data) return;
+
+    const xKey = document.getElementById("mixed-x").value;
+    const statKey = document.getElementById("mixed-y").value.replace("stat:", "");
+    const statField = CATEGORICAL_STATS[statKey];
+    const mode = document.getElementById("mixed-plot-type").value;
+    const xLabel = categoricalAxisLabel(xKey);
+    const xValues = categoricalSort(new Set(data.map(p => categoricalValue(p, xKey))), xKey, data);
+    const colors = new Map(xValues.map((value, i) => [value,
+        (xKey === "type_1" || xKey === "type_2") ? categoricalTypeBase(value) : CATEGORICAL_COLORS[i % CATEGORICAL_COLORS.length]
+    ]));
+    const traces = [];
+    const title = document.getElementById("mixed-chart-title");
+
+    if (mode === "box") {
+        xValues.forEach(value => {
+            const group = data.filter(p => categoricalValue(p, xKey) === value);
+            const ys = group.map(p => Number(p[statField])).filter(Number.isFinite);
+            if (!ys.length) return;
+            traces.push({
+                type: "box", name: value, x: Array(ys.length).fill(value), y: ys,
+                boxpoints: "outliers", marker: { color: colors.get(value), size: 4 },
+                line: { color: colors.get(value) }, fillcolor: colors.get(value) + "44",
+                hovertemplate: "%{x}<br>" + statKey + ": %{y:.1f}<extra></extra>"
+            });
+        });
+        title.textContent = statKey + " Distribution by " + xLabel;
+    } else {
+        const x = [], y = [], names = [], pointColors = [];
+        data.forEach((pokemon, index) => {
+            const value = categoricalValue(pokemon, xKey);
+            const stat = Number(pokemon[statField]);
+            if (!Number.isFinite(stat)) return;
+            const categoryIndex = xValues.indexOf(value);
+            const offset = ((index * 0.61803398875) % 1 - 0.5) * 0.64;
+            x.push(categoryIndex + offset);
+            y.push(stat);
+            names.push((pokemon.name || "Pokémon") + " · " + statKey + ": " + stat);
+            pointColors.push(colors.get(value));
+        });
+        traces.push({
+            type: "scatter", mode: "markers", name: "Pokémon",
+            x, y, text: names, hovertemplate: "%{text}<extra></extra>",
+            marker: { color: pointColors, size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } }
+        });
+        title.textContent = statKey + " by " + xLabel;
+    }
+
+    const layout = categoricalBaseLayout(xLabel, statKey);
+    if (mode === "beeswarm") {
+        layout.xaxis.type = "linear";
+        layout.xaxis.tickmode = "array";
+        layout.xaxis.tickvals = xValues.map((_, index) => index);
+        layout.xaxis.ticktext = xValues;
+        layout.xaxis.range = [-0.6, Math.max(0.6, xValues.length - 0.4)];
+    } else {
+        layout.xaxis.type = "category";
+        layout.xaxis.categoryorder = "array";
+        layout.xaxis.categoryarray = xValues;
+    }
+    document.getElementById("mixed-population").textContent = data.length.toLocaleString() + " Pokémon";
+    document.getElementById("mixed-chart-caption").textContent = mode === "box"
+        ? "Each box summarizes the median, quartiles, and spread for one category; individual outliers are shown."
+        : "Each dot is one Pokémon. A deterministic horizontal offset separates observations within each category.";
+    Plotly.react(chart, traces, layout, { responsive: true, displaylogo: false });
+}
+
 function updateCategoricalExplorer(data) {
     renderCategoricalExplorer(data);
+    renderMixedExplorer(data);
 }
