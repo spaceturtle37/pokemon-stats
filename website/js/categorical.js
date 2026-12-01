@@ -144,7 +144,7 @@ function renderQuantitativeExplorer(data) {
             type: "histogram2d", x: xs, y: ys, nbinsx: 24, nbinsy: 24,
             colorscale: [[0, "#152338"], [0.35, "#247c91"], [1, "#65d6d1"]],
             colorbar: { title: "Count", tickfont: { color: "#c5d0de" } },
-            hovertemplate: xName + " bin: %{x}<br>" + yName + " bin: %{y}<br>Pokémon: %{z}<extra></extra>"
+            hovertemplate: xName + ": [%{x}, %{x}]<br>" + yName + ": [%{y}, %{y}]<br>Pokémon: %{z}<extra></extra>"
         });
         caption = "Each tile counts Pokémon in an X/Y bin. Unlike a scatter plot, this makes dense regions and sparse regions easy to compare.";
         title = "2D Histogram: " + yName + " vs " + xName;
