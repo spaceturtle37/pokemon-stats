@@ -331,28 +331,30 @@ function renderCategoricalExplorer(data) {
             layout.xaxis.categoryarray = xValues;
             caption = "Each bar is an X category, subdivided by Y category. Choose counts or percentages within each X category.";
         } else {
-            const xs = [], ys = [], sizes = [], hover = [], pairColors = [];
+            const xs = [], ys = [], sizes = [], labels = [], hover = [], pairColors = [];
+            const xTypeColors = [], yTypeColors = [];
             xValues.forEach(x => yValues.forEach(y => {
                 const count = counts.get(JSON.stringify([x, y])) || 0;
                 if (!count) return;
-                // For a type-by-type matrix, use stable numeric grid positions.
-                // Plotly can otherwise retain stale categorical-axis ordering when
-                // react() replaces one categorical variable with another.
+                // Keep category names for labels/colors while using numeric positions
+                // only for the two categorical axes in the type-by-type matrix.
                 xs.push(dualTypeAxes ? xValues.indexOf(x) : x);
                 ys.push(dualTypeAxes ? yValues.indexOf(y) : y);
                 sizes.push(14 + Math.sqrt(count) * 5);
+                labels.push(count.toLocaleString());
                 pairColors.push(categoricalPairColor(x, y, xKey, yKey, xValues, yValues));
+                if (dualTypeAxes) {
+                    xTypeColors.push(categoricalTypeBase(x));
+                    yTypeColors.push(categoricalTypeBase(y));
+                }
                 hover.push(xLabel + ": " + x + "<br>" + categoricalAxisLabel(yKey) + ": " + y + "<br>" + count.toLocaleString() + " Pokémon");
             }));
 
             if (dualTypeAxes) {
-                // Use one marker trace so changing either type axis replaces a single
-                // coherent set of points. Fill encodes X; the contrasting outline encodes Y.
-                const xTypeColors = xs.map(x => categoricalTypeBase(x));
-                const yTypeColors = ys.map(y => categoricalTypeBase(y));
+                // Fill encodes the X-axis type; the contrasting outline encodes Y.
                 traces.push({
                     type: "scatter", mode: "markers+text", x: xs, y: ys,
-                    text: sizes.map((_, i) => counts.get(JSON.stringify([xs[i], ys[i]])).toLocaleString()),
+                    text: labels,
                     textposition: "middle center",
                     textfont: { color: "#ffffff", size: 9 },
                     marker: {
