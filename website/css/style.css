@@ -1240,3 +1240,98 @@ footer {
 @media (max-width: 600px) {
     .scatter-axis-controls { grid-template-columns: 1fr; }
 }
+
+/* Global filter chips and the four-panel univariate layout. */
+.checkbox-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.filter-checkbox { display: none !important; }
+.filter-chip {
+    appearance: none;
+    border: 1px solid #3a5069;
+    border-radius: 7px;
+    padding: 6px 9px;
+    background: #0e1928;
+    color: #9aabc0;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+}
+.filter-chip[aria-pressed="true"] {
+    background: #214b55;
+    border-color: #65d6d1;
+    color: #e8ffff;
+}
+.filter-chip-all.is-partial {
+    border-color: #f5d66f;
+    color: #f5d66f;
+}
+.filter-chip:hover { border-color: #65d6d1; }
+.filter-chip:focus-visible { outline: 2px solid #f5d66f; outline-offset: 2px; }
+.single-variable-controls {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 0 14px;
+    padding: 12px 15px;
+    background: rgba(8,18,31,.38);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.single-variable-controls .control-group { margin: 0; width: min(300px, 100%); }
+.single-variable-controls select {
+    width: 100%;
+    height: 36px;
+    padding: 0 9px;
+    background: #0e1928;
+    border: 1px solid #34475e;
+    border-radius: 8px;
+    color: var(--text);
+    font: inherit;
+    font-size: 11px;
+}
+.single-variable-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.single-variable-charts .categorical-chart {
+    height: 390px;
+}
+.single-variable-charts .categorical-chart-panel { min-width: 0; }
+.single-variable-section .categorical-intro { margin-bottom: 14px; }
+.single-variable-section .categorical-chart-heading { min-height: 46px; }
+.single-variable-section .categorical-chart-heading h3 { font-size: 15px; }
+#pokemon-type-legend { margin-top: 9px; }
+#pokemon-type-legend .type-legend-group { margin-top: 10px; }
+#pokemon-type-legend .type-legend-items { display: flex; flex-wrap: wrap; gap: 5px; }
+#pokemon-type-legend .pokemon-type-badge { font-size: 9px; padding: 4px 6px; }
+#pokemon-type-legend .mean-marker-key { font-size: 9px; }
+.scatter-axis-controls { grid-template-columns: repeat(4, minmax(110px, 1fr)); }
+.scatter-axis-controls .control-group:last-child { min-width: 0; }
+.quantitative-alternate-view { min-height: 590px; }
+.quantitative-alternate-view .categorical-chart { height: 550px; }
+.marginal-chart.scatter-only {
+    display: block;
+    height: 620px;
+}
+.marginal-chart.scatter-only .marginal-plot,
+.marginal-chart.scatter-only .x-axis-label { display: none; }
+.marginal-chart.scatter-only .scatter-container { height: 100%; }
+.marginal-chart.scatter-only .scatter-plot { height: 100%; }
+@media (max-width: 1050px) {
+    .single-variable-charts .categorical-chart { height: 350px; }
+    .scatter-axis-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+    .single-variable-charts { grid-template-columns: 1fr; }
+    .single-variable-charts .categorical-chart { height: 340px; }
+    .single-variable-controls { align-items: stretch; flex-direction: column; }
+    .scatter-axis-controls { grid-template-columns: 1fr; }
+}
