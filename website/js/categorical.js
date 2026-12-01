@@ -883,6 +883,7 @@ function renderMixedExplorer(data) {
             if (!ys.length) return;
             traces.push({
                 type: "box", name: value, x: Array(ys.length).fill(value), y: ys,
+                text: validGroup.map(p => p.name || "Pokémon"),
                 boxpoints: "outliers",
                 customdata: validGroup.map(p => [Number(p[statField]), value, p.type_1, p.type_2, p.total, p.hp, p.attack, p.defense, p.sp_atk, p.sp_def, p.speed, p.image_url || (p.image_file_path ? "../" + p.image_file_path : ""), p.pokedex_number, pokemonRowIds?.get?.(p) ?? -1]),
                 marker: { color: colors.get(value), size: 4 },
