@@ -783,6 +783,5 @@ function renderMixedExplorer(data) {
 function updateCategoricalExplorer(data) {
     renderSingleVariableExplorer(data);
     renderCategoricalExplorer(data);
-    renderQuantitativeExplorer(data);
     renderMixedExplorer(data);
 }
