@@ -2040,6 +2040,7 @@ function resetFilters() {
 
     document.getElementById("type-filter").value="all";
     document.getElementById("secondary-type-filter").value="all";
+    syncTypeFilterSelectStyles();
     document.querySelectorAll("#type-count-filter .filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
     syncFilterChipGroup(document.getElementById("type-count-filter"));
     ["evolution-stage-filter","legendary-filter","regional-form-filter"].forEach(id=>{
