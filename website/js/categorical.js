@@ -30,6 +30,7 @@ const CATEGORICAL_COLORS = [
 ];
 
 let categoricalPlotMode = "bubble";
+const categoricalStatLabel = stat => stat === "Total" ? "Total Stats" : stat;
 
 
 let showResidualSegments = true;
@@ -322,9 +323,9 @@ function renderSingleCategoricalExplorer(data) {
     document.getElementById("single-categorical-caption").textContent = "Each bar counts Pokémon in one " + label.toLowerCase() + " category.";
     Plotly.react(chart, [trace], {
         ...categoricalBaseLayout(label, "Pokémon count"),
-        margin: { l: 65, r: 20, t: 20, b: 105 },
-        xaxis: { title: label, type: "category", categoryorder: "array", categoryarray: categories, tickangle: -35, gridcolor: "#29394f" },
-        yaxis: { title: "Pokémon count", rangemode: "tozero", dtick: 1, gridcolor: "#29394f" },
+        margin: { l: 72, r: 20, t: 20, b: 105 },
+        xaxis: { title: label, type: "category", categoryorder: "array", categoryarray: categories, tickangle: -35, automargin: true, gridcolor: "#29394f" },
+        yaxis: { title: "Pokémon count", rangemode: "tozero", nticks: 7, tickformat: ",d", gridcolor: "#29394f" },
         showlegend: false
     }, { responsive: true, displaylogo: false });
 }
@@ -351,7 +352,7 @@ function renderSingleVariableExplorer(data) {
     })).filter(item => Number.isFinite(item.value)).sort((a, b) => a.value - b.value);
     const values = observations.map(item => item.value);
     const count = values.length;
-    document.getElementById("single-histogram-title").textContent = stat + " Distribution";
+    document.getElementById("single-histogram-title").textContent = categoricalStatLabel(stat) + " Distribution";
     document.getElementById("single-variable-population").textContent = count.toLocaleString() + " Pokémon";
     const base = {
         paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,0.25)",
@@ -387,8 +388,8 @@ function renderSingleVariableExplorer(data) {
         type: "bar", x: histogramCenters, y: histogramCounts, width: histogramBinSize * 0.96,
         customdata: histogramDetails,
         marker: { color: "#65d6d1", line: { color: "#0c1422", width: 1 } },
-        hovertemplate: stat + ": [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Pokémon: %{customdata[2]}<extra></extra>"
-    }], { ...base, xaxis: { title: stat, gridcolor: "#29394f", dtick: 10 }, yaxis: { title: "Pokémon count", gridcolor: "#29394f", rangemode: "tozero" } }, config);
+        hovertemplate: categoricalStatLabel(stat) + ": [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Pokémon: %{customdata[2]}<extra></extra>"
+    }], { ...base, xaxis: { title: categoricalStatLabel(stat), gridcolor: "#29394f", tickmode: "auto", nticks: 7, tickformat: "d" }, yaxis: { title: "Pokémon count", gridcolor: "#29394f", rangemode: "tozero" } }, config);
 
     const theoretical = [], observed = [];
     const n = Math.min(count, 250);
@@ -433,7 +434,7 @@ function renderSingleVariableExplorer(data) {
         x: dotX, y: dotY, text: dotNames, customdata: dotDetails,
         marker: { color: dotColors, size: 8, opacity: 0.9, line: { color: "#0c1422", width: 0.6 } },
         hovertemplate: "%{text}<br>" + stat + ": [%{customdata[1]:.0f}, %{customdata[2]:.0f}]<br>Observed: %{customdata[0]:.0f}<extra></extra>"
-    }], { ...base, xaxis: { title: stat + " (10-point stacks)", gridcolor: "#29394f", tickmode: "linear", dtick: 10 },
+    }], { ...base, xaxis: { title: categoricalStatLabel(stat), gridcolor: "#29394f", tickmode: "auto", nticks: 7, tickformat: "d" },
          yaxis: { title: "Pokémon in stack", visible: true, showgrid: true, gridcolor: "#29394f", zeroline: false, range: [0.5, maxStack + 0.8], dtick: Math.max(1, Math.ceil(maxStack / 12)) }, showlegend: false }, config).then(() => initializePokemonHoverForChart("single-dotplot-chart"));
 
     // P–P plot: empirical CDF against the fitted standard-normal CDF.
