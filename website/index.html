@@ -14,7 +14,7 @@
 <body>
     <header class="topbar">
         <a class="brand" href="index.html"><span class="brand-icon">P</span> POKÉMON <strong>STATS</strong></a>
-        <nav><a class="active" href="#stat-lab">Continuous</a><a href="#categorical-explorer">Categorical</a><a href="#facetgrid">Facetgrid</a><a href="#pairplot">Pairplot</a></nav>
+        <nav><a class="active" href="#stat-lab">Continuous</a><a href="#categorical-explorer">Categorical</a><a href="#mixed-explorer">Mixed Variables</a><a href="#facetgrid">Facetgrid</a><a href="#pairplot">Pairplot</a></nav>
         <span class="top-tag">DATA PLAYGROUND</span>
     </header>
     <main>
@@ -103,7 +103,7 @@
             <div class="categorical-intro">
                 <p class="eyebrow">DISCRETE DATA ANALYSIS</p>
                 <h2>Categorical Explorer</h2>
-                <p>Explore how Pokémon are distributed across categories, and compare numeric stats between groups. This section uses the active filters and Pokémon selection from the Continuous Explorer.</p>
+                <p>Explore relationships between two discrete variables using bubble matrices, heatmaps, and stacked bars. This section uses the active filters and Pokémon selection from the Continuous Explorer.</p>
             </div>
             <div class="categorical-workspace">
                 <aside class="categorical-controls">
@@ -114,8 +114,6 @@
                             <option value="bubble">Bubble Matrix</option>
                             <option value="heatmap">Categorical Heatmap</option>
                             <option value="stacked">Stacked Bar Chart</option>
-                            <option value="beeswarm">Beeswarm Plot</option>
-                            <option value="box">Box Plot</option>
                         </select>
                     </div>
                     <div class="control-group">
@@ -145,6 +143,45 @@
                     </div>
                     <div id="categorical-chart" class="categorical-chart" role="img" aria-label="Interactive categorical data visualization"></div>
                     <p class="chart-caption" id="categorical-chart-caption">Bubble size represents the number of Pokémon in each category combination.</p>
+                </div>
+            </div>
+        </section>
+        <section id="mixed-explorer" class="categorical-section">
+            <div class="categorical-intro">
+                <p class="eyebrow">CATEGORICAL + QUANTITATIVE DATA</p>
+                <h2>Mixed-Variable Explorer</h2>
+                <p>Compare a quantitative Pokémon stat across discrete categories. Beeswarm plots show individual Pokémon; box plots summarize each group's distribution.</p>
+            </div>
+            <div class="categorical-workspace">
+                <aside class="categorical-controls">
+                    <h3>Plot Controls</h3>
+                    <div class="control-group">
+                        <label for="mixed-plot-type">Visualization</label>
+                        <select id="mixed-plot-type">
+                            <option value="beeswarm">Beeswarm Plot</option>
+                            <option value="box">Box Plot</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="mixed-x">Categorical Variable (X)</label>
+                        <select id="mixed-x"></select>
+                    </div>
+                    <div class="control-group">
+                        <label for="mixed-y">Quantitative Variable (Y)</label>
+                        <select id="mixed-y"></select>
+                    </div>
+                    <p class="categorical-control-note">Both visualizations use the same active Pokémon filters and selection as the other explorers.</p>
+                </aside>
+                <div class="categorical-chart-panel">
+                    <div class="categorical-chart-heading">
+                        <div>
+                            <p class="eyebrow">GROUP COMPARISONS</p>
+                            <h3 id="mixed-chart-title">Total by Primary Type</h3>
+                        </div>
+                        <span id="mixed-population" class="population-fraction">— Pokémon</span>
+                    </div>
+                    <div id="mixed-chart" class="categorical-chart" role="img" aria-label="Interactive mixed categorical and quantitative visualization"></div>
+                    <p class="chart-caption" id="mixed-chart-caption">Each dot is one Pokémon.</p>
                 </div>
             </div>
         </section>
