@@ -206,6 +206,64 @@ function renderQuantitativeExplorer(data) {
     Plotly.react(chart, traces, layout, { responsive: true, displaylogo: false });
 }
 
+
+function initializeSingleVariableExplorer() {
+    const select = document.getElementById("single-variable-stat");
+    if (!select) return;
+    Object.keys(CATEGORICAL_STATS).forEach(label => select.add(new Option(label, label)));
+    select.value = "Total";
+    select.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
+}
+
+function renderSingleVariableExplorer(data) {
+    const select = document.getElementById("single-variable-stat");
+    const histogram = document.getElementById("single-histogram-chart");
+    const qq = document.getElementById("single-qq-chart");
+    if (!select || !histogram || !qq || !window.Plotly || !data) return;
+    const stat = select.value;
+    const field = CATEGORICAL_STATS[stat];
+    const values = data.map(p => Number(p[field])).filter(Number.isFinite).sort((a, b) => a - b);
+    document.getElementById("single-histogram-title").textContent = stat + " Distribution";
+    document.getElementById("single-variable-population").textContent = values.length.toLocaleString() + " Pokémon";
+    const base = {
+        paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,0.25)",
+        font: { family: "Manrope, sans-serif", color: "#c5d0de", size: 11 },
+        margin: { l: 58, r: 18, t: 18, b: 58 },
+        hoverlabel: { bgcolor: "#152338", bordercolor: "#65d6d1", font: { color: "#f1f5fb" } }
+    };
+    if (!values.length) {
+        Plotly.react(histogram, [], { ...base, xaxis: { title: stat }, yaxis: { title: "Pokémon count" }, annotations: [{ text: "No Pokémon match the active filters", showarrow: false, x: 0.5, y: 0.5, xref: "paper", yref: "paper" }] }, { responsive: true, displaylogo: false });
+        Plotly.react(qq, [], { ...base, xaxis: { title: "Theoretical normal quantiles" }, yaxis: { title: "Observed quantiles" }, annotations: [{ text: "No data", showarrow: false, x: 0.5, y: 0.5, xref: "paper", yref: "paper" }] }, { responsive: true, displaylogo: false });
+        return;
+    }
+    const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+    const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length;
+    const sd = Math.sqrt(variance) || 1;
+    Plotly.react(histogram, [{
+        type: "histogram", x: values, nbinsx: Math.min(30, Math.max(8, Math.ceil(Math.sqrt(values.length)))),
+        marker: { color: "#65d6d1", line: { color: "#0c1422", width: 1 } },
+        hovertemplate: stat + " bin: %{x}<br>Pokémon count: %{y}<extra></extra>"
+    }], { ...base, xaxis: { title: stat, gridcolor: "#29394f" }, yaxis: { title: "Pokémon count", gridcolor: "#29394f" } }, { responsive: true, displaylogo: false });
+    const theoretical = [], observed = [];
+    const n = Math.min(values.length, 250);
+    for (let i = 0; i < n; i++) {
+        const probability = (i + 0.5) / n;
+        theoretical.push(normalQuantile(probability));
+        observed.push((sampleQuantile(values, probability) - mean) / sd);
+    }
+    const minQ = Math.min(...theoretical), maxQ = Math.max(...theoretical);
+    Plotly.react(qq, [
+        { type: "scatter", mode: "markers", name: "Pokémon quantiles", x: theoretical, y: observed,
+          marker: { color: "#65d6d1", size: 6, opacity: 0.78 },
+          customdata: theoretical.map((q, i) => [q, observed[i]]),
+          hovertemplate: "Theoretical quantile: %{x:.2f}<br>Observed standardized quantile: %{y:.2f}<extra></extra>" },
+        { type: "scatter", mode: "lines", name: "Normal reference", x: [minQ, maxQ], y: [minQ, maxQ],
+          line: { color: "#f5d66f", dash: "dash", width: 2 }, hoverinfo: "skip" }
+    ], { ...base, xaxis: { title: "Theoretical standard-normal quantiles", gridcolor: "#29394f" },
+         yaxis: { title: "Observed standardized quantiles", gridcolor: "#29394f" },
+         showlegend: false }, { responsive: true, displaylogo: false });
+}
+
 function initializeCategoricalExplorer() {
     const plotSelect = document.getElementById("categorical-plot-type");
     const xSelect = document.getElementById("categorical-x");
@@ -237,6 +295,7 @@ function initializeCategoricalExplorer() {
 
     initializeMixedExplorer();
     initializeQuantitativeExplorer();
+    initializeSingleVariableExplorer();
     syncCategoricalControls();
 }
 
@@ -681,6 +740,7 @@ function renderMixedExplorer(data) {
 }
 
 function updateCategoricalExplorer(data) {
+    renderSingleVariableExplorer(data);
     renderCategoricalExplorer(data);
     renderQuantitativeExplorer(data);
     renderMixedExplorer(data);
