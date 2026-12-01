@@ -335,8 +335,11 @@ function renderCategoricalExplorer(data) {
             xValues.forEach(x => yValues.forEach(y => {
                 const count = counts.get(JSON.stringify([x, y])) || 0;
                 if (!count) return;
-                xs.push(x);
-                ys.push(y);
+                // For a type-by-type matrix, use stable numeric grid positions.
+                // Plotly can otherwise retain stale categorical-axis ordering when
+                // react() replaces one categorical variable with another.
+                xs.push(dualTypeAxes ? xValues.indexOf(x) : x);
+                ys.push(dualTypeAxes ? yValues.indexOf(y) : y);
                 sizes.push(14 + Math.sqrt(count) * 5);
                 pairColors.push(categoricalPairColor(x, y, xKey, yKey, xValues, yValues));
                 hover.push(xLabel + ": " + x + "<br>" + categoricalAxisLabel(yKey) + ": " + y + "<br>" + count.toLocaleString() + " Pokémon");
@@ -383,6 +386,22 @@ function renderCategoricalExplorer(data) {
         layout.xaxis.categoryarray = xValues;
         if (mode === "stacked") {
             layout.yaxis.type = "linear";
+        } else if (mode === "bubble" && dualTypeAxes) {
+            // Numeric coordinates keep both type axes synchronized on every
+            // variable change; tick labels provide the visible category names.
+            layout.xaxis.type = "linear";
+            layout.xaxis.tickmode = "array";
+            layout.xaxis.tickvals = xValues.map((_, index) => index);
+            layout.xaxis.ticktext = xValues;
+            layout.xaxis.range = [-0.5, xValues.length - 0.5];
+            layout.xaxis.categoryarray = undefined;
+
+            layout.yaxis.type = "linear";
+            layout.yaxis.tickmode = "array";
+            layout.yaxis.tickvals = yValues.map((_, index) => index);
+            layout.yaxis.ticktext = yValues;
+            layout.yaxis.range = [-0.5, yValues.length - 0.5];
+            layout.yaxis.categoryarray = undefined;
         } else {
             layout.yaxis.type = "category";
             layout.yaxis.categoryorder = "array";
