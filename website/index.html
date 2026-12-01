@@ -14,7 +14,7 @@
 <body>
     <header class="topbar">
         <a class="brand" href="index.html"><span class="brand-icon">P</span> POKÉMON <strong>STATS</strong></a>
-        <nav><a class="active" href="#stat-lab">Continuous</a><a href="#categorical-explorer">Categorical</a><a href="#mixed-explorer">Mixed Variables</a><a href="#facetgrid">Facetgrid</a><a href="#pairplot">Pairplot</a></nav>
+        <nav><a class="active" href="#stat-lab">Continuous</a><a href="#quantitative-explorer">Quantitative</a><a href="#categorical-explorer">Categorical</a><a href="#mixed-explorer">Mixed Variables</a><a href="#facetgrid">Facetgrid</a><a href="#pairplot">Pairplot</a></nav>
         <span class="top-tag">DATA PLAYGROUND</span>
     </header>
     <main>
@@ -98,6 +98,49 @@
                 </section>
                 <p class="chart-caption">Hover over points to inspect individual Pokémon. Use box or lasso selection in either scatter plot to filter both views.</p>
             </section>
+        </section>
+
+        <section id="quantitative-explorer" class="categorical-section">
+            <div class="categorical-intro">
+                <p class="eyebrow">QUANTITATIVE DATA ANALYSIS</p>
+                <h2>Quantitative Explorer</h2>
+                <p>Explore relationships between two numerical stats. Compare individual observations, density, residual patterns, and each variable's marginal normality. All views respect the active Pokémon filters and selection.</p>
+            </div>
+            <div class="categorical-workspace">
+                <aside class="categorical-controls">
+                    <h3>Plot Controls</h3>
+                    <div class="control-group">
+                        <label for="quantitative-plot-type">Visualization</label>
+                        <select id="quantitative-plot-type">
+                            <option value="scatter">Scatter Plot</option>
+                            <option value="density">2D Density Contours</option>
+                            <option value="histogram2d">2D Histogram</option>
+                            <option value="residuals">Residuals vs Fitted</option>
+                            <option value="qq">Normal Q–Q Plot</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="quantitative-x">X Variable</label>
+                        <select id="quantitative-x"></select>
+                    </div>
+                    <div class="control-group">
+                        <label for="quantitative-y">Y Variable</label>
+                        <select id="quantitative-y"></select>
+                    </div>
+                    <p class="categorical-control-note">Q–Q plots test the marginal distribution of both selected stats separately. Residual plots diagnose the linear relationship of Y on X.</p>
+                </aside>
+                <div class="categorical-chart-panel">
+                    <div class="categorical-chart-heading">
+                        <div>
+                            <p class="eyebrow">RELATIONSHIPS &amp; DIAGNOSTICS</p>
+                            <h3 id="quantitative-chart-title">Defense vs Attack</h3>
+                        </div>
+                        <span id="quantitative-population" class="population-fraction">— Pokémon</span>
+                    </div>
+                    <div id="quantitative-chart" class="categorical-chart" role="img" aria-label="Interactive quantitative data visualization"></div>
+                    <p class="chart-caption" id="quantitative-chart-caption">Each point is one Pokémon.</p>
+                </div>
+            </div>
         </section>
         <section id="categorical-explorer" class="categorical-section">
             <div class="categorical-intro">
