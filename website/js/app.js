@@ -1573,7 +1573,7 @@ function createScatterLayout(
 
         yaxis: {
             title: {
-                text: standardized ? `${yStat} (z-score)` : yStat,
+                text: standardized ? `${statDisplayLabel(yStat)} (z-score)` : statDisplayLabel(yStat),
                 font: { size: 14, color: "#c5d0de", family: "Manrope, sans-serif" }
             },
             range: yRange,
