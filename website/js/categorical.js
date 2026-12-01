@@ -47,8 +47,9 @@ function initializeCategoricalExplorer() {
         ySelect.add(new Option(label, "stat:" + label));
     });
 
-    xSelect.value = "number_of_stages";
-    ySelect.value = "stage";
+    // Start the categorical bubble matrix with the two Pokémon type axes.
+    xSelect.value = "type_1";
+    ySelect.value = "type_2";
 
     plotSelect.addEventListener("change", () => {
         categoricalPlotMode = plotSelect.value;
