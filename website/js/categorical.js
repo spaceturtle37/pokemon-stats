@@ -120,7 +120,15 @@ function categoricalSort(values, key, data) {
     }
     const counts = new Map();
     values.forEach(value => counts.set(value, data.filter(p => categoricalValue(p, key) === value).length));
-    if (field?.numericSort) return [...values].sort((a, b) => parseFloat(a) - parseFloat(b));
+    if (field?.numericSort) return [...values].sort((a, b) => {
+        const fractionDifference = parseFloat(a) - parseFloat(b);
+        if (fractionDifference !== 0) return fractionDifference;
+        const chainLength = value => {
+            const match = String(value).match(/\((\d+)\/(\d+)\)/);
+            return match ? Number(match[2]) : 0;
+        };
+        return chainLength(a) - chainLength(b);
+    });
     return [...values].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
 }
 
@@ -335,27 +343,26 @@ function renderCategoricalExplorer(data) {
             }));
 
             if (dualTypeAxes) {
-                // Two concentric type colors make both type dimensions visible in each bubble.
-                const outerColors = xs.map(x => categoricalTypeBase(x));
-                const innerColors = ys.map(y => categoricalTypeBase(y));
+                // Use one marker trace so changing either type axis replaces a single
+                // coherent set of points. Fill encodes X; the contrasting outline encodes Y.
+                const xTypeColors = xs.map(x => categoricalTypeBase(x));
+                const yTypeColors = ys.map(y => categoricalTypeBase(y));
                 traces.push({
-                    type: "scatter", mode: "markers", x: xs, y: ys,
-                    marker: { size: sizes, color: outerColors, opacity: 0.96, line: { color: "#e5edf7", width: 1.1 } },
-                    customdata: hover, hovertemplate: "%{customdata}<extra></extra>",
-                    name: xLabel + " color"
-                });
-                traces.push({
-                    type: "scatter", mode: "markers", x: xs, y: ys,
-                    marker: { size: sizes.map(size => size * 0.58), color: innerColors, opacity: 1, line: { color: "#111d2d", width: 0.7 } },
-                    hoverinfo: "skip", showlegend: false, name: yLabel + " color"
-                });
-                traces.push({
-                    type: "scatter", mode: "text", x: xs, y: ys,
+                    type: "scatter", mode: "markers+text", x: xs, y: ys,
                     text: sizes.map((_, i) => counts.get(JSON.stringify([xs[i], ys[i]])).toLocaleString()),
-                    textposition: "middle center", textfont: { color: "#ffffff", size: 9 },
-                    hoverinfo: "skip", showlegend: false
+                    textposition: "middle center",
+                    textfont: { color: "#ffffff", size: 9 },
+                    marker: {
+                        size: sizes,
+                        color: xTypeColors,
+                        opacity: 0.96,
+                        line: { color: yTypeColors, width: 5 }
+                    },
+                    customdata: hover,
+                    hovertemplate: "%{customdata}<extra></extra>",
+                    name: xLabel + " fill / " + yLabel + " outline"
                 });
-                caption = "Each bubble has two concentric colors: the outer ring represents " + xLabel + " and the inner circle represents " + yLabel + ". Size and label show the Pokémon count.";
+                caption = "Bubble fill represents " + xLabel + "; the colored outline represents " + yLabel + ". Size and label show the Pokémon count.";
             } else {
                 traces.push({
                     type: "scatter", mode: "markers+text", x: xs, y: ys,
