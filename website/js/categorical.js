@@ -32,6 +32,9 @@ const CATEGORICAL_COLORS = [
 let categoricalPlotMode = "bubble";
 
 
+let showResidualSegments = true;
+let lastQuantitativeData = null;
+
 const QUANTITATIVE_STATS = {
     Total: "total", HP: "hp", Attack: "attack", Defense: "defense",
     "Sp. Atk": "sp_atk", "Sp. Def": "sp_def", Speed: "speed"
@@ -41,6 +44,17 @@ function initializeQuantitativeExplorer() {
     const modeSelect = document.getElementById("quantitative-plot-type");
     if (!modeSelect) return;
     modeSelect.value = "marginal";
+    const toggle = document.getElementById("residual-segments-toggle");
+    if (toggle && !toggle.dataset.bound) {
+        toggle.dataset.bound = "true";
+        toggle.addEventListener("click", () => {
+            showResidualSegments = !showResidualSegments;
+            toggle.textContent = showResidualSegments ? "Hide residual segments" : "Show residual segments";
+            toggle.classList.toggle("active", showResidualSegments);
+            toggle.setAttribute("aria-pressed", String(showResidualSegments));
+            if (lastQuantitativeData) renderQuantitativeExplorer(lastQuantitativeData);
+        });
+    }
 }
 
 function normalQuantile(probability) {
@@ -77,7 +91,16 @@ function renderQuantitativeExplorer(data) {
     const chart = document.getElementById("quantitative-chart");
     if (!chart || !window.Plotly || !data) return;
 
+    lastQuantitativeData = data;
     const mode = document.getElementById("quantitative-plot-type").value;
+    const residualView = document.getElementById("residual-diagnostic-view");
+    if (mode === "residuals") {
+        chart.style.display = "none";
+        residualView.hidden = false;
+    } else {
+        chart.style.display = "";
+        residualView.hidden = true;
+    }
     if (mode === "marginal" || mode === "scatter") return;
     const xName = document.getElementById("x-axis").value;
     const yName = document.getElementById("y-axis").value;
@@ -116,43 +139,6 @@ function renderQuantitativeExplorer(data) {
         });
         caption = "Each tile counts Pokémon in an X/Y bin. Unlike a scatter plot, this makes dense regions and sparse regions easy to compare.";
         title = "2D Histogram: " + yName + " vs " + xName;
-    } else if (mode === "qq") {
-        const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
-        const standardDeviation = values => {
-            const m = mean(values);
-            return Math.sqrt(values.reduce((sum, value) => sum + (value - m) ** 2, 0) / Math.max(1, values.length - 1));
-        };
-        const qqTraces = [];
-        [[xName, xs, "#65d6d1"], [yName, ys, "#f5d66f"]].forEach(([name, values, color]) => {
-            const sorted = [...values].sort((a, b) => a - b);
-            const m = mean(sorted), sd = standardDeviation(sorted);
-            if (!sd) return;
-            const n = Math.min(100, sorted.length);
-            const theoretical = [], observed = [];
-            for (let i = 0; i < n; i++) {
-                const probability = (i + 0.5) / n;
-                theoretical.push(normalQuantile(probability));
-                observed.push((sampleQuantile(sorted, probability) - m) / sd);
-            }
-            qqTraces.push({
-                type: "scatter", mode: "markers", name,
-                x: theoretical, y: observed,
-                marker: { color, size: 6, opacity: 0.78 },
-                hovertemplate: name + "<br>Theoretical normal quantile: %{x:.2f}<br>Observed standardized quantile: %{y:.2f}<extra></extra>"
-            });
-        });
-        traces.push(...qqTraces);
-        const extent = Math.max(3, ...qqTraces.flatMap(t => [...t.x.map(Math.abs), ...t.y.map(Math.abs)]));
-        traces.push({
-            type: "scatter", mode: "lines", name: "Normal reference",
-            x: [-extent, extent], y: [-extent, extent],
-            line: { color: "#f1f5fb", dash: "dash", width: 1.5 },
-            hoverinfo: "skip"
-        });
-        title = "Normal Q–Q Plot";
-        xTitle = "Theoretical Standard-Normal Quantiles";
-        yTitle = "Observed Standardized Quantiles";
-        caption = "Each selected stat is standardized and compared with theoretical normal quantiles. Points near the dashed line are consistent with a normal marginal distribution; systematic curvature or tail departures indicate non-normality. This checks each stat separately, not whether X and Y are jointly normal.";
     } else if (mode === "residuals") {
         const n = points.length;
         const meanX = xs.reduce((a, b) => a + b, 0) / n;
@@ -162,19 +148,84 @@ function renderQuantitativeExplorer(data) {
         const intercept = meanY - slope * meanX;
         const fitted = points.map(p => intercept + slope * p.x);
         const residuals = points.map((p, i) => p.y - fitted[i]);
-        traces.push({
-            type: "scatter", mode: "markers", name: "Pokémon",
-            x: fitted, y: residuals,
-            text: points.map(p => p.name),
-            marker: { color: points.map(p => palettes?.types?.[p.pokemon.type_1] || "#65d6d1"), size: 7, opacity: 0.7 },
-            hovertemplate: "%{text}<br>Fitted: %{x:.2f}<br>Residual: %{y:.2f}<extra></extra>"
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const lineX = minX === maxX ? [minX - 1, maxX + 1] : [minX, maxX];
+        const lineY = lineX.map(x => intercept + slope * x);
+        const pointColors = points.map(p => palettes?.types?.[p.pokemon.type_1] || "#65d6d1");
+        const hoverNames = points.map(p => p.name);
+        const segmentX = [], segmentY = [];
+        if (showResidualSegments) {
+            points.forEach((p, i) => {
+                segmentX.push(p.x, p.x, null);
+                segmentY.push(p.y, fitted[i], null);
+            });
+        }
+        const topTraces = [
+            {
+                type: "scatter", mode: "markers", name: "Pokémon",
+                x: xs, y: ys, text: hoverNames,
+                marker: { color: pointColors, size: 7, opacity: 0.72, line: { color: "#0c1422", width: 0.5 } },
+                hovertemplate: "%{text}<br>" + xName + ": %{x:.2f}<br>" + yName + ": %{y:.2f}<extra></extra>"
+            },
+            {
+                type: "scatter", mode: "lines", name: "Linear fit",
+                x: lineX, y: lineY, line: { color: "#f5d66f", width: 2.5 },
+                hovertemplate: "Fitted " + yName + ": %{y:.2f}<extra></extra>"
+            }
+        ];
+        if (showResidualSegments) topTraces.push({
+            type: "scatter", mode: "lines", name: "Residual segments",
+            x: segmentX, y: segmentY, line: { color: "#f1f5fb", width: 1, dash: "dot" },
+            hoverinfo: "skip", showlegend: true
         });
-        const minFit = Math.min(...fitted), maxFit = Math.max(...fitted);
-        traces.push({ type: "scatter", mode: "lines", name: "Zero residual", x: [minFit, maxFit], y: [0, 0], line: { color: "#f5d66f", dash: "dash" }, hoverinfo: "skip" });
-        title = "Residuals vs Fitted: " + yName + " ~ " + xName;
-        xTitle = "Fitted " + yName;
-        yTitle = "Residual (" + yName + ")";
-        caption = "Residuals from the least-squares linear fit of " + yName + " on " + xName + ". Look for random scatter around zero; curves suggest nonlinearity and changing vertical spread suggests non-constant variance.";
+        const bottomTraces = [
+            {
+                type: "scatter", mode: "markers", name: "Residuals",
+                x: xs, y: residuals, text: hoverNames,
+                marker: { color: pointColors, size: 7, opacity: 0.72, line: { color: "#0c1422", width: 0.5 } },
+                customdata: fitted,
+                hovertemplate: "%{text}<br>" + xName + ": %{x:.2f}<br>Fitted " + yName + ": %{customdata:.2f}<br>Residual: %{y:.2f}<extra></extra>"
+            },
+            {
+                type: "scatter", mode: "lines", name: "Zero residual",
+                x: lineX, y: [0, 0], line: { color: "#f5d66f", dash: "dash", width: 1.5 },
+                hoverinfo: "skip"
+            }
+        ];
+        const commonLayout = {
+            paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,0.25)",
+            font: { family: "Manrope, sans-serif", color: "#c5d0de", size: 11 },
+            margin: { l: 78, r: 30, t: 38, b: 18 },
+            showlegend: true,
+            legend: { orientation: "h", y: 1.18, x: 0, font: { color: "#c5d0de", size: 10 } },
+            hoverlabel: { bgcolor: "#152338", bordercolor: "#65d6d1", font: { color: "#f1f5fb" } },
+            xaxis: { title: "", range: lineX, gridcolor: "#29394f", zeroline: false },
+            yaxis: { gridcolor: "#29394f", zeroline: false, automargin: true }
+        };
+        Plotly.react("residual-original-chart", topTraces, {
+            ...commonLayout,
+            height: 390,
+            title: { text: yName + " vs " + xName + " — linear fit", x: 0.02, font: { size: 14, color: "#f1f5fb" } },
+            yaxis: { ...commonLayout.yaxis, title: yName }
+        }, { responsive: true, displaylogo: false });
+        Plotly.react("residual-vs-x-chart", bottomTraces, {
+            ...commonLayout,
+            height: 300,
+            margin: { l: 78, r: 30, t: 22, b: 58 },
+            showlegend: false,
+            xaxis: { ...commonLayout.xaxis, title: xName },
+            yaxis: { ...commonLayout.yaxis, title: "Residual (" + yName + ")" },
+            title: { text: "Residuals vs " + xName, x: 0.02, font: { size: 14, color: "#f1f5fb" } }
+        }, { responsive: true, displaylogo: false });
+        title = "Linear Regression Diagnostics: " + yName + " ~ " + xName;
+        xTitle = xName;
+        yTitle = yName;
+        caption = "The upper plot shows the original observations and least-squares fit. Toggle the vertical segments to see each observed value's residual (observed minus fitted). The lower plot places those residuals against the original X values; the horizontal zero line marks a perfect fit.";
+        document.getElementById("quantitative-chart-title").textContent = title;
+        document.getElementById("quantitative-population").textContent = points.length.toLocaleString() + " Pokémon";
+        document.getElementById("quantitative-chart-caption").textContent = caption;
+        return;
     } else {
         traces.push({
             type: "scatter", mode: "markers", name: "Pokémon",
