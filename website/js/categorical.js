@@ -140,13 +140,30 @@ function renderQuantitativeExplorer(data) {
         caption = "Smoothed 2D density contours show where Pokémon are concentrated. This is useful when individual scatter points overlap heavily.";
         title = "2D Density: " + yName + " vs " + xName;
     } else if (mode === "histogram2d") {
-        traces.push({
-            type: "histogram2d", x: xs, y: ys, nbinsx: 24, nbinsy: 24,
-            colorscale: [[0, "#152338"], [0.35, "#247c91"], [1, "#65d6d1"]],
-            colorbar: { title: "Count", tickfont: { color: "#c5d0de" } },
-            hovertemplate: xName + ": [%{x}, %{x}]<br>" + yName + ": [%{y}, %{y}]<br>Pokémon: %{z}<extra></extra>"
+        const binSize = 10;
+        const xStart = Math.floor(Math.min(...xs) / binSize) * binSize;
+        const yStart = Math.floor(Math.min(...ys) / binSize) * binSize;
+        const nx = Math.max(1, Math.ceil((Math.max(...xs) - xStart) / binSize) + 1);
+        const ny = Math.max(1, Math.ceil((Math.max(...ys) - yStart) / binSize) + 1);
+        const z = Array.from({ length: ny }, () => Array(nx).fill(0));
+        points.forEach(point => {
+            const ix = Math.min(nx - 1, Math.floor((point.x - xStart) / binSize));
+            const iy = Math.min(ny - 1, Math.floor((point.y - yStart) / binSize));
+            z[iy][ix] += 1;
         });
-        caption = "Each tile counts Pokémon in an X/Y bin. Unlike a scatter plot, this makes dense regions and sparse regions easy to compare.";
+        const xCenters = Array.from({ length: nx }, (_, i) => xStart + (i + 0.5) * binSize);
+        const yCenters = Array.from({ length: ny }, (_, i) => yStart + (i + 0.5) * binSize);
+        const custom = z.map((row, iy) => row.map((count, ix) => [
+            xStart + ix * binSize, xStart + (ix + 1) * binSize,
+            yStart + iy * binSize, yStart + (iy + 1) * binSize, count
+        ]));
+        traces.push({
+            type: "heatmap", x: xCenters, y: yCenters, z, customdata: custom,
+            colorscale: [[0, "#152338"], [0.35, "#247c91"], [1, "#65d6d1"]],
+            colorbar: { title: "Pokémon", tickfont: { color: "#c5d0de" } },
+            hovertemplate: xName + ": [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>" + yName + ": [%{customdata[2]:.0f}, %{customdata[3]:.0f}]<br>Pokémon: %{customdata[4]}<extra></extra>"
+        });
+        caption = "Each cell counts Pokémon in a fixed 10-point interval for each variable.";
         title = "2D Histogram: " + yName + " vs " + xName;
     } else if (mode === "residuals") {
         const n = points.length;
