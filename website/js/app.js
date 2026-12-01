@@ -1972,7 +1972,7 @@ function initializePokemonHoverForChart(chartId) {
         const info = document.createElement("div");
         info.className = "hover-pokemon-info";
         const heading = document.createElement("h3");
-        heading.textContent = point.text || "Pokémon";
+        heading.textContent = String(point.text || "Pokémon").split(" · ")[0];
         const number = document.createElement("p");
         number.textContent = "Pokédex #" + (dexNumber ?? "—");
         const typeRow = document.createElement("p");
@@ -1987,7 +1987,14 @@ function initializePokemonHoverForChart(chartId) {
         const totalLine = document.createElement("p");
         totalLine.textContent = "Total Stats: " + (total ?? "—");
         const coordinate = document.createElement("p");
-        coordinate.textContent = "X: " + Number(point.x).toFixed(2) + " · Y: " + Number(point.y).toFixed(2);
+        if (chartId === "single-dotplot-chart") {
+            const stat = document.getElementById("single-variable-stat")?.value || "Stat";
+            coordinate.textContent = stat + ": " + custom[0] + " · Interval: [" + custom[1] + ", " + custom[2] + "]";
+        } else if (chartId === "mixed-chart") {
+            coordinate.textContent = String(custom[1]) + " · " + (document.getElementById("mixed-y")?.value.replace("stat:", "") || "Stat") + ": " + custom[0];
+        } else {
+            coordinate.textContent = "X: " + Number(point.x).toFixed(2) + " · Y: " + Number(point.y).toFixed(2);
+        }
         info.append(heading, number, typeRow, totalLine, coordinate);
         card.append(image, info);
         card.style.display = "block";
