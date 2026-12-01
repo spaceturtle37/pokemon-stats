@@ -745,8 +745,9 @@ function renderCategoricalExplorer(data) {
                 traces.push({
                     type: "bar", name: y, x: xValues,
                     y: xValues.map(x => valueAt(x, y)),
+                    customdata: xValues.map(x => [categoricalTypeBadgeHTML(x)]),
                     marker: { color: (yKey === "type_1" || yKey === "type_2") ? categoricalTypeBase(y) : CATEGORICAL_COLORS[index % CATEGORICAL_COLORS.length] },
-                    hovertemplate: (xKey === "type_1" || xKey === "type_2" ? categoricalTypeBadgeHTML("%{x}") : xLabel + ": %{x}") + "<br>" + (yKey === "type_1" || yKey === "type_2" ? categoricalTypeBadgeHTML(y) : categoricalAxisLabel(yKey) + ": " + y) + "<br>" + valueLabel + ": %{y:.1f}<extra></extra>"
+                    hovertemplate: (xKey === "type_1" || xKey === "type_2" ? "%{customdata[0]}" : xLabel + ": %{x}") + "<br>" + (yKey === "type_1" || yKey === "type_2" ? categoricalTypeBadgeHTML(y) : categoricalAxisLabel(yKey) + ": " + y) + "<br>" + valueLabel + ": %{y:.1f}<extra></extra>"
                 });
             });
             title.textContent = categoricalAxisLabel(yKey) + " Composition by " + xLabel;
