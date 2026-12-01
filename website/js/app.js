@@ -153,6 +153,7 @@ function initializeDashboard() {
 
     document.getElementById("type-filter").value = "all";
     document.getElementById("secondary-type-filter").value = "all";
+    syncTypeFilterSelectStyles();
 
     [
         "secondary-type-filter",
@@ -162,6 +163,9 @@ function initializeDashboard() {
     ].forEach(id => {
         document.getElementById(id)
             .addEventListener("change", updateChart);
+    });
+    ["type-filter", "secondary-type-filter"].forEach(id => {
+        document.getElementById(id).addEventListener("change", syncTypeFilterSelectStyles);
     });
 
     document.getElementById("min-total").addEventListener(
@@ -260,6 +264,16 @@ function setScatterLayerMode(mode) {
 // =========================================
 // SELECT HELPER
 // =========================================
+
+function syncTypeFilterSelectStyles() {
+    ["type-filter", "secondary-type-filter"].forEach(id => {
+        const select = document.getElementById(id);
+        const color = palettes?.types?.[select.value];
+        select.style.backgroundColor = color || "#0e1928";
+        select.style.color = color ? "#101827" : "#e8eef6";
+        select.style.borderColor = color || "#3a5069";
+    });
+}
 
 function populateSelect(elementId, options, preserveDefault = false) {
 
