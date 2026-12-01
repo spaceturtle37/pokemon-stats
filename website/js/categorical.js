@@ -264,6 +264,50 @@ function initializeSingleVariableExplorer() {
     select.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
 }
 
+function initializeSingleCategoricalExplorer() {
+    const select = document.getElementById("single-categorical-field");
+    if (!select) return;
+    Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => select.add(new Option(field.label, key)));
+    select.value = "type_1";
+    select.addEventListener("change", () => renderSingleCategoricalExplorer(getAnalysisPokemon(getFilteredPokemon())));
+}
+
+function renderSingleCategoricalExplorer(data) {
+    const select = document.getElementById("single-categorical-field");
+    const chart = document.getElementById("single-categorical-chart");
+    if (!select || !chart || !window.Plotly || !data) return;
+    const key = select.value;
+    const label = CATEGORICAL_FIELDS[key].label;
+    const values = data.map(pokemon => CATEGORICAL_FIELDS[key].get(pokemon) ?? "Unknown");
+    const counts = new Map();
+    values.forEach(value => counts.set(String(value), (counts.get(String(value)) || 0) + 1));
+    const categories = categoricalSort(new Set(counts.keys()), key, data);
+    const colors = categories.map((value, i) =>
+        (key === "type_1" || key === "type_2") ? categoricalTypeBase(value) : CATEGORICAL_COLORS[i % CATEGORICAL_COLORS.length]
+    );
+    const typeHover = value => {
+        if (key !== "type_1" && key !== "type_2") return value;
+        const color = palettes?.types?.[value] || categoricalTypeBase(value);
+        return '<span style="display:inline-block;padding:2px 7px;border-radius:4px;background-color:' + color + ';color:#101827;font-weight:700">' + value.toUpperCase() + '</span>';
+    };
+    const trace = {
+        type: "bar", x: categories, y: categories.map(value => counts.get(value)),
+        marker: { color: colors, line: { color: "#0c1422", width: 1 } },
+        customdata: categories.map(value => [value, counts.get(value), typeHover(value)]),
+        hovertemplate: "%{customdata[2]}<br>Pokémon: %{customdata[1]}<extra></extra>"
+    };
+    document.getElementById("single-categorical-title").textContent = "Pokémon by " + label;
+    document.getElementById("single-categorical-population").textContent = data.length.toLocaleString() + " Pokémon";
+    document.getElementById("single-categorical-caption").textContent = "Each bar counts Pokémon in one " + label.toLowerCase() + " category.";
+    Plotly.react(chart, [trace], {
+        ...categoricalBaseLayout(label, "Pokémon count"),
+        margin: { l: 65, r: 20, t: 20, b: 105 },
+        xaxis: { title: label, type: "category", categoryorder: "array", categoryarray: categories, tickangle: -35, gridcolor: "#29394f" },
+        yaxis: { title: "Pokémon count", rangemode: "tozero", dtick: 1, gridcolor: "#29394f" },
+        showlegend: false
+    }, { responsive: true, displaylogo: false });
+}
+
 function standardNormalCdf(value) {
     const x = Math.abs(value) / Math.sqrt(2);
     const t = 1 / (1 + 0.3275911 * x);
@@ -331,23 +375,30 @@ function renderSingleVariableExplorer(data) {
     ], { ...base, xaxis: { title: "Theoretical standard-normal quantiles", gridcolor: "#29394f" },
          yaxis: { title: "Observed standardized quantiles", gridcolor: "#29394f" }, showlegend: false }, config);
 
-    // One marker per Pokémon; a deterministic vertical jitter reveals ties.
+    // True stacked dotplot: each bin is a vertical stack, so stack height
+    // directly represents its frequency (same 10-point bins as the histogram).
     const dotX = [], dotY = [], dotNames = [], dotDetails = [], dotColors = [];
-    observations.forEach((item, i) => {
+    const dotBinSize = 10;
+    const dotStacks = new Map();
+    observations.forEach(item => {
         const pokemon = item.pokemon;
-        dotX.push(item.value);
-        dotY.push(((i * 0.61803398875) % 1 - 0.5) * 0.72);
+        const binStart = Math.floor(item.value / dotBinSize) * dotBinSize;
+        const stackIndex = dotStacks.get(binStart) || 0;
+        dotStacks.set(binStart, stackIndex + 1);
+        dotX.push(binStart + dotBinSize / 2);
+        dotY.push(stackIndex + 1);
         dotNames.push(pokemon.name || "Pokémon");
-        dotDetails.push([item.value, pokemon.type_1 || "Unknown", pokemon.type_2 || "—", Number(pokemon.total) || "—"]);
+        dotDetails.push([item.value, binStart, binStart + dotBinSize, pokemon.type_1 || "Unknown", pokemon.type_2 || "—", Number(pokemon.total) || "—"]);
         dotColors.push(palettes?.types?.[pokemon.type_1] || "#65d6d1");
     });
+    const maxStack = Math.max(1, ...dotY);
     Plotly.react(dot, [{
         type: "scatter", mode: "markers", name: "Pokémon",
         x: dotX, y: dotY, text: dotNames, customdata: dotDetails,
-        marker: { color: dotColors, size: 7, opacity: 0.78, line: { color: "#0c1422", width: 0.5 } },
-        hovertemplate: "%{text}<br>" + stat + ": %{customdata[0]}<br>Types: %{customdata[1]} / %{customdata[2]}<br>Base total: %{customdata[3]}<extra></extra>"
-    }], { ...base, xaxis: { title: stat, gridcolor: "#29394f" },
-         yaxis: { visible: false, showgrid: false, zeroline: false, range: [-0.55, 0.55] }, showlegend: false }, config);
+        marker: { color: dotColors, size: 8, opacity: 0.9, line: { color: "#0c1422", width: 0.6 } },
+        hovertemplate: "%{text}<br>" + stat + ": %{customdata[0]}<br>[" + "%{customdata[1]:.0f}, %{customdata[2]:.0f}]<br>Types: %{customdata[3]} / %{customdata[4]}<br>Base total: %{customdata[5]}<extra></extra>"
+    }], { ...base, xaxis: { title: stat + " (10-point stacks)", gridcolor: "#29394f", tickmode: "linear", dtick: 10 },
+         yaxis: { title: "Pokémon in stack", visible: true, showgrid: true, gridcolor: "#29394f", zeroline: false, range: [0.5, maxStack + 0.8], dtick: Math.max(1, Math.ceil(maxStack / 12)) }, showlegend: false }, config);
 
     // P–P plot: empirical CDF against the fitted standard-normal CDF.
     const ppPoints = values.map((value, i) => ({
@@ -396,6 +447,7 @@ function initializeCategoricalExplorer() {
     initializeMixedExplorer();
     initializeQuantitativeExplorer();
     initializeSingleVariableExplorer();
+    initializeSingleCategoricalExplorer();
     syncCategoricalControls();
 }
 
@@ -841,6 +893,7 @@ function renderMixedExplorer(data) {
 
 function updateCategoricalExplorer(data) {
     renderSingleVariableExplorer(data);
+    renderSingleCategoricalExplorer(data);
     renderCategoricalExplorer(data);
     renderMixedExplorer(data);
 }
