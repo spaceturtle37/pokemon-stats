@@ -139,6 +139,7 @@ function initializeDashboard() {
     populateSelect("type-filter", types, true);
     populateSelect("secondary-type-filter", types);
     populateCheckboxFilters();
+    populateCheckboxGroup("type-count-filter", [{ value: "1", label: "Single Type" }, { value: "2", label: "Dual Type" }]);
     ["evolution-stage-filter", "legendary-filter", "regional-form-filter"].forEach(id => {
         document.getElementById(id).addEventListener("change", updateChart);
     });
@@ -152,11 +153,9 @@ function initializeDashboard() {
 
     document.getElementById("type-filter").value = "all";
     document.getElementById("secondary-type-filter").value = "all";
-    document.getElementById("type-count-filter").value = "all";
 
     [
         "secondary-type-filter",
-        "type-count-filter",
         "type-filter",
         "x-axis",
         "y-axis"
@@ -299,39 +298,29 @@ function getDisplayType(pokemon, selectedPrimary = "all", selectedSecondary = "a
 function populateCheckboxGroup(containerId, options) {
     const root = document.getElementById(containerId);
     root.replaceChildren();
-    const makeButton = (value, label, isAll = false) => {
+    options.forEach(option => {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "filter-chip" + (isAll ? " filter-chip-all" : "");
-        button.dataset.value = value;
-        button.textContent = label;
+        button.className = "filter-chip";
+        button.dataset.value = option.value;
+        button.textContent = option.label;
         button.setAttribute("aria-pressed", "true");
         button.addEventListener("click", () => {
-            if (isAll) {
-                root.querySelectorAll(".filter-chip:not(.filter-chip-all)").forEach(chip => chip.setAttribute("aria-pressed", "true"));
-            } else {
-                const active = button.getAttribute("aria-pressed") === "true";
-                button.setAttribute("aria-pressed", String(!active));
-            }
-            syncFilterChipGroup(root);
+            const active = button.getAttribute("aria-pressed") === "true";
+            button.setAttribute("aria-pressed", String(!active));
             updateChart();
         });
-        return button;
-    };
-    root.appendChild(makeButton("__all__", "All", true));
-    options.forEach(option => root.appendChild(makeButton(option.value, option.label)));
-    syncFilterChipGroup(root);
+        root.appendChild(button);
+    });
 }
 function syncFilterChipGroup(root) {
-    const choices = [...root.querySelectorAll(".filter-chip:not(.filter-chip-all)")];
-    const all = root.querySelector(".filter-chip-all");
-    const activeCount = choices.filter(button => button.getAttribute("aria-pressed") === "true").length;
-    all.setAttribute("aria-pressed", String(activeCount === choices.length));
-    all.classList.toggle("is-partial", activeCount > 0 && activeCount < choices.length);
+    // The absence of a selection means every option is enabled; no "All" chip is needed.
+    const choices = [...root.querySelectorAll(".filter-chip")];
+    root.dataset.activeCount = String(choices.filter(button => button.getAttribute("aria-pressed") === "true").length);
 }
 function getCheckedFilterValues(id) {
     const root = document.getElementById(id);
-    const choices = [...root.querySelectorAll(".filter-chip:not(.filter-chip-all)")];
+    const choices = [...root.querySelectorAll(".filter-chip")];
     const active = choices.filter(button => button.getAttribute("aria-pressed") === "true").map(button => button.dataset.value);
     if (active.length === choices.length) return [];
     return active.length ? active : ["__none__"];
@@ -452,8 +441,7 @@ function getFilteredPokemon() {
     const selectedSecondaryType =
         document.getElementById("secondary-type-filter").value;
 
-    const selectedTypeCount =
-        document.getElementById("type-count-filter").value;
+    const selectedTypeCounts = getCheckedFilterValues("type-count-filter");
 
     const minTotal = Number(
         document.getElementById("min-total").value
@@ -472,8 +460,8 @@ function getFilteredPokemon() {
         const matchesSecondaryType=selectedSecondaryType==="all"||types.includes(selectedSecondaryType);
 
         const matchesTypeCount =
-            selectedTypeCount === "all" ||
-            String(pokemon.number_of_types) === selectedTypeCount;
+            selectedTypeCounts.length === 0 ||
+            selectedTypeCounts.includes(String(pokemon.number_of_types));
 
         const matchesTotal =
             pokemon.total >= minTotal;
@@ -2039,7 +2027,8 @@ function resetFilters() {
 
     document.getElementById("type-filter").value="all";
     document.getElementById("secondary-type-filter").value="all";
-    document.getElementById("type-count-filter").value="all";
+    document.querySelectorAll("#type-count-filter .filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
+    syncFilterChipGroup(document.getElementById("type-count-filter"));
     ["evolution-stage-filter","legendary-filter","regional-form-filter"].forEach(id=>{
         const root=document.getElementById(id);
         root.querySelectorAll(".filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
