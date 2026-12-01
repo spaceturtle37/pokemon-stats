@@ -268,11 +268,15 @@ function renderCategoricalExplorer(data) {
         }
         if (!layout) layout = categoricalBaseLayout(xLabel, categoricalAxisLabel(yKey));
         layout.xaxis.type = "category";
-        layout.yaxis.type = "category";
         layout.xaxis.categoryorder = "array";
         layout.xaxis.categoryarray = xValues;
-        layout.yaxis.categoryorder = "array";
-        layout.yaxis.categoryarray = yValues;
+        if (mode === "stacked") {
+            layout.yaxis.type = "linear";
+        } else {
+            layout.yaxis.type = "category";
+            layout.yaxis.categoryorder = "array";
+            layout.yaxis.categoryarray = yValues;
+        }
     }
 
     document.getElementById("categorical-chart-caption").textContent = caption;
