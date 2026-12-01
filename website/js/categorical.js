@@ -465,7 +465,7 @@ function initializeCategoricalExplorer() {
         ySelect.add(new Option(field.label, key));
     });
     Object.keys(CATEGORICAL_STATS).forEach(label => {
-        ySelect.add(new Option(label, "stat:" + label));
+        ySelect.add(new Option(categoricalStatLabel(label), "stat:" + label));
     });
 
     // Start the categorical bubble matrix with the two Pokémon type axes.
@@ -499,7 +499,7 @@ function syncCategoricalControls() {
 
     ySelect.replaceChildren();
     if (isNumericY) {
-        Object.keys(CATEGORICAL_STATS).forEach(label => ySelect.add(new Option(label, "stat:" + label)));
+        Object.keys(CATEGORICAL_STATS).forEach(label => ySelect.add(new Option(categoricalStatLabel(label), "stat:" + label)));
         ySelect.value = "stat:Total";
         yGroup.querySelector("label").textContent = "Numeric Stat (Y)";
         metricGroup.hidden = true;
@@ -673,10 +673,10 @@ function renderCategoricalExplorer(data) {
                     type: "box", name: value, x: Array(ys.length).fill(value), y: ys,
                     boxpoints: "outliers", customdata: group.map(p => [Number(p[statField]), value, p.type_1, p.type_2, p.total, p.hp, p.attack, p.defense, p.sp_atk, p.sp_def, p.speed, p.image_url || (p.image_file_path ? "../" + p.image_file_path : ""), p.pokedex_number, pokemonRowIds?.get?.(p) ?? -1]), marker: { color: colors.get(value), size: 4 },
                     line: { color: colors.get(value) }, fillcolor: colors.get(value) + "44",
-                    hovertemplate: (xKey === "type_1" || xKey === "type_2" ? categoricalTypeBadgeHTML(value) : "%{x}") + "<br>" + statKey + ": %{y:.1f}<extra></extra>"
+                    hovertemplate: (xKey === "type_1" || xKey === "type_2" ? categoricalTypeBadgeHTML(value) : "%{x}") + "<br>" + categoricalStatLabel(statKey) + ": %{y:.1f}<extra></extra>"
                 });
             });
-            title.textContent = statKey + " Distribution by " + xLabel;
+            title.textContent = categoricalStatLabel(statKey) + " Distribution by " + xLabel;
             caption = "Each box shows the median, quartiles, and spread; individual outliers are shown separately.";
         } else {
             const x = [], y = [], names = [], colorsForPoints = [];
@@ -696,10 +696,10 @@ function renderCategoricalExplorer(data) {
                 x, y, text: names, customdata: hoverMetadata, hovertemplate: "%{text}<extra></extra>",
                 marker: { color: colorsForPoints, size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } }
             });
-            title.textContent = statKey + " by " + xLabel;
+            title.textContent = categoricalStatLabel(statKey) + " by " + xLabel;
             caption = "Each dot is one Pokémon. A small deterministic horizontal offset separates observations within each category.";
         }
-        layout = categoricalBaseLayout(xLabel, statKey);
+        layout = categoricalBaseLayout(xLabel, categoricalStatLabel(statKey));
         if (mode === "beeswarm") {
             layout.xaxis.tickmode = "array";
             layout.xaxis.tickvals = xValues.map((_, index) => index);
@@ -852,7 +852,7 @@ function initializeMixedExplorer() {
     if (!xSelect || !ySelect || !modeSelect) return;
 
     Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => xSelect.add(new Option(field.label, key)));
-    Object.keys(CATEGORICAL_STATS).forEach(label => ySelect.add(new Option(label, "stat:" + label)));
+    Object.keys(CATEGORICAL_STATS).forEach(label => ySelect.add(new Option(categoricalStatLabel(label), "stat:" + label)));
     xSelect.value = "type_1";
     ySelect.value = "stat:Total";
     [xSelect, ySelect, modeSelect].forEach(control => control.addEventListener("change", () => {
@@ -889,10 +889,10 @@ function renderMixedExplorer(data) {
                 customdata: validGroup.map(p => [Number(p[statField]), value, p.type_1, p.type_2, p.total, p.hp, p.attack, p.defense, p.sp_atk, p.sp_def, p.speed, p.image_url || (p.image_file_path ? "../" + p.image_file_path : ""), p.pokedex_number, pokemonRowIds?.get?.(p) ?? -1]),
                 marker: { color: colors.get(value), size: 4 },
                 line: { color: colors.get(value) }, fillcolor: colors.get(value) + "44",
-                hovertemplate: (xKey === "type_1" || xKey === "type_2" ? categoricalTypeBadgeHTML(value) : "%{x}") + "<br>" + statKey + ": %{y:.1f}<extra></extra>"
+                hovertemplate: (xKey === "type_1" || xKey === "type_2" ? categoricalTypeBadgeHTML(value) : "%{x}") + "<br>" + categoricalStatLabel(statKey) + ": %{y:.1f}<extra></extra>"
             });
         });
-        title.textContent = statKey + " Distribution by " + xLabel;
+        title.textContent = categoricalStatLabel(statKey) + " Distribution by " + xLabel;
     } else {
         const x = [], y = [], names = [], pointColors = [], hoverMetadata = [];
         data.forEach((pokemon, index) => {
@@ -912,10 +912,10 @@ function renderMixedExplorer(data) {
             x, y, text: names, customdata: hoverMetadata, hovertemplate: "%{text}<extra></extra>",
             marker: { color: pointColors, size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } }
         });
-        title.textContent = statKey + " by " + xLabel;
+        title.textContent = categoricalStatLabel(statKey) + " by " + xLabel;
     }
 
-    const layout = categoricalBaseLayout(xLabel, statKey);
+    const layout = categoricalBaseLayout(xLabel, categoricalStatLabel(statKey));
     if (mode === "beeswarm") {
         layout.xaxis.type = "linear";
         layout.xaxis.tickmode = "array";
