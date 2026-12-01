@@ -110,10 +110,12 @@ async function loadDashboardData() {
 
     } catch (error) {
 
-        console.error("Dashboard loading failed:", error);
+        console.error("Dashboard loading or initialization failed:", error);
 
+        const errorMessage = error instanceof Error ? error.message : String(error);
         document.getElementById("raw-scatter").textContent =
-            "Could not load Pokémon data. Check the browser console.";
+            "Dashboard failed to initialize: " + errorMessage +
+            ". Open the browser console for the full error.";
     }
 }
 
