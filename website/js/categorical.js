@@ -96,6 +96,13 @@ function renderQuantitativeExplorer(data) {
         .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
     const xs = points.map(p => p.x), ys = points.map(p => p.y);
     const traces = [];
+    if (!points.length) {
+        document.getElementById("quantitative-chart-title").textContent = yName + " vs " + xName;
+        document.getElementById("quantitative-population").textContent = "0 Pokémon";
+        document.getElementById("quantitative-chart-caption").textContent = "No Pokémon match the current filters and selection.";
+        Plotly.react(chart, [], categoricalBaseLayout(xName, yName), { responsive: true, displaylogo: false });
+        return;
+    }
     let title = xName + " vs " + yName;
     let caption = "";
     let xTitle = xName, yTitle = yName;
