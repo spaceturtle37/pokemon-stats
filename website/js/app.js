@@ -1477,8 +1477,8 @@ function drawMarginalHistogram(
         width: binSize * 0.96,
         customdata: binDetails,
         hovertemplate: standardized
-            ? `Bin: [%{customdata[0]:.2f}, %{customdata[1]:.2f}]<br>Count: %{customdata[2]}<extra></extra>`
-            : `Bin: [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Count: %{customdata[2]}<extra></extra>`
+            ? `${stat}: [%{customdata[0]:.2f}, %{customdata[1]:.2f}]<br>Pokémon: %{customdata[2]}<extra></extra>`
+            : `${stat}: [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Pokémon: %{customdata[2]}<extra></extra>`
     } : {
         type: "bar",
         x: scaledCounts,
