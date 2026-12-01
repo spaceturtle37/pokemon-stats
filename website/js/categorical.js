@@ -178,8 +178,9 @@ function renderCategoricalExplorer(data) {
                 const value = categoricalValue(pokemon, xKey);
                 const stat = Number(pokemon[statField]);
                 if (!Number.isFinite(stat)) return;
+                const categoryIndex = xValues.indexOf(value);
                 const offset = ((index * 0.61803398875) % 1 - 0.5) * 0.64;
-                x.push(value === "" ? "Unknown" : value);
+                x.push(categoryIndex + offset);
                 y.push(stat);
                 names.push((pokemon.name || "Pokémon") + " · " + statKey + ": " + stat);
                 colorsForPoints.push(colors.get(value));
@@ -187,16 +188,22 @@ function renderCategoricalExplorer(data) {
             traces.push({
                 type: "scatter", mode: "markers", name: "Pokémon",
                 x, y, text: names, hovertemplate: "%{text}<extra></extra>",
-                marker: { color: colorsForPoints, size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } },
-                jitter: 0.55, pointpos: 0
+                marker: { color: colorsForPoints, size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } }
             });
             title.textContent = statKey + " by " + xLabel;
-            caption = "Each dot is one Pokémon. Points are spread horizontally within each category to make overlapping observations easier to see.";
+            caption = "Each dot is one Pokémon. A small deterministic horizontal offset separates observations within each category.";
         }
         layout = categoricalBaseLayout(xLabel, statKey);
-        layout.xaxis.type = "category";
-        layout.xaxis.categoryorder = "array";
-        layout.xaxis.categoryarray = xValues;
+        if (mode === "beeswarm") {
+            layout.xaxis.tickmode = "array";
+            layout.xaxis.tickvals = xValues.map((_, index) => index);
+            layout.xaxis.ticktext = xValues;
+            layout.xaxis.range = [-0.6, Math.max(0.6, xValues.length - 0.4)];
+        } else {
+            layout.xaxis.type = "category";
+            layout.xaxis.categoryorder = "array";
+            layout.xaxis.categoryarray = xValues;
+        }
     } else {
         const xValues = categoricalSort(new Set(data.map(p => categoricalValue(p, xKey))), xKey, data);
         const yValues = categoricalSort(new Set(data.map(p => categoricalValue(p, yKey))), yKey, data);
