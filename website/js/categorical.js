@@ -432,7 +432,7 @@ function renderSingleVariableExplorer(data) {
         type: "scatter", mode: "markers", name: "Pokémon",
         x: dotX, y: dotY, text: dotNames, customdata: dotDetails,
         marker: { color: dotColors, size: 8, opacity: 0.9, line: { color: "#0c1422", width: 0.6 } },
-        hovertemplate: "%{text}<br>" + stat + ": %{customdata[0]}<br>[" + "%{customdata[1]:.0f}, %{customdata[2]:.0f}]<extra></extra>"
+        hovertemplate: "%{text}<br>" + stat + ": [%{customdata[1]:.0f}, %{customdata[2]:.0f}]<br>Observed: %{customdata[0]:.0f}<extra></extra>"
     }], { ...base, xaxis: { title: stat + " (10-point stacks)", gridcolor: "#29394f", tickmode: "linear", dtick: 10 },
          yaxis: { title: "Pokémon in stack", visible: true, showgrid: true, gridcolor: "#29394f", zeroline: false, range: [0.5, maxStack + 0.8], dtick: Math.max(1, Math.ceil(maxStack / 12)) }, showlegend: false }, config).then(() => initializePokemonHoverForChart("single-dotplot-chart"));
 
