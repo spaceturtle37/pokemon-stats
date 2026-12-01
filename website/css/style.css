@@ -1052,3 +1052,115 @@ footer {
 .color-category-badge {
     border: 1px solid rgba(255, 255, 255, 0.28);
 }
+
+
+/* =========================================
+   CATEGORICAL EXPLORER
+========================================= */
+.categorical-section {
+    margin-top: 42px;
+    scroll-margin-top: 24px;
+}
+.categorical-intro {
+    margin: 0 0 18px 4px;
+    max-width: 850px;
+}
+.categorical-intro h2 {
+    margin: 0;
+    font-size: clamp(25px, 3vw, 34px);
+    letter-spacing: -1px;
+}
+.categorical-intro > p:last-child {
+    max-width: 760px;
+    color: var(--muted);
+    margin: 9px 0 0;
+}
+.categorical-workspace {
+    display: grid;
+    grid-template-columns: 245px minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+}
+.categorical-controls,
+.categorical-chart-panel {
+    min-width: 0;
+    background: linear-gradient(145deg, #152338, #111d2d);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.categorical-controls {
+    padding: 19px;
+}
+.categorical-controls h3,
+.categorical-chart-heading h3 {
+    margin: 0;
+    font-size: 16px;
+}
+.categorical-controls .control-group {
+    margin-top: 17px;
+}
+.categorical-controls select {
+    width: 100%;
+    height: 37px;
+    padding: 0 10px;
+    background: #0e1928;
+    border: 1px solid #34475e;
+    border-radius: 8px;
+    color: var(--text);
+    font: inherit;
+    font-size: 11px;
+}
+.categorical-controls select:focus {
+    outline: none;
+    border-color: var(--cyan);
+}
+.categorical-control-note {
+    margin: 17px 0 0;
+    color: var(--soft);
+    font-size: 10px;
+    line-height: 1.6;
+}
+.categorical-chart-panel {
+    padding: 20px;
+    overflow: hidden;
+}
+.categorical-chart-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.categorical-chart-heading .eyebrow {
+    margin-bottom: 4px;
+}
+.categorical-chart {
+    width: 100%;
+    min-width: 0;
+    height: 590px;
+}
+@media (max-width: 900px) {
+    .categorical-workspace {
+        grid-template-columns: 1fr;
+    }
+    .categorical-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 15px;
+    }
+    .categorical-controls h3,
+    .categorical-control-note {
+        grid-column: 1 / -1;
+    }
+}
+@media (max-width: 550px) {
+    .categorical-controls {
+        display: block;
+    }
+    .categorical-chart-panel {
+        padding: 12px;
+    }
+    .categorical-chart {
+        height: 490px;
+    }
+}
