@@ -5,6 +5,7 @@
 const CATEGORICAL_FIELDS = {
     stage: { label: "Current Evolution Stage", kind: "ordinal", order: [1, 2, 3], get: p => p.stage },
     number_of_stages: { label: "Evolution Line Length", kind: "ordinal", order: [1, 2, 3], get: p => p.number_of_stages },
+    fractional_stage: { label: "Fractional Evolution Stage", kind: "ordinal", numericSort: true, get: p => { const stage = Number(p.stage), length = Number(p.number_of_stages); return Number.isFinite(stage) && length > 0 ? (stage / length).toFixed(3) + " (" + stage + "/" + length + ")" : "Unknown"; } },
     generation_introduced: { label: "Generation Introduced", kind: "ordinal", order: [1, 2, 3, 4, 5, 6, 7, 8, 9], get: p => p.generation_introduced },
     type_1: { label: "Primary Type", kind: "nominal", get: p => p.type_1 },
     type_2: { label: "Secondary Type", kind: "nominal", get: p => p.type_2 || "None" },
@@ -58,6 +59,7 @@ function initializeCategoricalExplorer() {
     ySelect.addEventListener("change", () => renderCategoricalExplorer(getAnalysisPokemon(getFilteredPokemon())));
     metricSelect.addEventListener("change", () => renderCategoricalExplorer(getAnalysisPokemon(getFilteredPokemon())));
 
+    initializeMixedExplorer();
     syncCategoricalControls();
 }
 
@@ -116,6 +118,7 @@ function categoricalSort(values, key, data) {
     }
     const counts = new Map();
     values.forEach(value => counts.set(value, data.filter(p => categoricalValue(p, key) === value).length));
+    if (field?.numericSort) return [...values].sort((a, b) => parseFloat(a) - parseFloat(b));
     return [...values].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
 }
 
@@ -173,7 +176,10 @@ function hslToHex({ h, s, l }) {
 }
 
 function categoricalTypeBase(type) {
-    return palettes?.types?.[type] || palettes?.types?.[String(type).toLowerCase()] || "#888888";
+    const name = String(type ?? "").trim();
+    if (!name || name === "None" || name === "Unknown") return "#777777";
+    const types = palettes?.types || {};
+    return types[name] || types[name.toLowerCase()] || Object.entries(types).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1] || "#888888";
 }
 
 function categoricalTypeColor(type, otherValue, otherValues) {
@@ -185,8 +191,8 @@ function categoricalTypeColor(type, otherValue, otherValues) {
     // Preserve the type's hue while varying saturation and lightness by the other axis.
     return hslToHex({
         h: hsl.h,
-        s: Math.min(0.92, 0.62 + position * 0.28),
-        l: Math.min(0.68, Math.max(0.34, 0.39 + position * 0.25))
+        s: Math.min(1, hsl.s * (0.96 + position * 0.08)),
+        l: Math.min(0.82, Math.max(0.24, hsl.l * (0.91 + position * 0.18)))
     });
 }
 
@@ -328,8 +334,8 @@ function renderCategoricalExplorer(data) {
 
             if (dualTypeAxes) {
                 // Two concentric type colors make both type dimensions visible in each bubble.
-                const outerColors = xs.map((x, i) => categoricalTypeColor(x, ys[i], yValues));
-                const innerColors = ys.map((y, i) => categoricalTypeColor(y, xs[i], xValues));
+                const outerColors = xs.map(x => categoricalTypeBase(x));
+                const innerColors = ys.map(y => categoricalTypeBase(y));
                 traces.push({
                     type: "scatter", mode: "markers", x: xs, y: ys,
                     marker: { size: sizes, color: outerColors, opacity: 0.96, line: { color: "#e5edf7", width: 1.1 } },
