@@ -878,11 +878,14 @@ function renderMixedExplorer(data) {
     if (mode === "box") {
         xValues.forEach(value => {
             const group = data.filter(p => categoricalValue(p, xKey) === value);
-            const ys = group.map(p => Number(p[statField])).filter(Number.isFinite);
+            const validGroup = group.filter(p => Number.isFinite(Number(p[statField])));
+            const ys = validGroup.map(p => Number(p[statField]));
             if (!ys.length) return;
             traces.push({
                 type: "box", name: value, x: Array(ys.length).fill(value), y: ys,
-                boxpoints: "outliers", marker: { color: colors.get(value), size: 4 },
+                boxpoints: "outliers",
+                customdata: validGroup.map(p => [Number(p[statField]), value, p.type_1, p.type_2, p.total, p.hp, p.attack, p.defense, p.sp_atk, p.sp_def, p.speed, p.image_url || (p.image_file_path ? "../" + p.image_file_path : ""), p.pokedex_number, pokemonRowIds?.get?.(p) ?? -1]),
+                marker: { color: colors.get(value), size: 4 },
                 line: { color: colors.get(value) }, fillcolor: colors.get(value) + "44",
                 hovertemplate: (xKey === "type_1" || xKey === "type_2" ? categoricalTypeBadgeHTML(value) : "%{x}") + "<br>" + statKey + ": %{y:.1f}<extra></extra>"
             });
@@ -904,7 +907,7 @@ function renderMixedExplorer(data) {
         });
         traces.push({
             type: "scatter", mode: "markers", name: "Pokémon",
-            x, y, text: names, hovertemplate: "%{text}<extra></extra>",
+            x, y, text: names, customdata: hoverMetadata, hovertemplate: "%{text}<extra></extra>",
             marker: { color: pointColors, size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } }
         });
         title.textContent = statKey + " by " + xLabel;
