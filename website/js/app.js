@@ -437,10 +437,7 @@ function populateColorLegend(data, mode, primary, secondary) {
     if (mode === "type") root.replaceChildren(...typeGroups);
     else root.replaceChildren(...typeGroups, makeGroup("Point Categories", categories));
 
-    const meanKey = document.createElement("div");
-    meanKey.className = "mean-marker-key";
-    meanKey.textContent = "◆ Category mean";
-    root.appendChild(meanKey);
+
 }
 
 function getFilteredPokemon() {
