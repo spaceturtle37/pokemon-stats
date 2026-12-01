@@ -143,6 +143,7 @@ function initializeDashboard() {
         document.getElementById(id).addEventListener("change", updateChart);
     });
     document.getElementById("color-by").addEventListener("change", updateChart);
+    document.getElementById("quantitative-plot-type").addEventListener("change", updateChart);
 
     document.getElementById("secondary-type-filter").add(
         new Option("Any Secondary Type", "all"),
@@ -295,22 +296,45 @@ function getDisplayType(pokemon, selectedPrimary = "all", selectedSecondary = "a
     }
     return type1 || type2 || "Unknown";
 }
-function populateCheckboxGroup(containerId,options){
-    const root=document.getElementById(containerId);root.replaceChildren();
-    const allLabel=document.createElement("label");allLabel.className="filter-checkbox all-option";
-    const allInput=document.createElement("input");allInput.type="checkbox";allInput.value="__all__";allInput.checked=true;
-    allLabel.append(allInput,document.createTextNode("All"));root.appendChild(allLabel);
-    options.forEach(option=>{const label=document.createElement("label");label.className="filter-checkbox";const input=document.createElement("input");input.type="checkbox";input.value=option.value;input.checked=true;label.append(input,document.createTextNode(option.label));root.appendChild(label);});
-    const inputs=[...root.querySelectorAll('input[type="checkbox"]')];
-    const updateAll=()=>{const choices=inputs.slice(1);allInput.checked=choices.every(x=>x.checked);allInput.indeterminate=choices.some(x=>x.checked)&&!allInput.checked;};
-    allInput.addEventListener("change",()=>{inputs.slice(1).forEach(x=>x.checked=allInput.checked);updateChart();});
-    inputs.slice(1).forEach(x=>x.addEventListener("change",()=>{updateAll();updateChart();}));updateAll();
+function populateCheckboxGroup(containerId, options) {
+    const root = document.getElementById(containerId);
+    root.replaceChildren();
+    const makeButton = (value, label, isAll = false) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "filter-chip" + (isAll ? " filter-chip-all" : "");
+        button.dataset.value = value;
+        button.textContent = label;
+        button.setAttribute("aria-pressed", "true");
+        button.addEventListener("click", () => {
+            if (isAll) {
+                root.querySelectorAll(".filter-chip:not(.filter-chip-all)").forEach(chip => chip.setAttribute("aria-pressed", "true"));
+            } else {
+                const active = button.getAttribute("aria-pressed") === "true";
+                button.setAttribute("aria-pressed", String(!active));
+            }
+            syncFilterChipGroup(root);
+            updateChart();
+        });
+        return button;
+    };
+    root.appendChild(makeButton("__all__", "All", true));
+    options.forEach(option => root.appendChild(makeButton(option.value, option.label)));
+    syncFilterChipGroup(root);
 }
-function getCheckedFilterValues(id){
-    const inputs=[...document.getElementById(id).querySelectorAll('input[type="checkbox"]')].slice(1);
-    const checked=inputs.filter(input=>input.checked).map(input=>input.value);
-    if(checked.length===inputs.length)return [];
-    return checked.length?checked:["__none__"];
+function syncFilterChipGroup(root) {
+    const choices = [...root.querySelectorAll(".filter-chip:not(.filter-chip-all)")];
+    const all = root.querySelector(".filter-chip-all");
+    const activeCount = choices.filter(button => button.getAttribute("aria-pressed") === "true").length;
+    all.setAttribute("aria-pressed", String(activeCount === choices.length));
+    all.classList.toggle("is-partial", activeCount > 0 && activeCount < choices.length);
+}
+function getCheckedFilterValues(id) {
+    const root = document.getElementById(id);
+    const choices = [...root.querySelectorAll(".filter-chip:not(.filter-chip-all)")];
+    const active = choices.filter(button => button.getAttribute("aria-pressed") === "true").map(button => button.dataset.value);
+    if (active.length === choices.length) return [];
+    return active.length ? active : ["__none__"];
 }
 function populateCheckboxFilters(){
     const stages=[...new Set(pokemonData.filter(p=>p.stage!==null&&p.stage!==undefined&&p.stage!=="").map(p=>Number(p.stage)).filter(Number.isFinite))].sort((a,b)=>a-b);
@@ -1764,6 +1788,20 @@ function updateChart() {
     const colorMode=document.getElementById("color-by").value;
     populateColorLegend(visualData,colorMode,selectedPrimary,selectedSecondary);
 
+    const quantitativeMode = document.getElementById("quantitative-plot-type").value;
+    const marginalView = document.getElementById("quantitative-marginal-view");
+    const alternateView = document.getElementById("quantitative-chart-panel");
+    const scatterOnly = quantitativeMode === "scatter";
+    const useScatter = quantitativeMode === "marginal" || scatterOnly;
+    marginalView.style.display = useScatter ? "" : "none";
+    marginalView.classList.toggle("scatter-only", scatterOnly);
+    alternateView.style.display = useScatter ? "none" : "";
+    if (!useScatter) {
+        renderQuantitativeExplorer(analysisData);
+        suppressSelectionEvents = false;
+        return;
+    }
+
     document.getElementById("x-axis-label").textContent = standardized
         ? `${xStat} (z-score)`
         : xStat;
@@ -1774,10 +1812,10 @@ function updateChart() {
         visualData, xStat, yStat, statistics, standardized, pca2, pca6
     );
 
-    const histogramPromises = [
+    const histogramPromises = quantitativeMode === "marginal" ? [
         drawMarginalHistogram("raw-x-histogram", analysisData, xStat, statistics, standardized, "v", ranges.xRange),
         drawMarginalHistogram("raw-y-histogram", analysisData, yStat, statistics, standardized, "h", ranges.yRange)
-    ];
+    ] : [];
 
     const scatterPromise = drawScatter(
         "raw-scatter", visualData, analysisData, statistics,
@@ -2003,8 +2041,8 @@ function resetFilters() {
     document.getElementById("type-count-filter").value="all";
     ["evolution-stage-filter","legendary-filter","regional-form-filter"].forEach(id=>{
         const root=document.getElementById(id);
-        root.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=true;});
-        const all=root.querySelector('input[value="__all__"]');if(all){all.checked=true;all.indeterminate=false;}
+        root.querySelectorAll(".filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
+        syncFilterChipGroup(root);
     });
     document.getElementById("color-by").value="type";
     scatterLayerMode = "both";
