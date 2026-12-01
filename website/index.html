@@ -33,6 +33,10 @@
                 <div class="control-group"><label>Legendary Status</label><div id="legendary-filter" class="checkbox-filter"></div></div>
                 <div class="control-group"><label>Regional Variant</label><div id="regional-form-filter" class="checkbox-filter"></div></div>
                 <div class="control-group">
+                    <label>Pokémon Type Visibility</label>
+                    <div id="pokemon-type-legend" class="pokemon-type-legend" aria-label="Pokémon type visibility"></div>
+                </div>
+                <div class="control-group">
                     <label for="min-total">Minimum Base Total</label>
                     <input id="min-total" type="range" min="0" max="800" value="0" step="10">
                     <output id="min-total-value">0</output>
@@ -43,25 +47,31 @@
             <div class="analysis-content">
             <section id="single-variable-explorer" class="categorical-section single-variable-section">
                 <div class="categorical-intro"><p class="eyebrow">ONE-DIMENSIONAL ANALYSIS</p><h2>Single-Variable Explorer</h2><p>Inspect the distribution of one Pokémon statistic using a histogram and a normal Q–Q plot. Both views use the same selected variable and active global filters.</p></div>
-                <div class="categorical-workspace single-variable-workspace">
-                    <aside class="categorical-controls"><h3>Plot Controls</h3><div class="control-group"><label for="single-variable-stat">Quantitative Variable</label><select id="single-variable-stat"></select></div><p class="categorical-control-note">The histogram shows the observed distribution. The Q–Q plot compares its quantiles with a normal distribution; points near the reference line indicate approximate normality.</p></aside>
-                    <div class="single-variable-charts"><div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">DISTRIBUTION</p><h3 id="single-histogram-title">Total Distribution</h3></div><span id="single-variable-population" class="population-fraction">— Pokémon</span></div><div id="single-histogram-chart" class="categorical-chart" role="img" aria-label="Histogram of selected Pokémon statistic"></div></div><div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">NORMALITY</p><h3>Normal Q–Q Plot</h3></div></div><div id="single-qq-chart" class="categorical-chart" role="img" aria-label="Normal quantile-quantile plot"></div></div></div>
+                <div class="single-variable-controls">
+                    <div class="control-group"><label for="single-variable-stat">Quantitative Variable</label><select id="single-variable-stat"></select></div>
+                    <span id="single-variable-population" class="population-fraction">— Pokémon</span>
+                </div>
+                <div class="single-variable-charts">
+                    <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">DISTRIBUTION</p><h3 id="single-histogram-title">Total Distribution</h3></div></div><div id="single-histogram-chart" class="categorical-chart" role="img" aria-label="Histogram of selected Pokémon statistic"></div></div>
+                    <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">NORMALITY</p><h3>Normal Q–Q Plot</h3></div></div><div id="single-qq-chart" class="categorical-chart" role="img" aria-label="Normal quantile-quantile plot"></div></div>
+                    <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">INDIVIDUAL OBSERVATIONS</p><h3>Pokémon Dotplot</h3></div></div><div id="single-dotplot-chart" class="categorical-chart" role="img" aria-label="Dotplot of individual Pokémon"></div></div>
+                    <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">CUMULATIVE DISTRIBUTION</p><h3>Normal P–P Plot</h3></div></div><div id="single-pp-chart" class="categorical-chart" role="img" aria-label="Probability-probability plot comparing empirical and normal CDFs"></div></div>
                 </div>
             </section>
         <section id="quantitative-explorer" class="categorical-section">
             <div class="categorical-intro">
                 <p class="eyebrow">QUANTITATIVE DATA ANALYSIS</p>
                 <h2>Two Quantitative Variables</h2>
-                <p>Explore relationships between two numerical stats. Compare individual observations, density, residual patterns, and regression diagnostics. The advanced scatter view below retains its filters, regression, PCA, and selection tools.</p>
+                <p>Explore relationships between two numerical stats. Compare individual observations, density, residual patterns, and regression diagnostics. Use one visualization selector for scatter, marginal histograms, density views, and regression diagnostics. The scatter retains regression, PCA, confidence regions, centroids, and selection.</p>
             </div>
             <section id="stat-lab" class="categorical-section quantitative-legacy-section">
                 <div class="chart-heading">
                     <div><p class="eyebrow">EXPLORE THE DATA</p><h2>Stat Relationships</h2></div>
-                <div class="scatter-axis-controls"><div class="control-group"><label for="x-axis">X Axis</label><select id="x-axis"></select></div><div class="control-group" id="y-control"><label for="y-axis">Y Axis</label><select id="y-axis"></select></div><div class="control-group"><label for="color-by">Color Points By</label><select id="color-by"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></select></div></div>
+                <div class="scatter-axis-controls"><div class="control-group"><label for="x-axis">X Axis</label><select id="x-axis"></select></div><div class="control-group" id="y-control"><label for="y-axis">Y Axis</label><select id="y-axis"></select></div><div class="control-group"><label for="color-by">Color Points By</label><select id="color-by"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></select></div><div class="control-group"><label for="quantitative-plot-type">Visualization</label><select id="quantitative-plot-type"><option value="marginal">Scatter with Marginal Histograms</option><option value="scatter">Scatter Only</option><option value="density">2D Density Contours</option><option value="histogram2d">2D Histogram</option><option value="residuals">Residuals vs Fitted</option><option value="qq">Normal Q–Q Comparison</option></select></div></div>
                 
                     <div class="chart-heading-meta"><span id="population-fraction" class="population-fraction">— / — Pokémon</span><span class="live-tag">● LIVE DATA</span></div>
                 </div>
-                <div id="pokemon-type-legend" class="pokemon-type-legend" aria-label="Pokémon type visibility"></div>
+                
                 <section class="chart-view">
                     <div class="view-heading standard-view-heading">
                         <div>
@@ -91,62 +101,24 @@
                             </div>
                         </div>
                     </div>
-                    <div class="marginal-chart">
+                    <div id="quantitative-marginal-view" class="marginal-chart">
                         <div id="raw-y-histogram" class="marginal-plot y-histogram"></div>
                         <div id="raw-x-histogram" class="marginal-plot x-histogram"></div>
                         <div id="x-axis-label" class="x-axis-label">Attack</div>
                         <div class="scatter-container">
                             <div id="raw-scatter" class="scatter-plot"></div>
-                            <div id="pokemon-hover-card" class="pokemon-hover-card">
-                                <img id="hover-pokemon-image" src="" alt="Pokémon artwork">
-                                <div class="hover-pokemon-info">
-                                    <h3 id="hover-pokemon-name"></h3>
-                                    <p id="hover-pokemon-number"></p>
-                                    <p id="hover-pokemon-types"></p>
-                                    <p id="hover-pokemon-total"></p>
-                                </div>
-                            </div>
+                            <div id="pokemon-hover-card" class="pokemon-hover-card"><img id="hover-pokemon-image" src="" alt="Pokémon artwork"><div class="hover-pokemon-info"><h3 id="hover-pokemon-name"></h3><p id="hover-pokemon-number"></p><p id="hover-pokemon-types"></p><p id="hover-pokemon-total"></p></div></div>
                         </div>
+                    </div>
+                    <div id="quantitative-chart-panel" class="categorical-chart-panel quantitative-alternate-view">
+                        <div class="categorical-chart-heading"><div><p class="eyebrow">QUANTITATIVE RELATIONSHIP</p><h3 id="quantitative-chart-title">Defense vs Attack</h3></div><span id="quantitative-population" class="population-fraction">— Pokémon</span></div>
+                        <div id="quantitative-chart" class="categorical-chart" role="img" aria-label="Interactive quantitative data visualization"></div>
+                        <p class="chart-caption" id="quantitative-chart-caption">Each point is one Pokémon.</p>
                     </div>
                 </section>
-                <p class="chart-caption">Hover over points to inspect individual Pokémon. Use box or lasso selection in either scatter plot to filter both views.</p>
+                <p class="chart-caption">Hover over points to inspect individual Pokémon. Use box or lasso selection to filter the active analysis population.</p>
             </section>
 
-            <div class="categorical-workspace">
-                <aside class="categorical-controls">
-                    <h3>Plot Controls</h3>
-                    <div class="control-group">
-                        <label for="quantitative-plot-type">Visualization</label>
-                        <select id="quantitative-plot-type">
-                            <option value="scatter">Scatter Plot</option>
-                            <option value="density">2D Density Contours</option>
-                            <option value="histogram2d">2D Histogram</option>
-                            <option value="residuals">Residuals vs Fitted</option>
-                            <option value="qq">Normal Q–Q Plot</option>
-                        </select>
-                    </div>
-                    <div class="control-group">
-                        <label for="quantitative-x">X Variable</label>
-                        <select id="quantitative-x"></select>
-                    </div>
-                    <div class="control-group">
-                        <label for="quantitative-y">Y Variable</label>
-                        <select id="quantitative-y"></select>
-                    </div>
-                    <p class="categorical-control-note">Q–Q plots test the marginal distribution of both selected stats separately. Residual plots diagnose the linear relationship of Y on X.</p>
-                </aside>
-                <div class="categorical-chart-panel">
-                    <div class="categorical-chart-heading">
-                        <div>
-                            <p class="eyebrow">RELATIONSHIPS &amp; DIAGNOSTICS</p>
-                            <h3 id="quantitative-chart-title">Defense vs Attack</h3>
-                        </div>
-                        <span id="quantitative-population" class="population-fraction">— Pokémon</span>
-                    </div>
-                    <div id="quantitative-chart" class="categorical-chart" role="img" aria-label="Interactive quantitative data visualization"></div>
-                    <p class="chart-caption" id="quantitative-chart-caption">Each point is one Pokémon.</p>
-                </div>
-            </div>
         </section>
         <section id="categorical-explorer" class="categorical-section">
             <div class="categorical-intro">
