@@ -191,6 +191,7 @@ function renderQuantitativeExplorer(data) {
             {
                 type: "scatter", mode: "markers", name: "Residuals",
                 x: xs, y: residuals, text: hoverNames,
+                customdata: points.map(p => [p.x, p.y, p.pokemon.type_1, p.pokemon.type_2, p.pokemon.total, p.pokemon.hp, p.pokemon.attack, p.pokemon.defense, p.pokemon.sp_atk, p.pokemon.sp_def, p.pokemon.speed, p.pokemon.image_url || (p.pokemon.image_file_path ? "../" + p.pokemon.image_file_path : ""), p.pokemon.pokedex_number, pokemonRowIds?.get?.(p.pokemon) ?? -1]),
                 marker: { color: pointColors, size: 7, opacity: 0.72, line: { color: "#0c1422", width: 0.5 } },
                 customdata: fitted,
                 hovertemplate: "%{text}<br>" + xName + ": %{x:.2f}<br>Fitted " + yName + ": %{customdata:.2f}<br>Residual: %{y:.2f}<extra></extra>"
@@ -214,7 +215,7 @@ function renderQuantitativeExplorer(data) {
             ...commonLayout,
             height: 390,
             yaxis: { ...commonLayout.yaxis, title: yName }
-        }, { responsive: true, displaylogo: false });
+        }, { responsive: true, displaylogo: false }).then(() => initializePokemonHoverForChart("residual-original-chart"));
         Plotly.react("residual-vs-x-chart", bottomTraces, {
             ...commonLayout,
             height: 300,
@@ -222,7 +223,7 @@ function renderQuantitativeExplorer(data) {
             showlegend: false,
             xaxis: { ...commonLayout.xaxis, title: xName },
             yaxis: { ...commonLayout.yaxis, title: "Residual (" + yName + ")" },
-        }, { responsive: true, displaylogo: false });
+        }, { responsive: true, displaylogo: false }).then(() => initializePokemonHoverForChart("residual-vs-x-chart"));
         title = "Regression + Residuals";
         xTitle = xName;
         yTitle = yName;
@@ -385,7 +386,11 @@ function renderSingleVariableExplorer(data) {
         dotX.push(binStart + dotBinSize / 2);
         dotY.push(stackIndex + 1);
         dotNames.push(pokemon.name || "Pokémon");
-        dotDetails.push([item.value, binStart, binStart + dotBinSize, pokemon.type_1 || "Unknown", pokemon.type_2 || "—", Number(pokemon.total) || "—"]);
+        dotDetails.push([item.value, binStart, binStart + dotBinSize,
+            pokemon.type_1, pokemon.type_2, pokemon.total, pokemon.hp, pokemon.attack,
+            pokemon.defense, pokemon.sp_atk, pokemon.sp_def, pokemon.speed,
+            pokemon.image_url || (pokemon.image_file_path ? "../" + pokemon.image_file_path : ""),
+            pokemon.pokedex_number, pokemonRowIds?.get?.(pokemon) ?? -1]);
         dotColors.push(palettes?.types?.[pokemon.type_1] || "#65d6d1");
     });
     const maxStack = Math.max(1, ...dotY);
@@ -393,9 +398,9 @@ function renderSingleVariableExplorer(data) {
         type: "scatter", mode: "markers", name: "Pokémon",
         x: dotX, y: dotY, text: dotNames, customdata: dotDetails,
         marker: { color: dotColors, size: 8, opacity: 0.9, line: { color: "#0c1422", width: 0.6 } },
-        hovertemplate: "%{text}<br>" + stat + ": %{customdata[0]}<br>[" + "%{customdata[1]:.0f}, %{customdata[2]:.0f}]<br>Types: %{customdata[3]} / %{customdata[4]}<br>Base total: %{customdata[5]}<extra></extra>"
+        hovertemplate: "%{text}<br>" + stat + ": %{customdata[0]}<br>[" + "%{customdata[1]:.0f}, %{customdata[2]:.0f}]<extra></extra>"
     }], { ...base, xaxis: { title: stat + " (10-point stacks)", gridcolor: "#29394f", tickmode: "linear", dtick: 10 },
-         yaxis: { title: "Pokémon in stack", visible: true, showgrid: true, gridcolor: "#29394f", zeroline: false, range: [0.5, maxStack + 0.8], dtick: Math.max(1, Math.ceil(maxStack / 12)) }, showlegend: false }, config);
+         yaxis: { title: "Pokémon in stack", visible: true, showgrid: true, gridcolor: "#29394f", zeroline: false, range: [0.5, maxStack + 0.8], dtick: Math.max(1, Math.ceil(maxStack / 12)) }, showlegend: false }, config).then(() => initializePokemonHoverForChart("single-dotplot-chart"));
 
     // P–P plot: empirical CDF against the fitted standard-normal CDF.
     const ppPoints = values.map((value, i) => ({
@@ -653,7 +658,7 @@ function renderCategoricalExplorer(data) {
             });
             traces.push({
                 type: "scatter", mode: "markers", name: "Pokémon",
-                x, y, text: names, hovertemplate: "%{text}<extra></extra>",
+                x, y, text: names, customdata: hoverMetadata, hovertemplate: "%{text}<extra></extra>",
                 marker: { color: colorsForPoints, size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } }
             });
             title.textContent = statKey + " by " + xLabel;
@@ -849,7 +854,7 @@ function renderMixedExplorer(data) {
         });
         title.textContent = statKey + " Distribution by " + xLabel;
     } else {
-        const x = [], y = [], names = [], pointColors = [];
+        const x = [], y = [], names = [], pointColors = [], hoverMetadata = [];
         data.forEach((pokemon, index) => {
             const value = categoricalValue(pokemon, xKey);
             const stat = Number(pokemon[statField]);
@@ -860,6 +865,7 @@ function renderMixedExplorer(data) {
             y.push(stat);
             names.push((pokemon.name || "Pokémon") + " · " + statKey + ": " + stat);
             pointColors.push(colors.get(value));
+            hoverMetadata.push([stat, value, pokemon.type_1, pokemon.type_2, pokemon.total, pokemon.hp, pokemon.attack, pokemon.defense, pokemon.sp_atk, pokemon.sp_def, pokemon.speed, pokemon.image_url || (pokemon.image_file_path ? "../" + pokemon.image_file_path : ""), pokemon.pokedex_number, pokemonRowIds?.get?.(pokemon) ?? -1]);
         });
         traces.push({
             type: "scatter", mode: "markers", name: "Pokémon",
@@ -885,7 +891,7 @@ function renderMixedExplorer(data) {
     document.getElementById("mixed-chart-caption").textContent = mode === "box"
         ? "Each box summarizes the median, quartiles, and spread for one category; individual outliers are shown."
         : "Each dot is one Pokémon. A deterministic horizontal offset separates observations within each category.";
-    Plotly.react(chart, traces, layout, { responsive: true, displaylogo: false });
+    Plotly.react(chart, traces, layout, { responsive: true, displaylogo: false }).then(() => { if (mode === "beeswarm") initializePokemonHoverForChart("mixed-chart"); });
 }
 
 function updateCategoricalExplorer(data) {
