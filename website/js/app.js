@@ -434,8 +434,12 @@ function populateColorLegend(data, mode, primary, secondary) {
         makeGroup("Hidden Types", typeCategories.filter(x => hiddenPokemonTypes.has(x)), true)
     ];
 
-    if (mode === "type") root.replaceChildren(...typeGroups);
-    else root.replaceChildren(...typeGroups, makeGroup("Point Categories", categories));
+    root.replaceChildren(...typeGroups);
+    const categoryRoot = document.getElementById("color-category-legend");
+    if (categoryRoot) {
+        if (mode === "type") categoryRoot.replaceChildren();
+        else categoryRoot.replaceChildren(makeGroup("Point Categories", categories));
+    }
 
 
 }
