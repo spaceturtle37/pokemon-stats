@@ -62,14 +62,18 @@
             <div class="categorical-intro">
                 <p class="eyebrow">QUANTITATIVE DATA ANALYSIS</p>
                 <h2>Two Quantitative Variables</h2>
-                <p>Explore relationships between two numerical stats. Compare individual observations, density, residual patterns, and regression diagnostics. Use one visualization selector for scatter, marginal histograms, density views, and regression diagnostics. The scatter retains regression, PCA, confidence regions, centroids, and selection.</p>
+                <p>Explore relationships between two numerical statistics. Switch between scatter plots, marginal histograms, density views, and regression diagnostics while keeping the advanced scatter tools in one place.</p>
             </div>
             <section id="stat-lab" class="categorical-section quantitative-legacy-section">
                 <div class="chart-heading">
                     <div><p class="eyebrow">EXPLORE THE DATA</p><h2>Stat Relationships</h2></div>
-                <div class="scatter-axis-controls"><div class="control-group"><label for="x-axis">X Axis</label><select id="x-axis"></select></div><div class="control-group" id="y-control"><label for="y-axis">Y Axis</label><select id="y-axis"></select></div><div class="control-group"><label for="color-by">Color Points By</label><select id="color-by"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></select></div><div class="control-group"><label for="quantitative-plot-type">Visualization</label><select id="quantitative-plot-type"><option value="marginal">Scatter with Marginal Histograms</option><option value="scatter">Scatter Only</option><option value="density">2D Density Contours</option><option value="histogram2d">2D Histogram</option><option value="residuals">Residuals vs Fitted</option><option value="qq">Normal Q–Q Comparison</option></select></div></div>
-                
                     <div class="chart-heading-meta"><span id="population-fraction" class="population-fraction">— / — Pokémon</span><span class="live-tag">● LIVE DATA</span></div>
+                </div>
+                <div class="scatter-axis-controls">
+                    <div class="control-group"><label for="x-axis">X Axis</label><select id="x-axis"></select></div>
+                    <div class="control-group" id="y-control"><label for="y-axis">Y Axis</label><select id="y-axis"></select></div>
+                    <div class="control-group"><label for="color-by">Color Points By</label><select id="color-by"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></select></div>
+                    <div class="control-group"><label for="quantitative-plot-type">Visualization</label><select id="quantitative-plot-type"><option value="marginal">Scatter with Marginal Histograms</option><option value="scatter">Scatter Only</option><option value="density">2D Density Contours</option><option value="histogram2d">2D Histogram</option><option value="residuals">Residuals vs Fitted</option><option value="qq">Normal Q–Q Comparison</option></select></div>
                 </div>
                 
                 <section class="chart-view">
