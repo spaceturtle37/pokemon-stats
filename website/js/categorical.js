@@ -214,7 +214,6 @@ function renderQuantitativeExplorer(data) {
         Plotly.react("residual-original-chart", topTraces, {
             ...commonLayout,
             height: 390,
-            title: { text: yName + " vs " + xName + " — linear fit", x: 0.02, font: { size: 14, color: "#f1f5fb" } },
             yaxis: { ...commonLayout.yaxis, title: yName }
         }, { responsive: true, displaylogo: false });
         Plotly.react("residual-vs-x-chart", bottomTraces, {
@@ -224,12 +223,11 @@ function renderQuantitativeExplorer(data) {
             showlegend: false,
             xaxis: { ...commonLayout.xaxis, title: xName },
             yaxis: { ...commonLayout.yaxis, title: "Residual (" + yName + ")" },
-            title: { text: "Residuals vs " + xName, x: 0.02, font: { size: 14, color: "#f1f5fb" } }
         }, { responsive: true, displaylogo: false });
-        title = "Linear Regression Diagnostics: " + yName + " ~ " + xName;
+        title = "Regression + Residuals";
         xTitle = xName;
         yTitle = yName;
-        caption = "The upper plot shows the original observations and least-squares fit. Toggle the vertical segments to see each observed value's residual (observed minus fitted). The lower plot places those residuals against the original X values; the horizontal zero line marks a perfect fit.";
+        caption = "Toggle the vertical segments to see each observation residual. The lower plot shows residuals against the original X values.";
         document.getElementById("quantitative-chart-title").textContent = title;
         document.getElementById("quantitative-population").textContent = points.length.toLocaleString() + " Pokémon";
         document.getElementById("quantitative-chart-caption").textContent = caption;
