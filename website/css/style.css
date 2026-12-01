@@ -1409,3 +1409,36 @@ footer {
     .residual-bottom-chart { height: 280px; }
     .residual-toggle-row { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Brighter, game-inspired global filter chips with clear inactive states. */
+.filter-chip {
+    --chip-hue: 190;
+    border: 1px solid hsl(var(--chip-hue) 92% 62%);
+    background: hsl(var(--chip-hue) 88% 48%);
+    color: #071522;
+    font-weight: 800;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 2px 7px rgba(0,0,0,.16);
+    transition: filter .16s, opacity .16s, background .16s, border-color .16s, transform .16s;
+}
+.filter-chip:nth-child(6n + 1) { --chip-hue: 195; }
+.filter-chip:nth-child(6n + 2) { --chip-hue: 345; }
+.filter-chip:nth-child(6n + 3) { --chip-hue: 48; }
+.filter-chip:nth-child(6n + 4) { --chip-hue: 135; }
+.filter-chip:nth-child(6n + 5) { --chip-hue: 265; }
+.filter-chip:nth-child(6n + 6) { --chip-hue: 25; }
+.filter-chip[aria-pressed="false"] {
+    background: #172333;
+    border-color: #34465b;
+    color: #718197;
+    opacity: .62;
+    filter: saturate(.18);
+    box-shadow: none;
+}
+.filter-chip:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.filter-chip[aria-pressed="false"]:hover { opacity: .9; }
+.filter-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.type-count-filter .filter-chip { min-width: 92px; }
+.single-categorical-section { margin-top: 28px; }
+.single-categorical-section .categorical-chart { height: 470px; }
+.pokemon-hover-card { z-index: 1000; }
