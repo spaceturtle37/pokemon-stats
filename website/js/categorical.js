@@ -137,6 +137,66 @@ function categoricalBaseLayout(xTitle, yTitle) {
     };
 }
 
+function hexToHsl(hex) {
+    const value = hex.replace("#", "");
+    const r = parseInt(value.slice(0, 2), 16) / 255;
+    const g = parseInt(value.slice(2, 4), 16) / 255;
+    const b = parseInt(value.slice(4, 6), 16) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const delta = max - min;
+    let h = 0;
+    let s = 0;
+    const l = (max + min) / 2;
+    if (delta !== 0) {
+        s = delta / (1 - Math.abs(2 * l - 1));
+        if (max === r) h = ((g - b) / delta) % 6;
+        else if (max === g) h = (b - r) / delta + 2;
+        else h = (r - g) / delta + 4;
+        h *= 60;
+        if (h < 0) h += 360;
+    }
+    return { h, s, l };
+}
+
+function hslToHex({ h, s, l }) {
+    const chroma = (1 - Math.abs(2 * l - 1)) * s;
+    const x = chroma * (1 - Math.abs((h / 60) % 2 - 1));
+    const m = l - chroma / 2;
+    let rgb;
+    if (h < 60) rgb = [chroma, x, 0];
+    else if (h < 120) rgb = [x, chroma, 0];
+    else if (h < 180) rgb = [0, chroma, x];
+    else if (h < 240) rgb = [0, x, chroma];
+    else if (h < 300) rgb = [x, 0, chroma];
+    else rgb = [chroma, 0, x];
+    return "#" + rgb.map(channel => Math.round((channel + m) * 255).toString(16).padStart(2, "0")).join("");
+}
+
+function categoricalTypeColor(type, otherValue, otherValues) {
+    const base = palettes?.types?.[type] || palettes?.types?.[String(type).toLowerCase()] || "#888888";
+    const hsl = hexToHsl(base);
+    const index = Math.max(0, otherValues.indexOf(String(otherValue)));
+    const steps = Math.max(1, otherValues.length - 1);
+    const position = index / steps;
+    // Preserve the type's hue while varying saturation and lightness by the other axis.
+    return hslToHex({
+        h: hsl.h,
+        s: Math.min(0.92, 0.62 + position * 0.28),
+        l: Math.min(0.68, Math.max(0.34, 0.39 + position * 0.25))
+    });
+}
+
+function categoricalPairColor(xValue, yValue, xKey, yKey, xValues, yValues) {
+    if (xKey === "type_1" || xKey === "type_2") {
+        return categoricalTypeColor(xValue, yValue, yValues);
+    }
+    if (yKey === "type_1" || yKey === "type_2") {
+        return categoricalTypeColor(yValue, xValue, xValues);
+    }
+    const yIndex = Math.max(0, yValues.indexOf(yValue));
+    return CATEGORICAL_COLORS[yIndex % CATEGORICAL_COLORS.length];
+}
+
 function renderCategoricalExplorer(data) {
     const chart = document.getElementById("categorical-chart");
     if (!chart || !window.Plotly || !data) return;
@@ -249,22 +309,54 @@ function renderCategoricalExplorer(data) {
             layout.xaxis.categoryarray = xValues;
             caption = "Each bar is an X category, subdivided by Y category. Choose counts or percentages within each X category.";
         } else {
-            const xs = [], ys = [], sizes = [], hover = [];
+            const xs = [], ys = [], sizes = [], hover = [], pairColors = [];
+            const dualTypeAxes = (xKey === "type_1" || xKey === "type_2")
+                && (yKey === "type_1" || yKey === "type_2");
             xValues.forEach(x => yValues.forEach(y => {
                 const count = counts.get(JSON.stringify([x, y])) || 0;
                 if (!count) return;
-                xs.push(x); ys.push(y);
+                xs.push(x);
+                ys.push(y);
                 sizes.push(14 + Math.sqrt(count) * 5);
+                pairColors.push(categoricalPairColor(x, y, xKey, yKey, xValues, yValues));
                 hover.push(xLabel + ": " + x + "<br>" + categoricalAxisLabel(yKey) + ": " + y + "<br>" + count.toLocaleString() + " Pokémon");
             }));
-            traces.push({
-                type: "scatter", mode: "markers+text", x: xs, y: ys, text: sizes.map((_, i) => counts.get(JSON.stringify([xs[i], ys[i]])).toLocaleString()),
-                textposition: "middle center", textfont: { color: "#0c1422", size: 10 },
-                marker: { size: sizes, color: "#65d6d1", opacity: 0.78, line: { color: "#b5f4ef", width: 1 } },
-                customdata: hover, hovertemplate: "%{customdata}<extra></extra>", name: "Pokémon count"
-            });
+
+            if (dualTypeAxes) {
+                // Two concentric type colors make both type dimensions visible in each bubble.
+                const outerColors = xs.map((x, i) => categoricalTypeColor(x, ys[i], yValues));
+                const innerColors = ys.map((y, i) => categoricalTypeColor(y, xs[i], xValues));
+                traces.push({
+                    type: "scatter", mode: "markers", x: xs, y: ys,
+                    marker: { size: sizes, color: outerColors, opacity: 0.96, line: { color: "#e5edf7", width: 1.1 } },
+                    customdata: hover, hovertemplate: "%{customdata}<extra></extra>",
+                    name: xLabel + " color"
+                });
+                traces.push({
+                    type: "scatter", mode: "markers", x: xs, y: ys,
+                    marker: { size: sizes.map(size => size * 0.58), color: innerColors, opacity: 1, line: { color: "#111d2d", width: 0.7 } },
+                    hoverinfo: "skip", showlegend: false, name: yLabel + " color"
+                });
+                traces.push({
+                    type: "scatter", mode: "text", x: xs, y: ys,
+                    text: sizes.map((_, i) => counts.get(JSON.stringify([xs[i], ys[i]])).toLocaleString()),
+                    textposition: "middle center", textfont: { color: "#ffffff", size: 9 },
+                    hoverinfo: "skip", showlegend: false
+                });
+                caption = "Each bubble has two concentric colors: the outer ring represents " + xLabel + " and the inner circle represents " + yLabel + ". Size and label show the Pokémon count.";
+            } else {
+                traces.push({
+                    type: "scatter", mode: "markers+text", x: xs, y: ys,
+                    text: sizes.map((_, i) => counts.get(JSON.stringify([xs[i], ys[i]])).toLocaleString()),
+                    textposition: "middle center", textfont: { color: "#101827", size: 10 },
+                    marker: { size: sizes, color: pairColors, opacity: 0.9, line: { color: "#e5edf7", width: 0.9 } },
+                    customdata: hover, hovertemplate: "%{customdata}<extra></extra>", name: "Pokémon count"
+                });
+                caption = (xKey === "type_1" || xKey === "type_2" || yKey === "type_1" || yKey === "type_2")
+                    ? "Bubble hue follows the Pokémon type palette. Saturation and brightness vary across the other axis; size and label show the Pokémon count."
+                    : "Bubble colors distinguish Y categories. Bubble size and label show the Pokémon count.";
+            }
             title.textContent = categoricalAxisLabel(yKey) + " vs " + xLabel;
-            caption = "Each bubble is one category combination. Bubble area grows with the number of Pokémon; the number inside is the count.";
         }
         if (!layout) layout = categoricalBaseLayout(xLabel, categoricalAxisLabel(yKey));
         layout.xaxis.type = "category";
