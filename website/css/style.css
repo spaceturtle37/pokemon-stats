@@ -1335,3 +1335,29 @@ footer {
     .single-variable-controls { align-items: stretch; flex-direction: column; }
     .scatter-axis-controls { grid-template-columns: 1fr; }
 }
+
+.color-category-legend {
+    margin: 0 0 12px;
+    padding: 8px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: rgba(8,18,31,.24);
+}
+.color-category-legend:empty { display: none; }
+.color-category-legend .type-legend-heading {
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
+.color-category-legend .type-legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.color-category-legend .pokemon-type-badge {
+    padding: 3px 7px;
+    font-size: 9px;
+}
