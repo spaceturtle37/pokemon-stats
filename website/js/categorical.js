@@ -69,6 +69,7 @@ function syncCategoricalControls() {
     const yGroup = document.getElementById("categorical-y-group");
     const metricGroup = document.getElementById("categorical-metric-group");
     const note = document.getElementById("categorical-plot-note");
+    const previousY = ySelect.value;
     const isNumericY = categoricalPlotMode === "beeswarm" || categoricalPlotMode === "box";
 
     ySelect.replaceChildren();
@@ -83,7 +84,8 @@ function syncCategoricalControls() {
     } else {
         Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => ySelect.add(new Option(field.label, key)));
         yGroup.querySelector("label").textContent = "Y Variable";
-        if (ySelect.querySelector('option[value="stage"]')) ySelect.value = "stage";
+        if ([...ySelect.options].some(option => option.value === previousY)) ySelect.value = previousY;
+        else if (ySelect.querySelector('option[value="stage"]')) ySelect.value = "stage";
         metricGroup.hidden = false;
         note.textContent = categoricalPlotMode === "bubble"
             ? "Each bubble represents the number of Pokémon in an X/Y category combination."
