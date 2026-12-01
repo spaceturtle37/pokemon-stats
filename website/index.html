@@ -26,9 +26,9 @@
         <div class="stat-lab-layout">
             <aside class="control-panel">
                 <h2>Global Filters</h2>
-                <div class="control-group"><label for="type-filter">Primary Type (either slot)</label><select id="type-filter"><option value="all">All Types</option></select></div>
-                <div class="control-group"><label for="secondary-type-filter">Secondary Type (either slot)</label><select id="secondary-type-filter"><option value="all">Any Type</option></select></div>
-                <div class="control-group"><label for="type-count-filter">Number of Types</label><select id="type-count-filter"><option value="all">All</option><option value="1">1 — Single Type</option><option value="2">2 — Dual Type</option></select></div>
+                <div class="control-group"><label for="type-filter">Pokémon Type (either slot)</label><select id="type-filter"><option value="all">All Types</option></select></div>
+                <div class="control-group"><label for="secondary-type-filter">Pokémon Type (either slot)</label><select id="secondary-type-filter"><option value="all">Any Type</option></select></div>
+                <div class="control-group"><label>Number of Types</label><div id="type-count-filter" class="checkbox-filter type-count-filter" aria-label="Number of Pokémon types"></div></div>
                 <div class="control-group"><label>Evolution Stage</label><div id="evolution-stage-filter" class="checkbox-filter"></div></div>
                 <div class="control-group"><label>Legendary Status</label><div id="legendary-filter" class="checkbox-filter"></div></div>
                 <div class="control-group"><label>Regional Variant</label><div id="regional-form-filter" class="checkbox-filter"></div></div>
@@ -46,7 +46,7 @@
             </aside>
             <div class="analysis-content">
             <section id="single-variable-explorer" class="categorical-section single-variable-section">
-                <div class="categorical-intro"><p class="eyebrow">ONE-DIMENSIONAL ANALYSIS</p><h2>Single-Variable Explorer</h2><p>Inspect one Pokémon statistic from four complementary angles: its histogram, normal Q–Q plot, individual Pokémon dotplot, and normal P–P plot. All four views share the selected variable and global filters.</p></div>
+                <div class="categorical-intro"><p class="eyebrow">ONE-DIMENSIONAL ANALYSIS</p><h2>Single-Variable Explorer</h2><p>Explore one quantitative or categorical feature at a time. Quantitative variables include distribution and normality views; categorical variables show category frequencies.</p></div>
                 <div class="single-variable-controls">
                     <div class="control-group"><label for="single-variable-stat">Quantitative Variable</label><select id="single-variable-stat"></select></div>
                     <span id="single-variable-population" class="population-fraction">— Pokémon</span>
@@ -57,6 +57,14 @@
                     <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">INDIVIDUAL OBSERVATIONS</p><h3>Pokémon Dotplot</h3></div></div><div id="single-dotplot-chart" class="categorical-chart" role="img" aria-label="Dotplot of individual Pokémon"></div></div>
                     <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">CUMULATIVE DISTRIBUTION</p><h3>Normal P–P Plot</h3></div></div><div id="single-pp-chart" class="categorical-chart" role="img" aria-label="Probability-probability plot comparing empirical and normal CDFs"></div></div>
                 </div>
+            </section>
+            <section id="single-categorical-explorer" class="categorical-section single-categorical-section">
+                <div class="categorical-intro"><p class="eyebrow">ONE CATEGORICAL VARIABLE</p><h3>Single Categorical Variable</h3><p>Compare how many Pokémon fall into each category of one discrete feature.</p></div>
+                <div class="single-variable-controls">
+                    <div class="control-group"><label for="single-categorical-field">Categorical Variable</label><select id="single-categorical-field"></select></div>
+                    <span id="single-categorical-population" class="population-fraction">— Pokémon</span>
+                </div>
+                <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">CATEGORY FREQUENCIES</p><h3 id="single-categorical-title">Pokémon by Primary Type</h3></div></div><div id="single-categorical-chart" class="categorical-chart" role="img" aria-label="Frequency chart for one categorical Pokémon variable"></div><p class="chart-caption" id="single-categorical-caption">Each bar represents the number of Pokémon in a category.</p></div>
             </section>
         <section id="quantitative-explorer" class="categorical-section">
             <div class="categorical-intro">
@@ -73,7 +81,7 @@
                     <div class="control-group"><label for="x-axis">X Axis</label><select id="x-axis"></select></div>
                     <div class="control-group" id="y-control"><label for="y-axis">Y Axis</label><select id="y-axis"></select></div>
                     <div class="control-group"><label for="color-by">Color Points By</label><select id="color-by"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></select></div>
-                    <div class="control-group"><label for="quantitative-plot-type">Visualization</label><select id="quantitative-plot-type"><option value="marginal">Scatter with Marginal Histograms</option><option value="scatter">Scatter Only</option><option value="density">2D Density Contours</option><option value="histogram2d">2D Histogram</option><option value="residuals">Regression + Residuals</option></select></div>
+                    <div class="control-group"><label for="quantitative-plot-type">Visualization</label><select id="quantitative-plot-type"><option value="marginal">Scatter with Marginal Histograms</option><option value="residuals">Regression + Residuals</option><option value="density">2D Density Contours</option><option value="histogram2d">2D Histogram</option></select></div>
                 </div>
                 
                 <div id="color-category-legend" class="color-category-legend" aria-label="Point color categories"></div>
