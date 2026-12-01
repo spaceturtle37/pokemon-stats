@@ -270,7 +270,16 @@ function populateSelect(elementId, options, preserveDefault = false) {
     }
 
     options.forEach(option => {
-        select.add(new Option(option, option));
+        const entry = new Option(option, option);
+        if (elementId === "type-filter" || elementId === "secondary-type-filter") {
+            const color = palettes?.types?.[option];
+            if (color) {
+                entry.style.backgroundColor = color;
+                entry.style.color = "#101827";
+                entry.style.fontWeight = "700";
+            }
+        }
+        select.add(entry);
     });
 }
 
@@ -1931,91 +1940,74 @@ function initializeChartInteractions(chartId) {
 // =========================================
 
 function initializePokemonHover() {
+    initializePokemonHoverForChart("raw-scatter");
+}
 
-    const chart = document.getElementById("raw-scatter");
-
-    if (chart._pokemonHoverInitialized) return;
-
+function initializePokemonHoverForChart(chartId) {
+    const chart = document.getElementById(chartId);
+    if (!chart || !chart.on || chart._pokemonHoverInitialized) return;
     chart._pokemonHoverInitialized = true;
-
     const container = chart.parentElement;
-
-    const card = document.getElementById("pokemon-hover-card");
-
-    const image = document.getElementById("hover-pokemon-image");
-    const name = document.getElementById("hover-pokemon-name");
-    const number = document.getElementById("hover-pokemon-number");
-    const types = document.getElementById("hover-pokemon-types");
-    const total = document.getElementById("hover-pokemon-total");
-
+    container.style.position = "relative";
+    let card = container.querySelector(".pokemon-hover-card");
+    if (!card) {
+        card = document.createElement("div");
+        card.className = "pokemon-hover-card";
+        container.appendChild(card);
+    }
     chart.on("plotly_hover", event => {
-
-        const point = event.points[0];
-        const pokemon = point.customdata;
-
-        if (!pokemon || !Array.isArray(pokemon)) return;
-
-        image.src = pokemon[9];
-        name.textContent = point.text;
-        number.textContent = `Pokédex #${pokemon[10]}`;
-
-        const typeNames = [pokemon[0], pokemon[1]].filter(Boolean);
-
-        types.replaceChildren(
-            ...typeNames.map(type => {
-
-                const badge = document.createElement("span");
-
-                badge.className = "pokemon-type-badge";
-                badge.textContent = type.toUpperCase();
-
-                badge.style.backgroundColor =
-                    palettes.types[type] || "#777777";
-
-                return badge;
-            })
-        );
-
-        total.textContent = `Total Stats: ${pokemon[2]}`;
-
-        const x = chart._fullLayout.xaxis.l2p(point.x) +
-                  chart._fullLayout.margin.l;
-
-        const y = chart._fullLayout.yaxis.l2p(point.y) +
-                  chart._fullLayout.margin.t;
-
+        const point = event?.points?.[0];
+        const custom = point?.customdata;
+        if (!Array.isArray(custom) || custom.length < 12) return;
+        // Every individual-point trace stores the standard Pokémon metadata
+        // tuple at the end of customdata; chart-specific coordinates precede it.
+        const pokemon = custom.slice(-12);
+        const [type1, type2, total] = pokemon;
+        const imageUrl = pokemon[9];
+        const dexNumber = pokemon[10];
+        card.replaceChildren();
+        const image = document.createElement("img");
+        image.src = imageUrl || "";
+        image.alt = point.text || "Pokémon";
+        const info = document.createElement("div");
+        info.className = "hover-pokemon-info";
+        const heading = document.createElement("h3");
+        heading.textContent = point.text || "Pokémon";
+        const number = document.createElement("p");
+        number.textContent = "Pokédex #" + (dexNumber ?? "—");
+        const typeRow = document.createElement("p");
+        typeRow.className = "hover-pokemon-types";
+        [type1, type2].filter(Boolean).forEach(type => {
+            const badge = document.createElement("span");
+            badge.className = "pokemon-type-badge";
+            badge.textContent = String(type).toUpperCase();
+            badge.style.backgroundColor = palettes?.types?.[type] || "#777777";
+            typeRow.appendChild(badge);
+        });
+        const totalLine = document.createElement("p");
+        totalLine.textContent = "Total Stats: " + (total ?? "—");
+        const coordinate = document.createElement("p");
+        coordinate.textContent = "X: " + Number(point.x).toFixed(2) + " · Y: " + Number(point.y).toFixed(2);
+        info.append(heading, number, typeRow, totalLine, coordinate);
+        card.append(image, info);
+        card.style.display = "block";
+        const xAxis = chart._fullLayout?.xaxis, yAxis = chart._fullLayout?.yaxis;
+        if (!xAxis || !yAxis) return;
+        const px = xAxis.l2p(point.x) + chart._fullLayout.margin.l;
+        const py = yAxis.l2p(point.y) + chart._fullLayout.margin.t;
         const chartRect = chart.getBoundingClientRect();
         const containerRect = container.getBoundingClientRect();
-
-        const offsetX = chartRect.left - containerRect.left;
-        const offsetY = chartRect.top - containerRect.top;
-
-        const cardWidth = card.offsetWidth;
-        const cardHeight = card.offsetHeight;
-
-        let left = offsetX + x + 15;
-        let top = offsetY + y - cardHeight / 2;
-
-        if (left + cardWidth > container.clientWidth) {
-            left = offsetX + x - cardWidth - 15;
-        }
-
-        if (top < 0) {
-            top = 5;
-        }
-
-        if (top + cardHeight > container.clientHeight) {
-            top = container.clientHeight - cardHeight - 5;
-        }
-
-        card.style.left = `${left}px`;
-        card.style.top = `${top}px`;
-        card.style.display = "block";
+        const leftOffset = chartRect.left - containerRect.left;
+        const topOffset = chartRect.top - containerRect.top;
+        const width = card.offsetWidth || 220, height = card.offsetHeight || 220;
+        let left = leftOffset + px + 14;
+        let top = topOffset + py - height / 2;
+        if (left + width > container.clientWidth) left = leftOffset + px - width - 14;
+        top = Math.max(5, Math.min(top, container.clientHeight - height - 5));
+        card.style.left = left + "px";
+        card.style.top = top + "px";
     });
-
-    chart.on("plotly_unhover", () => {
-        card.style.display = "none";
-    });
+    chart.on("plotly_unhover", () => { card.style.display = "none"; });
 }
 
 
