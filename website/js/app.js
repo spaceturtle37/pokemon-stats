@@ -309,10 +309,18 @@ function getDisplayType(pokemon, selectedPrimary = "all", selectedSecondary = "a
     const type1 = pokemon.type_1;
     const type2 = pokemon.type_2;
 
-    // With both type filters active, the first selected type is the stable
-    // color category. With one active, color by the complementary type.
+    // When both selectors are used, they filter with OR semantics. Keep
+    // the complementary type as the display category when exactly one matches.
     if (selectedPrimary !== "all" && selectedSecondary !== "all") {
-        return selectedPrimary;
+        const matched = [type1, type2].filter(type =>
+            type && (type === selectedPrimary || type === selectedSecondary)
+        );
+        if (matched.length === 2) return selectedPrimary;
+        if (matched.length === 1) {
+            const complementary = matched[0] === type1 ? type2 : type1;
+            return complementary || matched[0];
+        }
+        return type1 || type2 || "Unknown";
     }
     const selected = selectedPrimary !== "all" ? selectedPrimary : selectedSecondary;
     if (selected !== "all") {
@@ -483,9 +491,6 @@ function getFilteredPokemon() {
     return pokemonData.filter(pokemon => {
 
         const types=[pokemon.type_1,pokemon.type_2].filter(Boolean);
-        const matchesPrimaryType=selectedType==="all"||types.includes(selectedType);
-        const matchesSecondaryType=selectedSecondaryType==="all"||types.includes(selectedSecondaryType);
-
         const matchesTypeCount =
             selectedTypeCounts.length === 0 ||
             selectedTypeCounts.includes(String(pokemon.number_of_types));
