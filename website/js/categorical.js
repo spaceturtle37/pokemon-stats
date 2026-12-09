@@ -275,8 +275,10 @@ function renderQuantitativeExplorer(data) {
 function initializeSingleVariableExplorer() {
     const select = document.getElementById("single-variable-stat");
     if (!select) return;
-    Object.keys(CATEGORICAL_STATS).forEach(label => select.add(new Option(label, label)));
+    Object.keys(CATEGORICAL_STATS).forEach(label => select.add(new Option(categoricalStatLabel(label), label)));
     select.value = "Total";
+    document.getElementById("single-variable-color-by")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
+    document.getElementById("single-stat-lines-toggle")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
     select.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
 }
 
@@ -415,15 +417,18 @@ function renderSingleVariableExplorer(data) {
     const dot = document.getElementById("single-dotplot-chart");
     const pp = document.getElementById("single-pp-chart");
     if (!select || !histogram || !qq || !dot || !pp || !window.Plotly || !data) return;
-
-    const stat = select.value;
-    const field = CATEGORICAL_STATS[stat];
+    const stat = select.value, field = CATEGORICAL_STATS[stat];
+    const colorMode = document.getElementById("single-variable-color-by")?.value || "type";
+    const primary = document.getElementById("type-filter")?.value || "all";
+    const secondary = document.getElementById("secondary-type-filter")?.value || "all";
+    const colorMap = getCategoryColorMap(colorMode, primary, secondary);
     const observations = data.map((pokemon, index) => ({
-        pokemon, value: Number(pokemon[field]), index
+        pokemon, value: Number(pokemon[field]),
+        category: getColorCategory(pokemon, colorMode, primary, secondary), index
     })).filter(item => Number.isFinite(item.value)).sort((a, b) => a.value - b.value);
-    const values = observations.map(item => item.value);
-    const count = values.length;
-    document.getElementById("single-histogram-title").textContent = categoricalStatLabel(stat) + " Distribution";
+    const values = observations.map(item => item.value), count = values.length;
+    const statLabel = categoricalStatLabel(stat);
+    document.getElementById("single-histogram-title").textContent = statLabel + " Histogram";
     document.getElementById("single-variable-population").textContent = count.toLocaleString() + " Pokémon";
     const base = {
         paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,0.25)",
@@ -434,95 +439,86 @@ function renderSingleVariableExplorer(data) {
     const config = { responsive: true, displaylogo: false };
     const emptyLayout = label => ({ ...base, annotations: [{ text: label, showarrow: false, x: 0.5, y: 0.5, xref: "paper", yref: "paper" }] });
     if (!count) {
-        Plotly.react(histogram, [], { ...emptyLayout("No Pokémon match the active filters"), xaxis: { title: stat }, yaxis: { title: "Pokémon count" } }, config);
+        Plotly.react(histogram, [], { ...emptyLayout("No Pokémon match the active filters"), xaxis: { title: statLabel }, yaxis: { title: "Pokémon count" } }, config);
         Plotly.react(qq, [], { ...emptyLayout("No data"), xaxis: { title: "Theoretical normal quantiles" }, yaxis: { title: "Observed standardized quantiles" } }, config);
-        Plotly.react(dot, [], { ...emptyLayout("No data"), xaxis: { title: stat }, yaxis: { visible: false } }, config);
+        Plotly.react(dot, [], { ...emptyLayout("No data"), xaxis: { title: statLabel }, yaxis: { title: "Pokémon count" } }, config);
         Plotly.react(pp, [], { ...emptyLayout("No data"), xaxis: { title: "Theoretical normal CDF" }, yaxis: { title: "Empirical CDF" } }, config);
         return;
     }
-
     const mean = values.reduce((sum, value) => sum + value, 0) / count;
     const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / count;
     const sd = Math.sqrt(variance) || 1;
+    const showLines = document.getElementById("single-stat-lines-toggle")?.checked !== false;
+    const lineDefs = [
+        {name:"Mean",color:"#f5d66f",positions:[mean],dash:"solid",width:2.4},
+        {name:"±1σ",color:"#65d6d1",positions:[mean-sd,mean+sd],dash:"dot",width:1.8},
+        {name:"±2σ",color:"#a78bfa",positions:[mean-2*sd,mean+2*sd],dash:"dot",width:1.8},
+        {name:"±3σ",color:"#f87171",positions:[mean-3*sd,mean+3*sd],dash:"dot",width:1.8}
+    ];
+    const referenceLines = maxY => showLines ? lineDefs.map(def => ({
+        type:"scatter",mode:"lines",name:def.name,
+        x:def.positions.flatMap((v,i)=>i?[null,v,v]:[v,v]),
+        y:def.positions.flatMap((_,i)=>i?[null,0,maxY]:[0,maxY]),
+        line:{color:def.color,dash:def.dash,width:def.width},hoverinfo:"skip",connectgaps:false,showlegend:true
+    })) : [];
 
-    const histogramBinSize = 10;
-    const histogramStart = Math.floor(Math.min(...values) / histogramBinSize) * histogramBinSize;
-    const histogramEnd = Math.ceil(Math.max(...values) / histogramBinSize) * histogramBinSize + histogramBinSize;
-    const histogramCounts = Array(Math.max(1, Math.ceil((histogramEnd - histogramStart) / histogramBinSize))).fill(0);
-    values.forEach(value => {
-        const bin = Math.min(histogramCounts.length - 1, Math.floor((value - histogramStart) / histogramBinSize));
-        histogramCounts[bin] += 1;
+    const binSize=10, binStart=Math.floor(Math.min(...values)/binSize)*binSize;
+    const binEnd=Math.ceil(Math.max(...values)/binSize)*binSize+binSize;
+    const binCount=Math.max(1,Math.ceil((binEnd-binStart)/binSize));
+    const centers=Array.from({length:binCount},(_,i)=>binStart+(i+0.5)*binSize);
+    const categories=[...new Set(observations.map(item=>item.category))].sort((a,b)=>a.localeCompare(b));
+    const histTraces=categories.map(category=>{
+        const counts=Array(binCount).fill(0);
+        observations.filter(item=>item.category===category).forEach(item=>{
+            const index=Math.min(binCount-1,Math.max(0,Math.floor((item.value-binStart)/binSize)));
+            counts[index]++;
+        });
+        return {
+            type:"bar",name:category,x:centers,y:counts,width:binSize*0.96,
+            customdata:counts.map((value,i)=>[binStart+i*binSize,binStart+(i+1)*binSize,value]),
+            marker:{color:getCategoryColor(category,colorMode,colorMap),line:{color:"#0c1422",width:0.7}},
+            hovertemplate:statLabel+": [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Category: %{fullData.name}<br>Pokémon: %{customdata[2]}<extra></extra>"
+        };
     });
-    const histogramCenters = histogramCounts.map((_, i) => histogramStart + (i + 0.5) * histogramBinSize);
-    const histogramDetails = histogramCounts.map((value, i) => [histogramStart + i * histogramBinSize, histogramStart + (i + 1) * histogramBinSize, value]);
-    Plotly.react(histogram, [{
-        type: "bar", x: histogramCenters, y: histogramCounts, width: histogramBinSize * 0.96,
-        customdata: histogramDetails,
-        marker: { color: "#65d6d1", line: { color: "#0c1422", width: 1 } },
-        hovertemplate: categoricalStatLabel(stat) + ": [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Pokémon: %{customdata[2]}<extra></extra>"
-    }], { ...base, xaxis: { title: categoricalStatLabel(stat), gridcolor: "#29394f", tickmode: "auto", nticks: 7, tickformat: "d" }, yaxis: { title: "Pokémon count", gridcolor: "#29394f", rangemode: "tozero" } }, config);
+    const histMax=Math.max(1,...centers.map((_,i)=>histTraces.reduce((sum,trace)=>sum+trace.y[i],0)));
+    Plotly.react(histogram,[...histTraces,...referenceLines(histMax)],{
+        ...base,barmode:"stack",
+        xaxis:{title:statLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:"d"},
+        yaxis:{title:"Pokémon count",gridcolor:"#29394f",rangemode:"tozero"},
+        showlegend:true,legend:{orientation:"h",y:-0.28,font:{size:9}}
+    },config);
 
-    const theoretical = [], observed = [];
-    const n = Math.min(count, 250);
-    for (let i = 0; i < n; i++) {
-        const probability = (i + 0.5) / n;
-        theoretical.push(normalQuantile(probability));
-        observed.push((sampleQuantile(values, probability) - mean) / sd);
-    }
-    const minQ = Math.min(...theoretical), maxQ = Math.max(...theoretical);
-    Plotly.react(qq, [
-        { type: "scatter", mode: "markers", name: "Sample quantiles", x: theoretical, y: observed,
-          marker: { color: "#65d6d1", size: 6, opacity: 0.78 },
-          hovertemplate: "Theoretical normal quantile: %{x:.2f}<br>Observed standardized quantile: %{y:.2f}<extra></extra>" },
-        { type: "scatter", mode: "lines", name: "Normal reference", x: [minQ, maxQ], y: [minQ, maxQ],
-          line: { color: "#f5d66f", dash: "dash", width: 2 }, hoverinfo: "skip" }
-    ], { ...base, xaxis: { title: "Theoretical standard-normal quantiles", gridcolor: "#29394f" },
-         yaxis: { title: "Observed standardized quantiles", gridcolor: "#29394f" }, showlegend: false }, config);
+    const theoretical=[],observed=[],n=Math.min(count,250);
+    for(let i=0;i<n;i++){const p=(i+0.5)/n;theoretical.push(normalQuantile(p));observed.push((sampleQuantile(values,p)-mean)/sd);}
+    const minQ=Math.min(...theoretical),maxQ=Math.max(...theoretical);
+    Plotly.react(qq,[
+        {type:"scatter",mode:"markers",name:"Sample quantiles",x:theoretical,y:observed,marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal quantile: %{x:.2f}<br>Observed standardized quantile: %{y:.2f}<extra></extra>"},
+        {type:"scatter",mode:"lines",name:"Normal reference",x:[minQ,maxQ],y:[minQ,maxQ],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
+    ],{...base,xaxis:{title:"Theoretical standard-normal quantiles",gridcolor:"#29394f"},yaxis:{title:"Observed standardized quantiles",gridcolor:"#29394f"},showlegend:false},config);
 
-    // True stacked dotplot: each bin is a vertical stack, so stack height
-    // directly represents its frequency (same 10-point bins as the histogram).
-    const dotX = [], dotY = [], dotNames = [], dotDetails = [], dotColors = [];
-    const dotBinSize = 10;
-    const dotStacks = new Map();
-    observations.forEach(item => {
-        const pokemon = item.pokemon;
-        const binStart = Math.floor(item.value / dotBinSize) * dotBinSize;
-        const stackIndex = dotStacks.get(binStart) || 0;
-        dotStacks.set(binStart, stackIndex + 1);
-        dotX.push(binStart + dotBinSize / 2);
-        dotY.push(stackIndex + 1);
-        dotNames.push(pokemon.name || "Pokémon");
-        dotDetails.push([item.value, binStart, binStart + dotBinSize,
-            pokemon.type_1, pokemon.type_2, pokemon.total, pokemon.hp, pokemon.attack,
-            pokemon.defense, pokemon.sp_atk, pokemon.sp_def, pokemon.speed,
-            pokemon.image_url || (pokemon.image_file_path ? "../" + pokemon.image_file_path : ""),
-            pokemon.pokedex_number, pokemonRowIds?.get?.(pokemon) ?? -1]);
-        dotColors.push(palettes?.types?.[pokemon.type_1] || "#65d6d1");
+    const dotX=[],dotY=[],dotNames=[],dotDetails=[],dotColors=[],dotStacks=new Map();
+    observations.forEach(item=>{
+        const pokemon=item.pokemon,bin=Math.floor(item.value/binSize)*binSize,stack=dotStacks.get(bin)||0;
+        dotStacks.set(bin,stack+1);dotX.push(bin+binSize/2);dotY.push(stack+1);
+        dotNames.push(pokemon.name||"Pokémon");
+        dotDetails.push([item.value,bin,bin+binSize,pokemon.type_1,pokemon.type_2,pokemon.total,pokemon.hp,pokemon.attack,pokemon.defense,pokemon.sp_atk,pokemon.sp_def,pokemon.speed,pokemon.image_url||(pokemon.image_file_path?"../"+pokemon.image_file_path:""),pokemon.pokedex_number,pokemonRowIds?.get?.(pokemon)??-1]);
+        dotColors.push(getCategoryColor(item.category,colorMode,colorMap));
     });
-    const maxStack = Math.max(1, ...dotY);
-    Plotly.react(dot, [{
-        type: "scatter", mode: "markers", name: "Pokémon",
-        x: dotX, y: dotY, text: dotNames, customdata: dotDetails,
-        marker: { color: dotColors, size: 8, opacity: 0.9, line: { color: "#0c1422", width: 0.6 } },
-        hovertemplate: "%{text}<br>" + stat + ": [%{customdata[1]:.0f}, %{customdata[2]:.0f}]<br>Observed: %{customdata[0]:.0f}<extra></extra>"
-    }], { ...base, xaxis: { title: categoricalStatLabel(stat), gridcolor: "#29394f", tickmode: "auto", nticks: 7, tickformat: "d" },
-         yaxis: { title: "Pokémon in stack", visible: true, showgrid: true, gridcolor: "#29394f", zeroline: false, range: [0.5, maxStack + 0.8], dtick: Math.max(1, Math.ceil(maxStack / 12)) }, showlegend: false }, config).then(() => initializePokemonHoverForChart("single-dotplot-chart"));
+    const maxStack=Math.max(1,...dotY);
+    const dotTrace={type:"scatter",mode:"markers",name:"Pokémon",x:dotX,y:dotY,text:dotNames,customdata:dotDetails,marker:{color:dotColors,size:8,opacity:0.9,line:{color:"#0c1422",width:0.6}},hoverinfo:"none"};
+    Plotly.react(dot,[dotTrace,...referenceLines(maxStack)],{
+        ...base,xaxis:{title:statLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:"d"},
+        yaxis:{title:"Pokémon count",visible:true,showgrid:true,gridcolor:"#29394f",zeroline:false,range:[0.5,maxStack+0.8],dtick:Math.max(1,Math.ceil(maxStack/12))},
+        showlegend:true,legend:{orientation:"h",y:-0.28,font:{size:9}}
+    },config).then(()=>initializePokemonHoverForChart("single-dotplot-chart"));
 
-    // P–P plot: empirical CDF against the fitted standard-normal CDF.
-    const ppPoints = values.map((value, i) => ({
-        theoretical: standardNormalCdf((value - mean) / sd),
-        empirical: (i + 0.5) / count
-    })).sort((left, right) => left.theoretical - right.theoretical);
-    Plotly.react(pp, [
-        { type: "scatter", mode: "markers", name: "Observed CDF",
-          x: ppPoints.map(point => point.theoretical), y: ppPoints.map(point => point.empirical),
-          marker: { color: "#65d6d1", size: 6, opacity: 0.78 },
-          hovertemplate: "Theoretical normal CDF: %{x:.3f}<br>Empirical CDF: %{y:.3f}<extra></extra>" },
-        { type: "scatter", mode: "lines", name: "Perfect agreement", x: [0, 1], y: [0, 1],
-          line: { color: "#f5d66f", dash: "dash", width: 2 }, hoverinfo: "skip" }
-    ], { ...base, xaxis: { title: "Theoretical normal CDF", range: [0, 1], gridcolor: "#29394f" },
-         yaxis: { title: "Empirical CDF", range: [0, 1], gridcolor: "#29394f" }, showlegend: false }, config);
+    const ppPoints=values.map((value,i)=>({theoretical:standardNormalCdf((value-mean)/sd),empirical:(i+0.5)/count})).sort((a,b)=>a.theoretical-b.theoretical);
+    Plotly.react(pp,[
+        {type:"scatter",mode:"markers",name:"Observed CDF",x:ppPoints.map(p=>p.theoretical),y:ppPoints.map(p=>p.empirical),marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal CDF: %{x:.3f}<br>Empirical CDF: %{y:.3f}<extra></extra>"},
+        {type:"scatter",mode:"lines",name:"Perfect agreement",x:[0,1],y:[0,1],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
+    ],{...base,xaxis:{title:"Theoretical normal CDF",range:[0,1],gridcolor:"#29394f"},yaxis:{title:"Empirical CDF",range:[0,1],gridcolor:"#29394f"},showlegend:false},config);
 }
+
 function initializeCategoricalExplorer() {
     const plotSelect = document.getElementById("categorical-plot-type");
     const xSelect = document.getElementById("categorical-x");
