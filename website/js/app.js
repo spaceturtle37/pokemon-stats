@@ -394,6 +394,32 @@ function getCategoryColor(category, mode, colorMap = null) {
     if (mode === "type") return palettes.types[category] || "#999999";
     return colorMap?.get(category) || "#777777";
 }
+
+const CONTINUOUS_COLOR_SCALE = [
+    [0, "#313695"], [0.25, "#4575b4"], [0.5, "#ffffbf"],
+    [0.75, "#fdae61"], [1, "#a50026"]
+];
+function isQuantitativeColorMode(mode) {
+    return typeof mode === "string" && mode.startsWith("stat:");
+}
+function getQuantitativeColorValue(pokemon, mode) {
+    if (!isQuantitativeColorMode(mode)) return NaN;
+    const label = mode.slice(5);
+    const field = STAT_FIELDS[label] || CATEGORICAL_STATS?.[label];
+    return field ? Number(pokemon[field]) : NaN;
+}
+function getQuantitativeColorScale(mode) {
+    const values = pokemonData.map(p => getQuantitativeColorValue(p, mode)).filter(Number.isFinite);
+    return { min: values.length ? Math.min(...values) : 0, max: values.length ? Math.max(...values) : 1 };
+}
+function quantitativeColorbar(mode, scale = getQuantitativeColorScale(mode)) {
+    return {
+        title: statDisplayLabel(mode.slice(5)),
+        thickness: 13, len: 0.78, outlinewidth: 0,
+        tickfont: { color: "#c5d0de", size: 9 },
+        titlefont: { color: "#c5d0de", size: 10 }
+    };
+}
 function populateColorLegend(data, mode, primary, secondary) {
     const root = document.getElementById("pokemon-type-legend");
     const categories = [...new Set(
@@ -453,7 +479,22 @@ function populateColorLegend(data, mode, primary, secondary) {
     const categoryRoot = document.getElementById("color-category-legend");
     if (categoryRoot) {
         if (mode === "type") categoryRoot.replaceChildren();
-        else categoryRoot.replaceChildren(makeGroup("Point Categories", categories));
+        else if (isQuantitativeColorMode(mode)) {
+            const scale = getQuantitativeColorScale(mode);
+            const wrap = document.createElement("div");
+            wrap.className = "continuous-color-legend";
+            const heading = document.createElement("div");
+            heading.className = "type-legend-heading";
+            heading.textContent = "Color scale · " + statDisplayLabel(mode.slice(5));
+            const gradient = document.createElement("div");
+            gradient.className = "continuous-color-gradient";
+            gradient.style.background = "linear-gradient(90deg, " + CONTINUOUS_COLOR_SCALE.map(stop => stop[1]).join(",") + ")";
+            const bounds = document.createElement("div");
+            bounds.className = "continuous-color-bounds";
+            bounds.textContent = scale.min + " — " + scale.max;
+            wrap.append(heading, gradient, bounds);
+            categoryRoot.replaceChildren(wrap);
+        } else categoryRoot.replaceChildren(makeGroup("Point Categories", categories));
     }
 
 
@@ -1475,6 +1516,48 @@ function createPokemonTraces(visualData, xStat, yStat, statistics, standardized)
     const primary = document.getElementById("type-filter").value;
     const secondary = document.getElementById("secondary-type-filter").value;
     const mode = document.getElementById("color-by").value;
+    if (isQuantitativeColorMode(mode)) {
+        const scale = getQuantitativeColorScale(mode);
+        const points = visualData.map(p => ({
+            pokemon: p,
+            x: getCoordinateValue(p, xStat, statistics, standardized),
+            y: getCoordinateValue(p, yStat, statistics, standardized),
+            z: getQuantitativeColorValue(p, mode)
+        })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z));
+        if (scatterLayerMode === "points") return [{
+            meta: {traceRole: "pokemonContinuous"},
+            type: "scatter", mode: "markers",
+            x: points.map(p => p.x), y: points.map(p => p.y),
+            text: points.map(p => p.pokemon.name),
+            customdata: points.map(({pokemon:p}) => [
+                p.type_1, p.type_2, p.total, p.hp, p.attack, p.defense,
+                p.sp_atk, p.sp_def, p.speed,
+                p.image_url || `../${p.image_file_path}`,
+                p.pokedex_number, pokemonRowIds.get(p)
+            ]),
+            marker: {
+                color: points.map(p => p.z), cmin: scale.min, cmax: scale.max,
+                colorscale: CONTINUOUS_COLOR_SCALE, showscale: true,
+                colorbar: quantitativeColorbar(mode), size: 9, opacity: 0.82,
+                line: {color: "#ffffff55", width: 0.5}
+            },
+            showlegend: false, hoverinfo: "none"
+        }];
+        if (!points.length) return [];
+        const meanX = points.reduce((sum,p)=>sum+p.x,0)/points.length;
+        const meanY = points.reduce((sum,p)=>sum+p.y,0)/points.length;
+        const meanZ = points.reduce((sum,p)=>sum+p.z,0)/points.length;
+        return [{
+            meta: {traceRole: "categoryMean", category: "Overall mean"},
+            type: "scatter", mode: "markers", name: "Overall mean",
+            x: [meanX], y: [meanY], showlegend: false,
+            marker: {size: 17, symbol: "diamond", color: meanZ, cmin: scale.min, cmax: scale.max,
+                colorscale: CONTINUOUS_COLOR_SCALE, showscale: true, colorbar: quantitativeColorbar(mode),
+                line: {color: "#ffffff", width: 1.5}},
+            text: [`Overall mean (n = ${points.length})`],
+            hovertemplate: "%{text}<br>%{x:.1f}, %{y:.1f}<extra></extra>"
+        }];
+    }
     const categoryColors = getCategoryColorMap(mode, primary, secondary);
     const groups = new Map();
 
