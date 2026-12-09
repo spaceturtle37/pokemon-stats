@@ -145,6 +145,7 @@ function initializeDashboard() {
 
     populateSelect("type-filter", types, true);
     populateSelect("secondary-type-filter", types);
+    document.getElementById("secondary-type-filter").add(new Option("Any Type", "all"), 0);
     populateCheckboxFilters();
     populateCheckboxGroup("type-count-filter", [{ value: "1", label: "Single Type" }, { value: "2", label: "Dual Type" }]);
     populateCheckboxGroup("mega-filter", [{ value: "non-mega", label: "Non-Mega" }, { value: "mega", label: "Mega" }]);
