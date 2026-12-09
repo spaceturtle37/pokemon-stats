@@ -36,13 +36,17 @@
                     <div id="pokemon-type-legend" class="pokemon-type-legend" aria-label="Pokémon type visibility"></div>
                 </div>
                 <div class="control-group type-selector-group"><label for="type-filter">Pokémon Type Filter 1 (either slot)</label><select id="type-filter"><option value="all">Any Type</option></select></div>
-                <div class="control-group type-selector-group"><label for="secondary-type-filter">Pokémon Type Filter 2 (either slot)</label><select id="secondary-type-filter"><option value="all">Any Type</option></select><p class="filter-hint">If both are selected, Pokémon matching either type are included (OR).</p></div>
+                <div class="control-group type-selector-group"><label for="secondary-type-filter">Pokémon Type Filter 2 (either slot)</label><select id="secondary-type-filter"><option value="all">Any Type</option></select><p class="filter-hint">When both are selected, Pokémon must have both types (in either slot).</p></div>
                 <div class="control-group">
                     <label for="min-total">Minimum Total Stats</label>
                     <input id="min-total" type="range" min="0" max="800" value="0" step="10">
                     <output id="min-total-value">0</output>
                 </div>
                 <div class="control-group"><label for="search">Find Pokémon</label><input id="search" type="search" placeholder="Search Pokémon..."></div>
+                <div class="filter-history-controls">
+                    <button id="undo-filter-button" type="button" disabled aria-label="Undo previous filter change">↶ Undo</button>
+                    <button id="redo-filter-button" type="button" disabled aria-label="Redo filter change">↷ Redo</button>
+                </div>
                 <button id="reset-button" type="button">Reset Filters</button>
             </aside>
             <div class="analysis-content">
