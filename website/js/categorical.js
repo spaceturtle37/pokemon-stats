@@ -310,9 +310,11 @@ function attachCategoricalChartHover(chart, xKey, yKey) {
         const point = event?.points?.[0], custom = point?.customdata;
         if (!Array.isArray(custom)) return;
         const [xValue, yValue, amount] = custom;
+        const currentXKey = document.getElementById("categorical-x")?.value || xKey;
+        const currentYKey = document.getElementById("categorical-y")?.value || yKey;
         tooltip.replaceChildren();
-        appendCategory(tooltip, xKey, xValue);
-        appendCategory(tooltip, yKey, yValue);
+        appendCategory(tooltip, currentXKey, xValue);
+        appendCategory(tooltip, currentYKey, yValue);
         const line = document.createElement("div");
         line.textContent = document.getElementById("categorical-metric")?.value === "row-percent"
             ? "Within X category: " + Number(amount).toFixed(1) + "%"
@@ -965,7 +967,7 @@ function renderMixedExplorer(data) {
                 x: outliers.map(() => value), y: outliers.map(p => Number(p[statField])),
                 text: outliers.map(p => p.name || "Pokémon"),
                 customdata: outliers.map(p => [
-                    Number(p[statField]), p.type_1, p.type_2, p.total, p.hp, p.attack, p.defense,
+                    Number(p[statField]), value, p.type_1, p.type_2, p.total, p.hp, p.attack, p.defense,
                     p.sp_atk, p.sp_def, p.speed,
                     p.image_url || (p.image_file_path ? "../" + p.image_file_path : ""),
                     p.pokedex_number, pokemonRowIds?.get?.(p) ?? -1
