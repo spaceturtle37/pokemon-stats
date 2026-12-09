@@ -1563,3 +1563,15 @@ footer {
     color: #fff;
     text-shadow: 0 1px 2px rgba(0,0,0,.85);
 }
+
+
+/* Override the former high-saturation active-chip rules with the muted palette. */
+#type-count-filter .filter-chip[aria-pressed="true"],
+#evolution-stage-filter .filter-chip[aria-pressed="true"],
+#legendary-filter .filter-chip[aria-pressed="true"],
+#regional-form-filter .filter-chip[aria-pressed="true"],
+#mega-filter .filter-chip[aria-pressed="true"] {
+    background: hsl(var(--chip-hue, 205) 34% 31%);
+    border-color: hsl(var(--chip-hue, 205) 40% 53%);
+    color: #f4f6f8;
+}
