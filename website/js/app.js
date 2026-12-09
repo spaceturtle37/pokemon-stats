@@ -30,6 +30,11 @@ const visualFeatureVisibility = {
 const hiddenPokemonTypes = new Set();
 
 let selectedPokemonIds = null;
+const filterUndoStack = [];
+const filterRedoStack = [];
+let lastFilterSnapshot = null;
+let applyingFilterHistory = false;
+const FILTER_HISTORY_LIMIT = 60;
 
 const pokemonRowIds = new WeakMap();
 
@@ -149,11 +154,6 @@ function initializeDashboard() {
     document.getElementById("color-by").addEventListener("change", updateChart);
     document.getElementById("quantitative-plot-type").addEventListener("change", updateChart);
 
-    document.getElementById("secondary-type-filter").add(
-        new Option("Any Secondary Type", "all"),
-        0
-    );
-
     document.getElementById("type-filter").value = "all";
     document.getElementById("secondary-type-filter").value = "all";
     syncTypeFilterSelectStyles();
@@ -191,6 +191,8 @@ function initializeDashboard() {
         "click",
         resetFilters
     );
+    document.getElementById("undo-filter-button").addEventListener("click", undoFilterChange);
+    document.getElementById("redo-filter-button").addEventListener("click", redoFilterChange);
 
     document.getElementById("full-reference-button").addEventListener("click", () => {
         setReferencePopulationMode("full");
@@ -225,6 +227,8 @@ function initializeDashboard() {
     };
 
     initializeCategoricalExplorer();
+    lastFilterSnapshot = captureFilterSnapshot();
+    updateFilterHistoryButtons();
     updateChart();
 }
 
@@ -309,18 +313,10 @@ function getDisplayType(pokemon, selectedPrimary = "all", selectedSecondary = "a
     const type1 = pokemon.type_1;
     const type2 = pokemon.type_2;
 
-    // When both selectors are used, they filter with OR semantics. Keep
-    // the complementary type as the display category when exactly one matches.
+    // With both filters active, every included Pokémon has both types.
+    // Use the first selected type as its stable display category.
     if (selectedPrimary !== "all" && selectedSecondary !== "all") {
-        const matched = [type1, type2].filter(type =>
-            type && (type === selectedPrimary || type === selectedSecondary)
-        );
-        if (matched.length === 2) return selectedPrimary;
-        if (matched.length === 1) {
-            const complementary = matched[0] === type1 ? type2 : type1;
-            return complementary || matched[0];
-        }
-        return type1 || type2 || "Unknown";
+        return selectedPrimary;
     }
     const selected = selectedPrimary !== "all" ? selectedPrimary : selectedSecondary;
     if (selected !== "all") {
@@ -467,6 +463,90 @@ function populateColorLegend(data, mode, primary, secondary) {
 
 }
 
+function captureFilterSnapshot() {
+    const chipGroups = {};
+    ["type-count-filter", "evolution-stage-filter", "legendary-filter", "regional-form-filter", "mega-filter"]
+        .forEach(id => {
+            chipGroups[id] = [...document.querySelectorAll("#" + id + " .filter-chip")]
+                .map(button => [button.dataset.value, button.getAttribute("aria-pressed") === "true"]);
+        });
+    return {
+        type: document.getElementById("type-filter").value,
+        secondaryType: document.getElementById("secondary-type-filter").value,
+        chipGroups,
+        minTotal: document.getElementById("min-total").value,
+        search: document.getElementById("search").value,
+        hiddenTypes: [...hiddenPokemonTypes].sort(),
+        selectedPokemonIds: selectedPokemonIds === null ? null : [...selectedPokemonIds].sort((a, b) => a - b)
+    };
+}
+
+function updateFilterHistoryButtons() {
+    const undo = document.getElementById("undo-filter-button");
+    const redo = document.getElementById("redo-filter-button");
+    if (undo) undo.disabled = filterUndoStack.length === 0;
+    if (redo) redo.disabled = filterRedoStack.length === 0;
+}
+
+function trackFilterHistory() {
+    const current = captureFilterSnapshot();
+    if (applyingFilterHistory || lastFilterSnapshot === null) {
+        lastFilterSnapshot = current;
+        updateFilterHistoryButtons();
+        return;
+    }
+    if (JSON.stringify(current) !== JSON.stringify(lastFilterSnapshot)) {
+        filterUndoStack.push(lastFilterSnapshot);
+        if (filterUndoStack.length > FILTER_HISTORY_LIMIT) filterUndoStack.shift();
+        filterRedoStack.length = 0;
+        lastFilterSnapshot = current;
+    }
+    updateFilterHistoryButtons();
+}
+
+function restoreFilterSnapshot(snapshot) {
+    document.getElementById("type-filter").value = snapshot.type;
+    document.getElementById("secondary-type-filter").value = snapshot.secondaryType;
+    Object.entries(snapshot.chipGroups).forEach(([id, values]) => {
+        const root = document.getElementById(id);
+        const states = new Map(values);
+        root.querySelectorAll(".filter-chip").forEach(button => {
+            button.setAttribute("aria-pressed", String(states.get(button.dataset.value) === true));
+        });
+        syncFilterChipGroup(root);
+    });
+    document.getElementById("min-total").value = snapshot.minTotal;
+    document.getElementById("min-total-value").textContent = snapshot.minTotal;
+    document.getElementById("search").value = snapshot.search;
+    hiddenPokemonTypes.clear();
+    snapshot.hiddenTypes.forEach(type => hiddenPokemonTypes.add(type));
+    selectedPokemonIds = snapshot.selectedPokemonIds === null
+        ? null
+        : new Set(snapshot.selectedPokemonIds);
+    syncTypeFilterSelectStyles();
+}
+
+function applyFilterHistorySnapshot(snapshot) {
+    applyingFilterHistory = true;
+    restoreFilterSnapshot(snapshot);
+    updateChart();
+    applyingFilterHistory = false;
+    lastFilterSnapshot = captureFilterSnapshot();
+    updateFilterHistoryButtons();
+}
+
+function undoFilterChange() {
+    if (!filterUndoStack.length) return;
+    filterRedoStack.push(captureFilterSnapshot());
+    applyFilterHistorySnapshot(filterUndoStack.pop());
+}
+
+function redoFilterChange() {
+    if (!filterRedoStack.length) return;
+    filterUndoStack.push(captureFilterSnapshot());
+    applyFilterHistorySnapshot(filterRedoStack.pop());
+}
+
 function getFilteredPokemon() {
 
     const selectedType =
@@ -508,11 +588,10 @@ function getFilteredPokemon() {
         const megaCategory = pokemon.is_mega === true ? "mega" : "non-mega";
         const matchesMega = megaModes.length === 0 || megaModes.includes(megaCategory);
 
-        // Two selected type filters are combined with OR semantics across either type slot.
-        const matchesType = selectedType === "all" && selectedSecondaryType === "all"
-            ? true
-            : (selectedType !== "all" && types.includes(selectedType)) ||
-              (selectedSecondaryType !== "all" && types.includes(selectedSecondaryType));
+        // Each selected type must be present; either Pokémon type slot can satisfy it.
+        const matchesType =
+            (selectedType === "all" || types.includes(selectedType)) &&
+            (selectedSecondaryType === "all" || types.includes(selectedSecondaryType));
 
         return matchesType && matchesTypeCount && matchesTotal && matchesSearch &&
             matchesStage && matchesLegendary && matchesRegionalForm && matchesMega;
@@ -1764,6 +1843,7 @@ function drawScatter(
 // =========================================
 
 function updateChart() {
+    trackFilterHistory();
     const generation = ++renderGeneration;
     suppressSelectionEvents = true;
 
