@@ -284,7 +284,7 @@ function categoricalTypeBadgeHTML(value) {
     const type = String(value ?? "");
     if (!type || type === "None" || type === "Unknown") return type;
     const color = palettes?.types?.[type] || categoricalTypeBase(type);
-    return '<span style="display:inline-block;padding:2px 7px;border-radius:4px;background-color:' + color + ';color:#101827;font-weight:700">' + type.toUpperCase() + '</span>';
+    return '<span style="display:inline-block;padding:2px 7px;border-radius:4px;background-color:' + color + ';color:#fff;font-weight:800;border:1px solid rgba(255,255,255,.45);text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8)">' + type.toUpperCase() + '</span>';
 }
 function initializeSingleCategoricalExplorer() {
     const select = document.getElementById("single-categorical-field");
