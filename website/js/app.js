@@ -8,9 +8,9 @@ let palettes = {};
 
 // Statistical feature visibility.
 const visualFeatureVisibility = {
-    linearFit: false,
-    meanX: false,
-    meanY: false,
+    linearFit: true,
+    meanX: true,
+    meanY: true,
     pcaEllipse1: false,
     pcaEllipse2: false,
     pcaEllipse3: false,
@@ -43,7 +43,7 @@ const boundCharts = new WeakSet();
 let suppressSelectionEvents = false;
 let renderGeneration = 0;
 let isStandardizedView = false;
-let scatterLayerMode = "both";
+let scatterLayerMode = "points";
 let referencePopulationMode = "full";
 let standardizationReference = null;
 let standardizationReferenceInfo = {
@@ -216,10 +216,6 @@ function initializeDashboard() {
     document.getElementById("centroids-layer-button").addEventListener("click", () => {
         setScatterLayerMode("centroids");
     });
-    document.getElementById("both-layer-button").addEventListener("click", () => {
-        setScatterLayerMode("both");
-    });
-
     // Initial reference is the complete dataset.
     standardizationReference = calculateStandardization(pokemonData);
     standardizationReferenceInfo = {
@@ -250,13 +246,12 @@ function setDisplayMode(standardized) {
 }
 
 function setScatterLayerMode(mode) {
-    if (!["points", "centroids", "both"].includes(mode)) return;
+    if (!["points", "centroids"].includes(mode)) return;
     scatterLayerMode = mode;
 
     const buttons = {
         points: "points-layer-button",
-        centroids: "centroids-layer-button",
-        both: "both-layer-button"
+        centroids: "centroids-layer-button"
     };
     Object.entries(buttons).forEach(([key, id]) => {
         const button = document.getElementById(id);
@@ -1497,7 +1492,7 @@ function createPokemonTraces(visualData, xStat, yStat, statistics, standardized)
         const points = x.map((value, index) => ({x: value, y: y[index]}))
             .filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
 
-        if (scatterLayerMode !== "centroids") {
+        if (scatterLayerMode === "points") {
             traces.push({
                 meta: {traceRole: "pokemonCategory", category},
                 x, y,
@@ -1517,9 +1512,34 @@ function createPokemonTraces(visualData, xStat, yStat, statistics, standardized)
             });
         }
 
-        if (scatterLayerMode !== "points" && points.length) {
+        if (scatterLayerMode === "centroids" && points.length) {
             const meanX = points.reduce((sum, point) => sum + point.x, 0) / points.length;
             const meanY = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+            const covXX = points.reduce((sum, point) => sum + (point.x - meanX) ** 2, 0) / points.length;
+            const covYY = points.reduce((sum, point) => sum + (point.y - meanY) ** 2, 0) / points.length;
+            const covXY = points.reduce((sum, point) => sum + (point.x - meanX) * (point.y - meanY), 0) / points.length;
+            const angle = 0.5 * Math.atan2(2 * covXY, covXX - covYY);
+            const root = Math.sqrt(Math.max(0, ((covXX - covYY) / 2) ** 2 + covXY ** 2));
+            const major = Math.sqrt(Math.max(0, (covXX + covYY) / 2 + root));
+            const minor = Math.sqrt(Math.max(0, (covXX + covYY) / 2 - root));
+            const ellipseX = [], ellipseY = [];
+            for (let step = 0; step <= 64; step++) {
+                const t = step / 64 * Math.PI * 2;
+                const u = major * Math.cos(t), v = minor * Math.sin(t);
+                ellipseX.push(meanX + u * Math.cos(angle) - v * Math.sin(angle));
+                ellipseY.push(meanY + u * Math.sin(angle) + v * Math.cos(angle));
+            }
+            const hex = color.match(/^#([0-9a-f]{6})$/i)?.[1];
+            const fillColor = hex
+                ? "rgba(" + [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)).join(",") + ",0.13)"
+                : "rgba(150,170,190,0.13)";
+            traces.push({
+                meta: {traceRole: "categorySpread", category},
+                x: ellipseX, y: ellipseY,
+                mode: "lines", type: "scatter", showlegend: false,
+                line: {color, width: 1.5, dash: "dot"},
+                fill: "toself", fillcolor: fillColor, hoverinfo: "skip"
+            });
             traces.push({
                 meta: {traceRole: "categoryMean", category},
                 x: [meanX],
@@ -2150,11 +2170,11 @@ function resetFilters() {
         syncFilterChipGroup(root);
     });
     document.getElementById("color-by").value="type";
-    scatterLayerMode = "both";
-    [["points", "points-layer-button"], ["centroids", "centroids-layer-button"], ["both", "both-layer-button"]]
+    scatterLayerMode = "points";
+    [["points", "points-layer-button"], ["centroids", "centroids-layer-button"]]
         .forEach(([mode, id]) => {
             const button = document.getElementById(id);
-            const active = mode === "both";
+            const active = mode === "points";
             button.classList.toggle("active", active);
             button.setAttribute("aria-pressed", String(active));
         });
