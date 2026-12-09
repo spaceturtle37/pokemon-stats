@@ -405,7 +405,7 @@ function isQuantitativeColorMode(mode) {
 function getQuantitativeColorValue(pokemon, mode) {
     if (!isQuantitativeColorMode(mode)) return NaN;
     const label = mode.slice(5);
-    const field = STAT_FIELDS[label] || CATEGORICAL_STATS?.[label];
+    const field = STAT_FIELDS[label];
     return field ? Number(pokemon[field]) : NaN;
 }
 function getQuantitativeColorScale(mode) {
