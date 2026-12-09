@@ -142,6 +142,7 @@ function initializeDashboard() {
     populateSelect("secondary-type-filter", types);
     populateCheckboxFilters();
     populateCheckboxGroup("type-count-filter", [{ value: "1", label: "Single Type" }, { value: "2", label: "Dual Type" }]);
+    populateCheckboxGroup("mega-filter", [{ value: "non-mega", label: "Non-Mega" }, { value: "mega", label: "Mega" }]);
     ["evolution-stage-filter", "legendary-filter", "regional-form-filter"].forEach(id => {
         document.getElementById(id).addEventListener("change", updateChart);
     });
@@ -477,6 +478,7 @@ function getFilteredPokemon() {
     const selectedStages=getCheckedFilterValues("evolution-stage-filter");
     const legendaryModes=getCheckedFilterValues("legendary-filter");
     const regionalForms=getCheckedFilterValues("regional-form-filter");
+    const megaModes=getCheckedFilterValues("mega-filter");
 
     return pokemonData.filter(pokemon => {
 
@@ -498,10 +500,17 @@ function getFilteredPokemon() {
         const matchesLegendary=legendaryModes.length===0||legendaryModes.includes(legendaryCategory);
         const form=String(pokemon.regional_form||"").trim().toLowerCase();
         const matchesRegionalForm=regionalForms.length===0||regionalForms.includes(form||"none");
+        const megaCategory = pokemon.is_mega === true ? "mega" : "non-mega";
+        const matchesMega = megaModes.length === 0 || megaModes.includes(megaCategory);
 
-        return matchesPrimaryType && matchesSecondaryType && matchesTypeCount &&
-            matchesTotal && matchesSearch && matchesStage && matchesLegendary &&
-            matchesRegionalForm;
+        // Two selected type filters are combined with OR semantics across either type slot.
+        const matchesType = selectedType === "all" && selectedSecondaryType === "all"
+            ? true
+            : (selectedType !== "all" && types.includes(selectedType)) ||
+              (selectedSecondaryType !== "all" && types.includes(selectedSecondaryType));
+
+        return matchesType && matchesTypeCount && matchesTotal && matchesSearch &&
+            matchesStage && matchesLegendary && matchesRegionalForm && matchesMega;
     });
 }
 
@@ -2049,7 +2058,7 @@ function resetFilters() {
     syncTypeFilterSelectStyles();
     document.querySelectorAll("#type-count-filter .filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
     syncFilterChipGroup(document.getElementById("type-count-filter"));
-    ["evolution-stage-filter","legendary-filter","regional-form-filter"].forEach(id=>{
+    ["evolution-stage-filter","legendary-filter","regional-form-filter","mega-filter"].forEach(id=>{
         const root=document.getElementById(id);
         root.querySelectorAll(".filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
         syncFilterChipGroup(root);
