@@ -966,6 +966,9 @@ function renderMixedExplorer(data) {
     const xValues=categoricalSort(new Set(data.map(p=>categoricalValue(p,xKey))),xKey,data);
     const categoryColors=new Map(xValues.map((value,i)=>[value,(xKey==="type_1"||xKey==="type_2")?categoricalTypeBase(value):CATEGORICAL_COLORS[i%CATEGORICAL_COLORS.length]]));
     const quantitative=isQuantitativeColorMode(colorMode),colorScale=quantitative?getQuantitativeColorScale(colorMode):null;
+    const primary=document.getElementById("type-filter")?.value||"all",secondary=document.getElementById("secondary-type-filter")?.value||"all";
+    const colorMap=quantitative?null:getCategoryColorMap(colorMode,primary,secondary);
+    const colorCategory=p=>getColorCategory(p,colorMode,primary,secondary);
     const traces=[],title=document.getElementById("mixed-chart-title");
     const metadata=p=>[p.type_1,p.type_2,p.total,p.hp,p.attack,p.defense,p.sp_atk,p.sp_def,p.speed,p.image_url||(p.image_file_path?"../"+p.image_file_path:""),p.pokedex_number,pokemonRowIds?.get?.(p)??-1];
     const applyContinuousColor=marker=>{marker.colorscale=CONTINUOUS_COLOR_SCALE;marker.cmin=colorScale.min;marker.cmax=colorScale.max;marker.showscale=true;marker.colorbar=quantitativeColorbar(colorMode);};
@@ -979,10 +982,15 @@ function renderMixedExplorer(data) {
             traces.push({type:"box",name:value,x:Array(inliers.length).fill(value),y:inliers.map(p=>Number(p[statField])),boxpoints:false,
                 marker:{color:categoryColors.get(value),size:4},line:{color:categoryColors.get(value)},fillcolor:categoryColors.get(value)+"44",hoverinfo:"skip",showlegend:true});
             if(outliers.length){
-                const marker={size:8,symbol:"circle-open",line:{color:categoryColors.get(value),width:2}};
-                if(quantitative){marker.color=outliers.map(p=>getQuantitativeColorValue(p,colorMode));applyContinuousColor(marker);}else marker.color=categoryColors.get(value);
-                traces.push({type:"scatter",mode:"markers",name:value+" outliers",x:outliers.map(()=>value),y:outliers.map(p=>Number(p[statField])),
-                    text:outliers.map(p=>p.name||"Pokémon"),customdata:outliers.map(p=>[Number(p[statField]),value,...metadata(p)]),marker,hoverinfo:"none",showlegend:false});
+                const outlierGroups=new Map();
+                outliers.forEach(p=>{const key=quantitative?"Quantitative":colorCategory(p);if(!outlierGroups.has(key))outlierGroups.set(key,[]);outlierGroups.get(key).push(p);});
+                outlierGroups.forEach((members,colorCategoryName)=>{
+                    const marker={size:8,symbol:"circle-open",line:{color:quantitative?categoryColors.get(value):getCategoryColor(colorCategoryName,colorMode,colorMap),width:2}};
+                    if(quantitative){marker.color=members.map(p=>getQuantitativeColorValue(p,colorMode));applyContinuousColor(marker);}
+                    else marker.color=getCategoryColor(colorCategoryName,colorMode,colorMap);
+                    traces.push({type:"scatter",mode:"markers",name:value+" · "+colorCategoryName+" outliers",x:members.map(()=>value),y:members.map(p=>Number(p[statField])),
+                        text:members.map(p=>p.name||"Pokémon"),customdata:members.map(p=>[Number(p[statField]),value,...metadata(p)]),marker,hoverinfo:"none",showlegend:false});
+                });
             }
         });
         title.textContent=categoricalStatLabel(statKey)+" Distribution by "+xLabel;
@@ -991,7 +999,7 @@ function renderMixedExplorer(data) {
         data.forEach((pokemon,index)=>{
             const category=categoricalValue(pokemon,xKey),stat=Number(pokemon[statField]),z=getQuantitativeColorValue(pokemon,colorMode);
             if(!Number.isFinite(stat)||(quantitative&&!Number.isFinite(z)))return;
-            points.push({pokemon,category,stat,x:xValues.indexOf(category)+((index*0.61803398875)%1-0.5)*0.64,z});
+            points.push({pokemon,category,stat,x:xValues.indexOf(category)+((index*0.61803398875)%1-0.5)*0.64,z,colorCategory:quantitative?null:colorCategory(pokemon)});
         });
         const makePointTrace=(name,members,markerColor)=>{
             const marker={size:7,opacity:0.72,line:{color:"#0c1422",width:0.5}};
@@ -1003,8 +1011,8 @@ function renderMixedExplorer(data) {
         if(quantitative) makePointTrace("Pokémon",points,null);
         else {
             const groups=new Map();
-            points.forEach(point=>{if(!groups.has(point.category))groups.set(point.category,[]);groups.get(point.category).push(point);});
-            groups.forEach((members,category)=>makePointTrace(category,members,categoryColors.get(category)));
+            points.forEach(point=>{if(!groups.has(point.colorCategory))groups.set(point.colorCategory,[]);groups.get(point.colorCategory).push(point);});
+            groups.forEach((members,category)=>makePointTrace(category,members,getCategoryColor(category,colorMode,colorMap)));
         }
         title.textContent=categoricalStatLabel(statKey)+" by "+xLabel;
     }
