@@ -946,13 +946,14 @@ function initializeMixedExplorer() {
     const xSelect = document.getElementById("mixed-x");
     const ySelect = document.getElementById("mixed-y");
     const modeSelect = document.getElementById("mixed-plot-type");
+    const colorSelect = document.getElementById("mixed-color-by");
     if (!xSelect || !ySelect || !modeSelect) return;
 
     Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => xSelect.add(new Option(field.label, key)));
     Object.keys(CATEGORICAL_STATS).forEach(label => ySelect.add(new Option(categoricalStatLabel(label), "stat:" + label)));
     xSelect.value = "type_1";
     ySelect.value = "stat:Total";
-    [xSelect, ySelect, modeSelect].forEach(control => control.addEventListener("change", () => {
+    [xSelect, ySelect, modeSelect, colorSelect].filter(Boolean).forEach(control => control.addEventListener("change", () => {
         renderMixedExplorer(getAnalysisPokemon(getFilteredPokemon()));
     }));
 }
