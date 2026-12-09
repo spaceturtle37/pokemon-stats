@@ -307,16 +307,11 @@ function renderSingleCategoricalExplorer(data) {
     const colors = categories.map((value, i) =>
         (key === "type_1" || key === "type_2") ? categoricalTypeBase(value) : CATEGORICAL_COLORS[i % CATEGORICAL_COLORS.length]
     );
-    const typeHover = value => {
-        if (key !== "type_1" && key !== "type_2") return value;
-        const color = palettes?.types?.[value] || categoricalTypeBase(value);
-        return '<span style="display:inline-block;padding:2px 7px;border-radius:4px;background-color:' + color + ';color:#101827;font-weight:700">' + value.toUpperCase() + '</span>';
-    };
     const trace = {
         type: "bar", x: categories, y: categories.map(value => counts.get(value)),
         marker: { color: colors, line: { color: "#0c1422", width: 1 } },
-        customdata: categories.map(value => [value, counts.get(value), typeHover(value)]),
-        hovertemplate: "%{customdata[2]}<br>Pokémon: %{customdata[1]}<extra></extra>"
+        customdata: categories.map(value => [value, counts.get(value)]),
+        hoverinfo: "none"
     };
     document.getElementById("single-categorical-title").textContent = "Pokémon by " + label;
     document.getElementById("single-categorical-population").textContent = data.length.toLocaleString() + " Pokémon";
@@ -324,10 +319,45 @@ function renderSingleCategoricalExplorer(data) {
     Plotly.react(chart, [trace], {
         ...categoricalBaseLayout(label, "Pokémon count"),
         margin: { l: 72, r: 20, t: 20, b: 105 },
-        xaxis: { title: label, type: "category", categoryorder: "array", categoryarray: categories, tickangle: -35, automargin: true, gridcolor: "#29394f" },
+        xaxis: { title: label, type: "category", categoryorder: "array", categoryarray: categories, tickangle: -35, automargin: true, gridcolor: "#29394f", tickfont: { color: "#f1f5fb" } },
         yaxis: { title: "Pokémon count", rangemode: "tozero", nticks: 7, tickformat: ",d", gridcolor: "#29394f" },
         showlegend: false
-    }, { responsive: true, displaylogo: false });
+    }, { responsive: true, displaylogo: false }).then(() => {
+        if (chart._singleCategoricalHoverInitialized) return;
+        chart._singleCategoricalHoverInitialized = true;
+        const tooltip = document.createElement("div");
+        tooltip.className = "categorical-hover-card";
+        document.body.appendChild(tooltip);
+        chart.on("plotly_hover", event => {
+            const point = event?.points?.[0];
+            if (!point) return;
+            const category = String(point.customdata?.[0] ?? point.x ?? "");
+            const count = Number(point.customdata?.[1] ?? point.y ?? 0);
+            tooltip.replaceChildren();
+            if (key === "type_1" || key === "type_2") {
+                const badge = document.createElement("span");
+                badge.className = "pokemon-type-badge";
+                badge.textContent = category.toUpperCase();
+                badge.style.backgroundColor = palettes?.types?.[category] || categoricalTypeBase(category);
+                badge.style.color = "#ffffff";
+                tooltip.appendChild(badge);
+            } else {
+                const categoryLabel = document.createElement("strong");
+                categoryLabel.textContent = category;
+                tooltip.appendChild(categoryLabel);
+            }
+            const countLine = document.createElement("div");
+            countLine.textContent = "Pokémon: " + count.toLocaleString();
+            tooltip.appendChild(countLine);
+            const pointer = event.event;
+            if (pointer && Number.isFinite(pointer.clientX) && Number.isFinite(pointer.clientY)) {
+                tooltip.style.left = Math.min(pointer.clientX + 14, window.innerWidth - 235) + "px";
+                tooltip.style.top = Math.min(pointer.clientY + 14, window.innerHeight - 85) + "px";
+            }
+            tooltip.style.display = "block";
+        });
+        chart.on("plotly_unhover", () => { tooltip.style.display = "none"; });
+    });
 }
 
 function standardNormalCdf(value) {
