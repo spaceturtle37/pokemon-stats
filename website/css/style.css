@@ -1575,3 +1575,16 @@ footer {
     border-color: hsl(var(--chip-hue, 205) 40% 53%);
     color: #f4f6f8;
 }
+
+
+/* Single-variable statistical overlays and the expanded control row. */
+.single-variable-controls { flex-wrap: wrap; }
+.single-variable-controls .single-stat-lines-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #c5d0de;
+    font-size: 10px;
+    cursor: pointer;
+}
+#single-histogram-title { color: #ffffff; }
