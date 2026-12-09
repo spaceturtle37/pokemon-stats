@@ -993,10 +993,19 @@ function renderMixedExplorer(data) {
             if(!Number.isFinite(stat)||(quantitative&&!Number.isFinite(z)))return;
             points.push({pokemon,category,stat,x:xValues.indexOf(category)+((index*0.61803398875)%1-0.5)*0.64,z});
         });
-        const marker={size:7,opacity:0.72,line:{color:"#0c1422",width:0.5}};
-        if(quantitative){marker.color=points.map(p=>p.z);applyContinuousColor(marker);}else marker.color=points.map(p=>categoryColors.get(p.category));
-        traces.push({type:"scatter",mode:"markers",name:"Pokémon",x:points.map(p=>p.x),y:points.map(p=>p.stat),
-            text:points.map(p=>p.pokemon.name||"Pokémon"),customdata:points.map(p=>[p.stat,p.category,...metadata(p.pokemon)]),marker,hoverinfo:"none"});
+        const makePointTrace=(name,members,markerColor)=>{
+            const marker={size:7,opacity:0.72,line:{color:"#0c1422",width:0.5}};
+            if(quantitative){marker.color=members.map(p=>p.z);applyContinuousColor(marker);}
+            else marker.color=markerColor;
+            traces.push({type:"scatter",mode:"markers",name,x:members.map(p=>p.x),y:members.map(p=>p.stat),
+                text:members.map(p=>p.pokemon.name||"Pokémon"),customdata:members.map(p=>[p.stat,p.category,...metadata(p.pokemon)]),marker,hoverinfo:"none"});
+        };
+        if(quantitative) makePointTrace("Pokémon",points,null);
+        else {
+            const groups=new Map();
+            points.forEach(point=>{if(!groups.has(point.category))groups.set(point.category,[]);groups.get(point.category).push(point);});
+            groups.forEach((members,category)=>makePointTrace(category,members,categoryColors.get(category)));
+        }
         title.textContent=categoricalStatLabel(statKey)+" by "+xLabel;
     }
     const layout=categoricalBaseLayout(xLabel,categoricalStatLabel(statKey));
