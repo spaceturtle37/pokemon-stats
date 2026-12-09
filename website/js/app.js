@@ -2133,6 +2133,15 @@ function initializePokemonHoverForChart(chartId) {
         info.append(heading, number, typeRow, totalLine, coordinate);
         card.append(image, info);
         card.style.display = "block";
+        if (chartId === "mixed-chart" && event.event &&
+            Number.isFinite(event.event.clientX) && Number.isFinite(event.event.clientY)) {
+            const pointer = event.event;
+            const containerRect = container.getBoundingClientRect();
+            const width = card.offsetWidth || 220, height = card.offsetHeight || 220;
+            card.style.left = Math.max(5, Math.min(pointer.clientX - containerRect.left + 14, container.clientWidth - width - 5)) + "px";
+            card.style.top = Math.max(5, Math.min(pointer.clientY - containerRect.top + 14, container.clientHeight - height - 5)) + "px";
+            return;
+        }
         const xAxis = chart._fullLayout?.xaxis, yAxis = chart._fullLayout?.yaxis;
         if (!xAxis || !yAxis) return;
         const px = xAxis.l2p(point.x) + chart._fullLayout.margin.l;
