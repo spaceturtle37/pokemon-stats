@@ -54,10 +54,12 @@
                 <div class="categorical-intro"><p class="eyebrow">ONE-DIMENSIONAL ANALYSIS</p><h2>Single-Variable Explorer</h2><p>Explore one quantitative or categorical feature at a time. Quantitative variables include distribution and normality views; categorical variables show category frequencies.</p></div>
                 <div class="single-variable-controls">
                     <div class="control-group"><label for="single-variable-stat">Quantitative Variable</label><select id="single-variable-stat"></select></div>
+                    <div class="control-group"><label for="single-variable-color-by">Color By</label><select id="single-variable-color-by"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></select></div>
+                    <label class="single-stat-lines-toggle"><input id="single-stat-lines-toggle" type="checkbox" checked> Show mean and standard deviation lines</label>
                     <span id="single-variable-population" class="population-fraction">— Pokémon</span>
                 </div>
                 <div class="single-variable-charts">
-                    <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">DISTRIBUTION</p><h3 id="single-histogram-title">Total Stats Distribution</h3></div></div><div id="single-histogram-chart" class="categorical-chart" role="img" aria-label="Histogram of selected Pokémon statistic"></div></div>
+                    <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">HISTOGRAM</p><h3 id="single-histogram-title">Total Stats Histogram</h3></div></div><div id="single-histogram-chart" class="categorical-chart" role="img" aria-label="Histogram of selected Pokémon statistic"></div></div>
                     <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">NORMALITY</p><h3>Normal Q–Q Plot</h3></div></div><div id="single-qq-chart" class="categorical-chart" role="img" aria-label="Normal quantile-quantile plot"></div></div>
                     <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">INDIVIDUAL OBSERVATIONS</p><h3>Pokémon Dotplot</h3></div></div><div id="single-dotplot-chart" class="categorical-chart" role="img" aria-label="Dotplot of individual Pokémon"></div></div>
                     <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">CUMULATIVE DISTRIBUTION</p><h3>Normal P–P Plot</h3></div></div><div id="single-pp-chart" class="categorical-chart" role="img" aria-label="Probability-probability plot comparing empirical and normal CDFs"></div></div>
@@ -100,9 +102,8 @@
                             <div class="layer-display-control">
                                 <span>Show</span>
                                 <div class="view-toggle" role="group" aria-label="Scatter data layers">
-                                    <button id="points-layer-button" type="button" aria-pressed="false">Pokémon</button>
+                                    <button id="points-layer-button" type="button" class="active" aria-pressed="true">Pokémon</button>
                                     <button id="centroids-layer-button" type="button" aria-pressed="false">Centroids</button>
-                                    <button id="both-layer-button" type="button" class="active" aria-pressed="true">Both</button>
                                 </div>
                             </div>
                             <div class="view-toggle" role="group" aria-label="Data display mode">
