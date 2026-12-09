@@ -1588,3 +1588,9 @@ footer {
     cursor: pointer;
 }
 #single-histogram-title { color: #ffffff; }
+
+
+/* Continuous Color By scales */
+.continuous-color-legend { display:flex; flex-direction:column; gap:5px; max-width:360px; }
+.continuous-color-gradient { height:10px; border-radius:6px; border:1px solid rgba(255,255,255,.22); }
+.continuous-color-bounds { display:flex; justify-content:space-between; color:var(--soft); font-size:9px; font-variant-numeric:tabular-nums; }
