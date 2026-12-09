@@ -334,7 +334,8 @@ function renderSingleCategoricalExplorer(data) {
             const category = String(point.customdata?.[0] ?? point.x ?? "");
             const count = Number(point.customdata?.[1] ?? point.y ?? 0);
             tooltip.replaceChildren();
-            if (key === "type_1" || key === "type_2") {
+            const currentKey = document.getElementById("single-categorical-field")?.value;
+            if (currentKey === "type_1" || currentKey === "type_2") {
                 const badge = document.createElement("span");
                 badge.className = "pokemon-type-badge";
                 badge.textContent = category.toUpperCase();
