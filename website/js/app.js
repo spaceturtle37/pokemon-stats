@@ -376,7 +376,7 @@ const CATEGORY_COLORS = [
 ];
 
 function getCategoryColorMap(mode, primary = "all", secondary = "all") {
-    if (mode === "type") return null;
+    if (mode === "type" || isQuantitativeColorMode(mode)) return null;
 
     // Build the mapping from the full dataset so a category keeps its
     // color when filters hide other categories.
@@ -2211,9 +2211,13 @@ function initializePokemonHoverForChart(chartId) {
             const yLabel = chartId === "residual-vs-x-chart" ? "Residual" : (document.getElementById("y-axis")?.value || "Y");
             const displayX = Number(point.x).toFixed(2);
             const displayY = Number(point.y).toFixed(2);
-            coordinate.textContent = xLabel + ": " + displayX + " · " + yLabel + ": " + displayY;
+            coordinate.textContent = xLabel + ": " + displayX + "\n" + yLabel + ": " + displayY;
+            coordinate.style.whiteSpace = "pre-line";
         }
-        info.append(heading, number, typeRow, totalLine, coordinate);
+        const isTwoQuantitativeHover = chartId === "raw-scatter" || chartId === "residual-vs-x-chart";
+        info.append(heading, number, typeRow);
+        if (!isTwoQuantitativeHover) info.append(totalLine);
+        info.append(coordinate);
         card.append(image, info);
         card.style.display = "block";
         if (chartId === "mixed-chart" && event.event &&
