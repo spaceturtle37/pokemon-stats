@@ -2203,7 +2203,10 @@ function initializePokemonHoverForChart(chartId) {
         const coordinate = document.createElement("p");
         if (chartId === "single-dotplot-chart") {
             const stat = document.getElementById("single-variable-stat")?.value || "Stat";
-            coordinate.textContent = stat + ": " + custom[0] + " · Interval: [" + custom[1] + ", " + custom[2] + "]";
+            coordinate.textContent = stat + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(2) + " · Interval: [" + Number(custom[1]).toFixed(2) + ", " + Number(custom[2]).toFixed(2) + "]";
+        } else if (chartId === "pairplot-chart" || chartId.startsWith("facet-chart-")) {
+            coordinate.textContent = custom[0] + ": " + Number(custom[2]).toFixed(2) + "\n" + custom[1] + ": " + Number(custom[3]).toFixed(2);
+            coordinate.style.whiteSpace = "pre-line";
         } else if (chartId === "mixed-chart") {
             coordinate.textContent = String(custom[1]) + " · " + (document.getElementById("mixed-y")?.value.replace("stat:", "") || "Stat") + ": " + custom[0];
         } else {
@@ -2229,10 +2232,11 @@ function initializePokemonHoverForChart(chartId) {
             card.style.top = Math.max(5, Math.min(pointer.clientY - containerRect.top + 14, container.clientHeight - height - 5)) + "px";
             return;
         }
-        const xAxis = chart._fullLayout?.xaxis, yAxis = chart._fullLayout?.yaxis;
+        const xAxis = point.xaxis || chart._fullLayout?.xaxis, yAxis = point.yaxis || chart._fullLayout?.yaxis;
         if (!xAxis || !yAxis) return;
-        const px = xAxis.l2p(point.x) + chart._fullLayout.margin.l;
-        const py = yAxis.l2p(point.y) + chart._fullLayout.margin.t;
+        const subplotAxes = Boolean(point.xaxis && point.yaxis && (chartId === "pairplot-chart" || chartId.startsWith("facet-chart-")));
+        const px = xAxis.l2p(point.x) + (subplotAxes ? (xAxis._offset || 0) : chart._fullLayout.margin.l);
+        const py = yAxis.l2p(point.y) + (subplotAxes ? (yAxis._offset || 0) : chart._fullLayout.margin.t);
         const chartRect = chart.getBoundingClientRect();
         const containerRect = container.getBoundingClientRect();
         const leftOffset = chartRect.left - containerRect.left;
