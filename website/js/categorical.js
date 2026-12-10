@@ -1131,9 +1131,8 @@ function renderFacetGrid(data) {
     const xValues = valid.map(p => Number(p[xField])), yValues = valid.map(p => Number(p[yField]));
     const xMin = Math.min(...xValues), xMax = Math.max(...xValues), yMin = Math.min(...yValues), yMax = Math.max(...yValues);
     const tightRange = (min,max) => {
-        const span=max-min;
-        const pad=span===0?Math.max(1,Math.abs(min)*0.02):span*0.015;
-        return {range:[min-pad,max+pad],autorange:false};
+        if(min===max){const pad=Math.max(1,Math.abs(min)*0.02);return {range:[min-pad,max+pad],autorange:false};}
+        return {range:[min,max],autorange:false};
     };
     const xAxisShared = tightRange(xMin,xMax), yAxisShared = tightRange(yMin,yMax);
     renderExplorerColorLegend("facet-color-legend", data, colorMode, primary, secondary);
@@ -1234,7 +1233,7 @@ function renderPairplot(data) {
             const xAxis={domain:xDomain,range:ranges[col].range,tickmode:"array",tickvals:ranges[col].tickvals,ticktext:ranges[col].ticktext,
                 showgrid:true,gridcolor:"#29394f",zeroline:false,showticklabels:row===0||row===5,tickfont:{size:8},automargin:false};
             const yAxis={domain:yDomain,...(diagonal?{}:{range:ranges[row].range}),showgrid:true,gridcolor:"#29394f",zeroline:false,
-                showticklabels:(col===0||col===5)&&!diagonal,tickfont:{size:8},automargin:false};
+                showticklabels:col===0||col===5,tickfont:{size:8},automargin:false};
             if(row>0)xAxis.matches=axisRef("x",col+1);
             if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*6+(row===0?2:1));
             if(!diagonal){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;}
