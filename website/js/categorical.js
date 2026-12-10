@@ -468,7 +468,8 @@ function renderSingleVariableExplorer(data) {
     }).filter(item => Number.isFinite(item.value)).sort((a, b) => a.value - b.value);
     const values = observations.map(item => item.value), count = values.length;
     const statLabel = categoricalStatLabel(stat);
-    document.getElementById("single-histogram-title").textContent = statLabel + " Histogram";
+    const displayStatLabel = isStandardizedView ? statLabel + " (z-score)" : statLabel;
+    document.getElementById("single-histogram-title").textContent = statLabel + " Histogram" + (isStandardizedView ? " · Z-scores" : "");
     document.getElementById("single-raw-view-button")?.classList.toggle("active", !isStandardizedView);
     document.getElementById("single-raw-view-button")?.setAttribute("aria-pressed", String(!isStandardizedView));
     document.getElementById("single-z-view-button")?.classList.toggle("active", isStandardizedView);
@@ -515,10 +516,10 @@ function renderSingleVariableExplorer(data) {
     const histTrace={type:"bar",name:"Pokémon",showlegend:false,x:centers,y:counts,width:binSize*0.96,
         customdata:counts.map((value,i)=>[binStart+i*binSize,binStart+(i+1)*binSize,value]),
         marker:{color:"#65d6d1",line:{color:"#0c1422",width:0.7}},
-        hovertemplate:statLabel+": [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Pokémon: %{customdata[2]}<extra></extra>"};
+        hovertemplate:statLabel+": [%{customdata[0]:"+(isStandardizedView?".2f":".0f")+"}, %{customdata[1]:"+(isStandardizedView?".2f":".0f")+"}]<br>Pokémon: %{customdata[2]}<extra></extra>"};
     const histMax=Math.max(1,...counts);
     const histPromise=Plotly.react(histogram,[histTrace,...referenceLines(histMax)],{
-        ...base,barmode:"stack",xaxis:{title:statLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:"d"},
+        ...base,barmode:"stack",xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:isStandardizedView?".2f":"d"},
         yaxis:{title:"Pokémon count",gridcolor:"#29394f",rangemode:"tozero"},
         showlegend:true,legend:{orientation:"h",y:-0.28,font:{size:9}}
     },config);
@@ -563,7 +564,7 @@ function renderSingleVariableExplorer(data) {
         dotTraces.push(trace);
     }
     const dotPromise=Plotly.react(dot,[...dotTraces,...referenceLines(maxStack,false)],{
-        ...base,xaxis:{title:statLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:"d"},
+        ...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:isStandardizedView?".2f":"d"},
         yaxis:{title:"Pokémon count",visible:true,showgrid:true,gridcolor:"#29394f",zeroline:false,range:[0.5,maxStack+0.8],dtick:Math.max(1,Math.ceil(maxStack/12))},
         showlegend:true,legend:{orientation:"h",y:-0.28,font:{size:9}}
     },config);
@@ -1233,7 +1234,7 @@ function renderPairplot(data) {
             const xAxis={domain:xDomain,range:ranges[col].range,tickmode:"array",tickvals:ranges[col].tickvals,ticktext:ranges[col].ticktext,
                 showgrid:true,gridcolor:"#29394f",zeroline:false,showticklabels:row===0||row===5,tickfont:{size:8},automargin:false};
             const yAxis={domain:yDomain,...(diagonal?{}:{range:ranges[row].range}),showgrid:true,gridcolor:"#29394f",zeroline:false,
-                showticklabels:col===0||col===5,tickfont:{size:8},automargin:false};
+                showticklabels:(col===0||col===5)&&!diagonal,tickfont:{size:8},automargin:false};
             if(row>0)xAxis.matches=axisRef("x",col+1);
             if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*6+(row===0?2:1));
             if(!diagonal){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;}
