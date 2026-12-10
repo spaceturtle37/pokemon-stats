@@ -277,7 +277,7 @@ function renderQuantitativeExplorer(data) {
             type: "scatter", mode: "markers", name: "Pokémon",
             x: xs, y: ys, text: points.map(p => p.name),
             marker: { color: points.map(p => palettes?.types?.[p.pokemon.type_1] || "#65d6d1"), size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } },
-            hovertemplate: "%{text}<br>" + xName + ": %{x}<br>" + yName + ": %{y}<extra></extra>"
+            hovertemplate: "%{text}<br>" + xName + ": %{x:.0f}<br>" + yName + ": %{y:.0f}<extra></extra>"
         });
         title = yName + " vs " + xName;
         caption = "Each point is one Pokémon. This view is useful for inspecting the relationship, clusters, outliers, and possible nonlinear patterns.";
@@ -1209,8 +1209,11 @@ function renderPairplot(data) {
         const raw=span/5,power=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/power;
         const step=(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*power;
         const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;
+        const binSize=isStandardizedView?0.25:10;
+        const histogramStart=Math.floor(min/binSize)*binSize;
+        const histogramEnd=Math.ceil(max/binSize)*binSize+binSize;
         const ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>Number((lo+i*step).toPrecision(8)));
-        return {range:[lo,hi],tickvals:ticks,ticktext:ticks.map(v=>Number(v.toFixed(2)).toString()),dtick:step};
+        return {range:[Math.min(lo,histogramStart),Math.max(hi,histogramEnd)],tickvals:ticks,ticktext:ticks.map(v=>Number(v.toFixed(2)).toString()),dtick:step};
     });
     renderExplorerColorLegend("pairplot-color-legend",valid,colorMode,primary,secondary);
     document.getElementById("pairplot-population").textContent=valid.length.toLocaleString()+" Pokémon";
