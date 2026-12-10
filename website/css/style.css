@@ -1598,6 +1598,7 @@ footer {
 
 /* Single-variable layout: P-P and Q-Q above the longer histogram and dotplot. */
 .single-variable-charts {
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.75fr);
     grid-template-areas: "dot pp" "hist qq";
 }
 .single-variable-charts .categorical-chart-panel:nth-child(1) { grid-area: hist; }
@@ -1609,7 +1610,7 @@ footer {
 .single-variable-charts .categorical-chart-panel:nth-child(3) .categorical-chart,
 .single-variable-charts .categorical-chart-panel:nth-child(4) .categorical-chart { height: 320px; }
 @media (max-width: 1050px) {
-    .single-variable-charts { grid-template-areas: "pp" "qq" "hist" "dot"; }
+    .single-variable-charts { grid-template-columns: minmax(0, 1fr); grid-template-areas: "dot" "pp" "hist" "qq"; }
     .single-variable-charts .categorical-chart-panel .categorical-chart { height: 390px; }
 }
 @media (max-width: 700px) {
