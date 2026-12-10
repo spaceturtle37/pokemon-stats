@@ -1208,10 +1208,10 @@ function renderPairplot(data) {
             }
             const xAxis={domain:xDomain,range:ranges[col].range,tickmode:"array",tickvals:ranges[col].tickvals,ticktext:ranges[col].ticktext,
                 showgrid:true,gridcolor:"#29394f",zeroline:false,showticklabels:row===5,tickfont:{size:8},automargin:false};
-            const yAxis={domain:yDomain,range:diagonal?[0,undefined]:ranges[row].range,showgrid:true,gridcolor:"#29394f",zeroline:false,
+            const yAxis={domain:yDomain,...(diagonal?{}:{range:ranges[row].range}),showgrid:true,gridcolor:"#29394f",zeroline:false,
                 showticklabels:col===0&&!diagonal,tickfont:{size:8},automargin:false};
             if(row>0)xAxis.matches=axisRef("x",col+1);
-            if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*6+1);
+            if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*6+(row===0?2:1));
             if(!diagonal){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;yAxis.scaleanchor=xRef;yAxis.scaleratio=1;yAxis.constrain="domain";}
             if(row===5)xAxis.title={text:stats[col],font:{size:9}};
             if(col===0&&!diagonal)yAxis.title={text:stats[row],font:{size:9}};
