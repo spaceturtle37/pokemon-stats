@@ -511,12 +511,16 @@ function renderSingleVariableExplorer(data) {
 
     const theoretical=[],observed=[],n=Math.min(count,250);
     for(let i=0;i<n;i++){const p=(i+0.5)/n;theoretical.push(normalQuantile(p));observed.push((sampleQuantile(values,p)-mean)/sd);}
-    const minQ=Math.min(...theoretical),maxQ=Math.max(...theoretical);
     const qqMin=Math.min(...theoretical,...observed),qqMax=Math.max(...theoretical,...observed);
+    const qqSpan=qqMax-qqMin||1,qqRawStep=qqSpan/5,qqPower=Math.pow(10,Math.floor(Math.log10(qqRawStep)));
+    const qqNorm=qqRawStep/qqPower,qqStep=(qqNorm<=1?1:qqNorm<=2?2:qqNorm<=2.5?2.5:qqNorm<=5?5:10)*qqPower;
+    const qqStart=Math.floor(qqMin/qqStep)*qqStep,qqEnd=Math.ceil(qqMax/qqStep)*qqStep;
+    const qqTicks=Array.from({length:Math.round((qqEnd-qqStart)/qqStep)+1},(_,i)=>Number((qqStart+i*qqStep).toPrecision(8)));
+    const qqAxisTicks={range:[qqStart,qqEnd],tickmode:"array",tickvals:qqTicks,ticktext:qqTicks.map(v=>Number(v.toFixed(2)).toString()),gridcolor:"#29394f",zeroline:false,constrain:"domain"};
     Plotly.react(qq,[
         {type:"scatter",mode:"markers",name:"Sample quantiles",x:theoretical,y:observed,marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal quantile: %{x:.2f}<br>Observed standardized quantile: %{y:.2f}<extra></extra>"},
-        {type:"scatter",mode:"lines",name:"Normal reference",x:[minQ,maxQ],y:[minQ,maxQ],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
-    ],{...base,xaxis:{title:"Theoretical standard-normal quantiles",gridcolor:"#29394f",range:[qqMin,qqMax]},yaxis:{title:"Observed standardized quantiles",gridcolor:"#29394f",range:[qqMin,qqMax],scaleanchor:"x",scaleratio:1},showlegend:false},config);
+        {type:"scatter",mode:"lines",name:"Normal reference",x:[qqStart,qqEnd],y:[qqStart,qqEnd],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
+    ],{...base,xaxis:{...qqAxisTicks,title:"Theoretical standard-normal quantiles"},yaxis:{...qqAxisTicks,title:"Observed standardized quantiles",scaleanchor:"x",scaleratio:1},showlegend:false},config);
 
     const dotStacks=new Map(),dotGroups=new Map();
     observations.forEach(item=>{
@@ -555,10 +559,11 @@ function renderSingleVariableExplorer(data) {
     });
 
     const ppPoints=values.map((value,i)=>({theoretical:standardNormalCdf((value-mean)/sd),empirical:(i+0.5)/count})).sort((a,b)=>a.theoretical-b.theoretical);
+    const ppTicks=[0,0.2,0.4,0.6,0.8,1],ppAxisTicks={range:[0,1],tickmode:"array",tickvals:ppTicks,ticktext:ppTicks.map(v=>v.toFixed(1)),gridcolor:"#29394f",zeroline:false,constrain:"domain"};
     Plotly.react(pp,[
         {type:"scatter",mode:"markers",name:"Observed CDF",x:ppPoints.map(p=>p.theoretical),y:ppPoints.map(p=>p.empirical),marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal CDF: %{x:.3f}<br>Empirical CDF: %{y:.3f}<extra></extra>"},
         {type:"scatter",mode:"lines",name:"Perfect agreement",x:[0,1],y:[0,1],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
-    ],{...base,xaxis:{title:"Theoretical normal CDF",range:[0,1],gridcolor:"#29394f"},yaxis:{title:"Empirical CDF",range:[0,1],gridcolor:"#29394f",scaleanchor:"x",scaleratio:1},showlegend:false},config);
+    ],{...base,xaxis:{...ppAxisTicks,title:"Theoretical normal CDF"},yaxis:{...ppAxisTicks,title:"Empirical CDF",scaleanchor:"x",scaleratio:1},showlegend:false},config);
 }
 
 function initializeCategoricalExplorer() {
@@ -1107,46 +1112,45 @@ function renderFacetGrid(data) {
     const colorMap = quantitative ? null : getCategoryColorMap(colorMode, primary, secondary);
     const colorScale = quantitative ? getQuantitativeColorScale(colorMode) : null;
     const categories = categoricalSort(new Set(data.map(p => categoricalValue(p, facetKey))), facetKey, data);
+    const valid = data.filter(p => Number.isFinite(Number(p[xField])) && Number.isFinite(Number(p[yField])));
+    const xValues = valid.map(p => Number(p[xField])), yValues = valid.map(p => Number(p[yField]));
+    const xMin = Math.min(...xValues), xMax = Math.max(...xValues), yMin = Math.min(...yValues), yMax = Math.max(...yValues);
+    const niceTicks = (min, max) => {
+        const span = max - min || 1, raw = span / 5, power = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / power;
+        const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * power;
+        const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
+        const ticks = Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>Number((lo+i*step).toPrecision(8)));
+        return {range:[lo,hi],tickmode:"array",tickvals:ticks,ticktext:ticks.map(v=>Number(v.toFixed(2)).toString()),dtick:step};
+    };
+    const xAxisShared = niceTicks(xMin,xMax), yAxisShared = niceTicks(yMin,yMax);
     renderExplorerColorLegend("facet-color-legend", data, colorMode, primary, secondary);
     root.replaceChildren();
-    if (!categories.length) {
-        root.textContent = "No Pokémon match the active filters.";
-        return;
-    }
+    if (!categories.length || !valid.length) { root.textContent = "No Pokémon match the active filters."; return; }
     categories.forEach((category, index) => {
-        const members = data.filter(p => categoricalValue(p, facetKey) === category &&
-            Number.isFinite(Number(p[xField])) && Number.isFinite(Number(p[yField])));
+        const members = valid.filter(p => categoricalValue(p, facetKey) === category);
         const panel = document.createElement("article");
         panel.className = "facet-panel";
-        const heading = document.createElement("h3");
-        heading.textContent = category;
-        const count = document.createElement("span");
-        count.className = "facet-count";
+        const heading = document.createElement("h3"); heading.textContent = category;
+        const count = document.createElement("span"); count.className = "facet-count";
         count.textContent = members.length.toLocaleString() + " Pokémon";
-        const plot = document.createElement("div");
-        plot.className = "facet-chart";
-        plot.id = "facet-chart-" + index;
-        panel.append(heading, count, plot);
-        root.appendChild(panel);
+        const plot = document.createElement("div"); plot.className = "facet-chart"; plot.id = "facet-chart-" + index;
+        panel.append(heading, count, plot); root.appendChild(panel);
         if (!members.length) return;
         const marker = { size: 5, opacity: 0.72, line: { color: "#0c1422", width: 0.4 } };
         if (quantitative) {
             marker.color = members.map(p => getQuantitativeColorValue(p, colorMode));
-            marker.cmin = colorScale.min; marker.cmax = colorScale.max;
-            marker.colorscale = CONTINUOUS_COLOR_SCALE;
-            marker.showscale = index === 0;
-            if (index === 0) marker.colorbar = quantitativeColorbar(colorMode);
+            marker.cmin = colorScale.min; marker.cmax = colorScale.max; marker.colorscale = CONTINUOUS_COLOR_SCALE;
+            marker.showscale = index === 0; if (index === 0) marker.colorbar = quantitativeColorbar(colorMode);
         } else marker.color = members.map(p => getCategoryColor(getColorCategory(p, colorMode, primary, secondary), colorMode, colorMap));
-        const trace = { type: "scatter", mode: "markers", x: members.map(p => Number(p[xField])),
-            y: members.map(p => Number(p[yField])), text: members.map(p => p.name || "Pokémon"),
-            marker, hovertemplate: "%{text}<br>" + categoricalStatLabel(xKey) + ": %{x}<br>" +
-                categoricalStatLabel(yKey) + ": %{y}<extra></extra>" };
-        Plotly.react(plot, [trace], {
-            ...categoricalBaseLayout(categoricalStatLabel(xKey), categoricalStatLabel(yKey)),
-            margin: { l: 52, r: index === 0 && quantitative ? 58 : 12, t: 8, b: 48 },
-            showlegend: false, xaxis: { title: categoricalStatLabel(xKey), gridcolor: "#29394f" },
-            yaxis: { title: categoricalStatLabel(yKey), gridcolor: "#29394f" }
-        }, { responsive: true, displaylogo: false });
+        const trace = {type:"scatter",mode:"markers",x:members.map(p=>Number(p[xField])),y:members.map(p=>Number(p[yField])),
+            text:members.map(p=>p.name||"Pokémon"),marker,
+            hovertemplate:"%{text}<br>"+categoricalStatLabel(xKey)+": %{x}<br>"+categoricalStatLabel(yKey)+": %{y}<extra></extra>"};
+        Plotly.react(plot,[trace],{
+            ...categoricalBaseLayout(categoricalStatLabel(xKey),categoricalStatLabel(yKey)),
+            margin:{l:52,r:index===0&&quantitative?58:12,t:8,b:48},showlegend:false,
+            xaxis:{title:categoricalStatLabel(xKey),gridcolor:"#29394f",...xAxisShared},
+            yaxis:{title:categoricalStatLabel(yKey),gridcolor:"#29394f",...yAxisShared,scaleanchor:"x",scaleratio:1}
+        },{responsive:true,displaylogo:false});
     });
 }
 
@@ -1158,35 +1162,63 @@ function renderPairplot(data) {
     const secondary = document.getElementById("secondary-type-filter")?.value || "all";
     const quantitative = isQuantitativeColorMode(colorMode);
     const colorMap = quantitative ? null : getCategoryColorMap(colorMode, primary, secondary);
-    const stats = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"];
-    const fields = stats.map(label => CATEGORICAL_STATS[label]);
-    const valid = data.filter(p => fields.every(field => Number.isFinite(Number(p[field]))));
-    const marker = { size: 4, opacity: 0.62, line: { color: "#0c1422", width: 0.25 } };
-    if (quantitative) {
-        const range = getQuantitativeColorScale(colorMode);
-        marker.color = valid.map(p => getQuantitativeColorValue(p, colorMode));
-        marker.cmin = range.min; marker.cmax = range.max;
-        marker.colorscale = CONTINUOUS_COLOR_SCALE; marker.showscale = true;
-        marker.colorbar = quantitativeColorbar(colorMode);
-    } else marker.color = valid.map(p => getCategoryColor(getColorCategory(p, colorMode, primary, secondary), colorMode, colorMap));
-    renderExplorerColorLegend("pairplot-color-legend", valid, colorMode, primary, secondary);
-    document.getElementById("pairplot-population").textContent = valid.length.toLocaleString() + " Pokémon";
-    const trace = {
-        type: "splom", name: "Pokémon",
-        dimensions: stats.map((label, index) => ({ label, values: valid.map(p => Number(p[fields[index]])) })),
-        text: valid.map(p => p.name || "Pokémon"), marker,
-        showupperhalf: true, showlowerhalf: true,
-        diagonal: { visible: true, type: "histogram" },
-        hoverinfo: "text"
+    const stats = ["HP","Attack","Defense","Sp. Atk","Sp. Def","Speed"];
+    const fields = stats.map(label=>CATEGORICAL_STATS[label]);
+    const valid = data.filter(p=>fields.every(field=>Number.isFinite(Number(p[field]))));
+    const ranges = fields.map(field=>{
+        const vals=valid.map(p=>Number(p[field])),min=Math.min(...vals),max=Math.max(...vals),span=max-min||1;
+        const raw=span/5,power=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/power;
+        const step=(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*power;
+        const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;
+        const ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>Number((lo+i*step).toPrecision(8)));
+        return {range:[lo,hi],tickvals:ticks,ticktext:ticks.map(v=>Number(v.toFixed(2)).toString()),dtick:step};
+    });
+    renderExplorerColorLegend("pairplot-color-legend",valid,colorMode,primary,secondary);
+    document.getElementById("pairplot-population").textContent=valid.length.toLocaleString()+" Pokémon";
+    if(!valid.length){Plotly.react(chart,[],{annotations:[{text:"No Pokémon match the active filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper"}]});return;}
+    const marker={size:3.5,opacity:.62,line:{color:"#0c1422",width:.25}};
+    if(quantitative){
+        const range=getQuantitativeColorScale(colorMode);
+        marker.color=valid.map(p=>getQuantitativeColorValue(p,colorMode));marker.cmin=range.min;marker.cmax=range.max;
+        marker.colorscale=CONTINUOUS_COLOR_SCALE;marker.showscale=true;marker.colorbar=quantitativeColorbar(colorMode);
+    } else marker.color=valid.map(p=>getCategoryColor(getColorCategory(p,colorMode,primary,secondary),colorMode,colorMap));
+    const traces=[],layout={
+        paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,0.25)",
+        font:{family:"Manrope, sans-serif",color:"#c5d0de",size:9},
+        margin:{l:58,r:quantitative?88:22,t:22,b:55},showlegend:false,dragmode:"select",
+        hoverlabel:{bgcolor:"#152338",bordercolor:"#65d6d1",font:{color:"#f1f5fb"}},
+        grid:{rows:6,columns:6,pattern:"independent",roworder:"top to bottom"}
     };
-    const layout = {
-        paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,0.25)",
-        font: { family: "Manrope, sans-serif", color: "#c5d0de", size: 10 },
-        margin: { l: 60, r: quantitative ? 85 : 25, t: 25, b: 55 },
-        showlegend: false, dragmode: "select",
-        hoverlabel: { bgcolor: "#152338", bordercolor: "#65d6d1", font: { color: "#f1f5fb" } }
-    };
-    Plotly.react(chart, [trace], layout, { responsive: true, displaylogo: false, modeBarButtonsToAdd: ["select2d", "lasso2d"] });
+    const axisId=(prefix,index)=>index===1?prefix:prefix+index;
+    const axisRef=(prefix,index)=>index===1?prefix:prefix+index;
+    for(let row=0;row<6;row++){
+        for(let col=0;col<6;col++){
+            const index=row*6+col+1, xRef=axisRef("x",index), yRef=axisRef("y",index);
+            const xKey="xaxis"+(index===1?"":index), yKey="yaxis"+(index===1?"":index);
+            const xDomain=[col/6+0.012,(col+1)/6-0.012], yDomain=[1-(row+1)/6+0.012,1-row/6-0.012];
+            const diagonal=row===col;
+            if(diagonal){
+                const vals=valid.map(p=>Number(p[fields[col]]));
+                traces.push({type:"histogram",x:vals,nbinsx:18,marker:{color:"#65d6d1",line:{color:"#0c1422",width:.5}},
+                    opacity:.82,xaxis:xRef,yaxis:yRef,hovertemplate:stats[col]+": %{x}<br>Pokémon: %{y}<extra></extra>"});
+            }else{
+                traces.push({type:"scatter",mode:"markers",x:valid.map(p=>Number(p[fields[col]])),y:valid.map(p=>Number(p[fields[row]])),
+                    text:valid.map(p=>p.name||"Pokémon"),marker:{...marker},xaxis:xRef,yaxis:yRef,
+                    hovertemplate:"%{text}<br>"+stats[col]+": %{x}<br>"+stats[row]+": %{y}<extra></extra>"});
+            }
+            const xAxis={domain:xDomain,range:ranges[col].range,tickmode:"array",tickvals:ranges[col].tickvals,ticktext:ranges[col].ticktext,
+                showgrid:true,gridcolor:"#29394f",zeroline:false,showticklabels:row===5,tickfont:{size:8},automargin:false};
+            const yAxis={domain:yDomain,range:diagonal?[0,undefined]:ranges[row].range,showgrid:true,gridcolor:"#29394f",zeroline:false,
+                showticklabels:col===0&&!diagonal,tickfont:{size:8},automargin:false};
+            if(row>0)xAxis.matches=axisRef("x",col+1);
+            if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*6+1);
+            if(!diagonal){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;yAxis.scaleanchor=xRef;yAxis.scaleratio=1;yAxis.constrain="domain";}
+            if(row===5)xAxis.title={text:stats[col],font:{size:9}};
+            if(col===0&&!diagonal)yAxis.title={text:stats[row],font:{size:9}};
+            layout[xKey]=xAxis;layout[yKey]=yAxis;
+        }
+    }
+    Plotly.react(chart,traces,layout,{responsive:true,displaylogo:false,modeBarButtonsToAdd:["select2d","lasso2d"]});
 }
 
 function updateCategoricalExplorer(data) {
