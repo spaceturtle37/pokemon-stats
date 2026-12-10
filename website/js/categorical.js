@@ -291,6 +291,8 @@ function initializeSingleVariableExplorer() {
     Object.keys(CATEGORICAL_STATS).forEach(label => select.add(new Option(categoricalStatLabel(label), label)));
     select.value = "Total";
     document.getElementById("single-variable-color-by")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
+    document.getElementById("single-raw-view-button")?.addEventListener("click", () => setDisplayMode(false));
+    document.getElementById("single-z-view-button")?.addEventListener("click", () => setDisplayMode(true));
     select.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
 }
 
@@ -451,14 +453,26 @@ function renderSingleVariableExplorer(data) {
     const primary = document.getElementById("type-filter")?.value || "all";
     const secondary = document.getElementById("secondary-type-filter")?.value || "all";
     const colorMap = isQuantitativeColorMode(colorMode) ? null : getCategoryColorMap(colorMode, primary, secondary);
-    const observations = data.map((pokemon, index) => ({
-        pokemon, value: Number(pokemon[field]),
-        category: isQuantitativeColorMode(colorMode) ? null : getColorCategory(pokemon, colorMode, primary, secondary),
-        colorValue: getQuantitativeColorValue(pokemon, colorMode), index
-    })).filter(item => Number.isFinite(item.value)).sort((a, b) => a.value - b.value);
+    const referenceStats = standardizationReference?.[stat] || calculateStandardization(pokemonData)[stat];
+    const rawValues = data.map(pokemon => Number(pokemon[field])).filter(Number.isFinite);
+    const displayValue = raw => isStandardizedView
+        ? (raw - referenceStats.mean) / referenceStats.standardDeviation
+        : raw;
+    const observations = data.map((pokemon, index) => {
+        const rawValue = Number(pokemon[field]);
+        return {
+            pokemon, rawValue, value: Number.isFinite(rawValue) ? displayValue(rawValue) : NaN,
+            category: isQuantitativeColorMode(colorMode) ? null : getColorCategory(pokemon, colorMode, primary, secondary),
+            colorValue: getQuantitativeColorValue(pokemon, colorMode), index
+        };
+    }).filter(item => Number.isFinite(item.value)).sort((a, b) => a.value - b.value);
     const values = observations.map(item => item.value), count = values.length;
     const statLabel = categoricalStatLabel(stat);
     document.getElementById("single-histogram-title").textContent = statLabel + " Histogram";
+    document.getElementById("single-raw-view-button")?.classList.toggle("active", !isStandardizedView);
+    document.getElementById("single-raw-view-button")?.setAttribute("aria-pressed", String(!isStandardizedView));
+    document.getElementById("single-z-view-button")?.classList.toggle("active", isStandardizedView);
+    document.getElementById("single-z-view-button")?.setAttribute("aria-pressed", String(isStandardizedView));
     document.getElementById("single-variable-population").textContent = count.toLocaleString() + " Pokémon";
     const base = {
         paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,0.25)",
@@ -492,7 +506,7 @@ function renderSingleVariableExplorer(data) {
         line:{color:def.color,dash:def.dash,width:def.width},hoverinfo:"skip",connectgaps:false,showlegend:showLegend
     })) : [];
 
-    const binSize=10,binStart=Math.floor(Math.min(...values)/binSize)*binSize;
+    const binSize=isStandardizedView?0.25:10,binStart=Math.floor(Math.min(...values)/binSize)*binSize;
     const binEnd=Math.ceil(Math.max(...values)/binSize)*binSize+binSize;
     const binCount=Math.max(1,Math.ceil((binEnd-binStart)/binSize));
     const centers=Array.from({length:binCount},(_,i)=>binStart+(i+0.5)*binSize);
@@ -1115,14 +1129,12 @@ function renderFacetGrid(data) {
     const valid = data.filter(p => Number.isFinite(Number(p[xField])) && Number.isFinite(Number(p[yField])));
     const xValues = valid.map(p => Number(p[xField])), yValues = valid.map(p => Number(p[yField]));
     const xMin = Math.min(...xValues), xMax = Math.max(...xValues), yMin = Math.min(...yValues), yMax = Math.max(...yValues);
-    const niceTicks = (min, max) => {
-        const span = max - min || 1, raw = span / 5, power = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / power;
-        const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * power;
-        const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
-        const ticks = Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>Number((lo+i*step).toPrecision(8)));
-        return {range:[lo,hi],tickmode:"array",tickvals:ticks,ticktext:ticks.map(v=>Number(v.toFixed(2)).toString()),dtick:step};
+    const tightRange = (min,max) => {
+        const span=max-min;
+        const pad=span===0?Math.max(1,Math.abs(min)*0.02):span*0.015;
+        return {range:[min-pad,max+pad],autorange:false};
     };
-    const xAxisShared = niceTicks(xMin,xMax), yAxisShared = niceTicks(yMin,yMax);
+    const xAxisShared = tightRange(xMin,xMax), yAxisShared = tightRange(yMin,yMax);
     renderExplorerColorLegend("facet-color-legend", data, colorMode, primary, secondary);
     root.replaceChildren();
     if (!categories.length || !valid.length) { root.textContent = "No Pokémon match the active filters."; return; }
@@ -1143,14 +1155,17 @@ function renderFacetGrid(data) {
             marker.showscale = index === 0; if (index === 0) marker.colorbar = quantitativeColorbar(colorMode);
         } else marker.color = members.map(p => getCategoryColor(getColorCategory(p, colorMode, primary, secondary), colorMode, colorMap));
         const trace = {type:"scatter",mode:"markers",x:members.map(p=>Number(p[xField])),y:members.map(p=>Number(p[yField])),
-            text:members.map(p=>p.name||"Pokémon"),marker,
-            hovertemplate:"%{text}<br>"+categoricalStatLabel(xKey)+": %{x}<br>"+categoricalStatLabel(yKey)+": %{y}<extra></extra>"};
+            text:members.map(p=>p.name||"Pokémon"),
+            customdata:members.map(p=>[categoricalStatLabel(xKey),categoricalStatLabel(yKey),Number(p[xField]),Number(p[yField]),
+                p.type_1,p.type_2,p.total,p.hp,p.attack,p.defense,p.sp_atk,p.sp_def,p.speed,
+                p.image_url||(p.image_file_path?"../"+p.image_file_path:""),p.pokedex_number,pokemonRowIds?.get?.(p)??-1]),
+            marker,hoverinfo:"none"};
         Plotly.react(plot,[trace],{
             ...categoricalBaseLayout(categoricalStatLabel(xKey),categoricalStatLabel(yKey)),
             margin:{l:52,r:index===0&&quantitative?58:12,t:8,b:48},showlegend:false,
             xaxis:{title:categoricalStatLabel(xKey),gridcolor:"#29394f",...xAxisShared},
             yaxis:{title:categoricalStatLabel(yKey),gridcolor:"#29394f",...yAxisShared,scaleanchor:"x",scaleratio:1}
-        },{responsive:true,displaylogo:false});
+        },{responsive:true,displaylogo:false}).then(()=>initializePokemonHoverForChart(plot.id));
     });
 }
 
@@ -1199,26 +1214,36 @@ function renderPairplot(data) {
             const diagonal=row===col;
             if(diagonal){
                 const vals=valid.map(p=>Number(p[fields[col]]));
-                traces.push({type:"histogram",x:vals,nbinsx:18,marker:{color:"#65d6d1",line:{color:"#0c1422",width:.5}},
-                    opacity:.82,xaxis:xRef,yaxis:yRef,hovertemplate:stats[col]+": %{x}<br>Pokémon: %{y}<extra></extra>"});
+                const lo=Math.min(...vals),hi=Math.max(...vals),width=(hi-lo||1)/18;
+                const binCounts=Array(18).fill(0);
+                vals.forEach(v=>binCounts[Math.min(17,Math.max(0,Math.floor((v-lo)/width)))]++);
+                const binCenters=binCounts.map((_,i)=>lo+(i+0.5)*width);
+                const binMeta=binCounts.map((amount,i)=>[lo+i*width,lo+(i+1)*width,amount]);
+                traces.push({type:"bar",x:binCenters,y:binCounts,width:width*.94,customdata:binMeta,
+                    marker:{color:"#65d6d1",line:{color:"#0c1422",width:.5}},opacity:.82,xaxis:xRef,yaxis:yRef,
+                    hovertemplate:stats[col]+": [%{customdata[0]:.1f}, %{customdata[1]:.1f}]<br>Pokémon: %{customdata[2]}<extra></extra>"});
             }else{
                 traces.push({type:"scatter",mode:"markers",x:valid.map(p=>Number(p[fields[col]])),y:valid.map(p=>Number(p[fields[row]])),
-                    text:valid.map(p=>p.name||"Pokémon"),marker:{...marker},xaxis:xRef,yaxis:yRef,
-                    hovertemplate:"%{text}<br>"+stats[col]+": %{x}<br>"+stats[row]+": %{y}<extra></extra>"});
+                    text:valid.map(p=>p.name||"Pokémon"),
+                    customdata:valid.map(p=>[stats[col],stats[row],Number(p[fields[col]]),Number(p[fields[row]]),
+                        p.type_1,p.type_2,p.total,p.hp,p.attack,p.defense,p.sp_atk,p.sp_def,p.speed,
+                        p.image_url||(p.image_file_path?"../"+p.image_file_path:""),p.pokedex_number,pokemonRowIds?.get?.(p)??-1]),
+                    marker:{...marker},xaxis:xRef,yaxis:yRef,hoverinfo:"none"});
             }
             const xAxis={domain:xDomain,range:ranges[col].range,tickmode:"array",tickvals:ranges[col].tickvals,ticktext:ranges[col].ticktext,
-                showgrid:true,gridcolor:"#29394f",zeroline:false,showticklabels:row===5,tickfont:{size:8},automargin:false};
+                showgrid:true,gridcolor:"#29394f",zeroline:false,showticklabels:row===0||row===5,tickfont:{size:8},automargin:false};
             const yAxis={domain:yDomain,...(diagonal?{}:{range:ranges[row].range}),showgrid:true,gridcolor:"#29394f",zeroline:false,
-                showticklabels:col===0&&!diagonal,tickfont:{size:8},automargin:false};
+                showticklabels:col===0||col===5,tickfont:{size:8},automargin:false};
             if(row>0)xAxis.matches=axisRef("x",col+1);
             if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*6+(row===0?2:1));
             if(!diagonal){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;}
-            if(row===5)xAxis.title={text:stats[col],font:{size:9}};
-            if(col===0&&!diagonal)yAxis.title={text:stats[row],font:{size:9}};
+            if(row===0||row===5)xAxis.title={text:stats[col],font:{size:9}};
+            if((col===0||col===5)&&!diagonal)yAxis.title={text:stats[row],font:{size:9}};
             layout[xKey]=xAxis;layout[yKey]=yAxis;
         }
     }
-    Plotly.react(chart,traces,layout,{responsive:true,displaylogo:false,modeBarButtonsToAdd:["select2d","lasso2d"]});
+    Plotly.react(chart,traces,layout,{responsive:true,displaylogo:false,modeBarButtonsToAdd:["select2d","lasso2d"]})
+        .then(()=>initializePokemonHoverForChart("pairplot-chart"));
 }
 
 function updateCategoricalExplorer(data) {
