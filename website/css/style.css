@@ -1594,3 +1594,53 @@ footer {
 .continuous-color-legend { display:flex; flex-direction:column; gap:5px; max-width:360px; }
 .continuous-color-gradient { height:10px; border-radius:6px; border:1px solid rgba(255,255,255,.22); }
 .continuous-color-bounds { display:flex; justify-content:space-between; color:var(--soft); font-size:9px; font-variant-numeric:tabular-nums; }
+
+
+/* Single-variable layout: P-P and Q-Q above the longer histogram and dotplot. */
+.single-variable-charts {
+    grid-template-areas: "pp qq" "hist dot";
+}
+.single-variable-charts .categorical-chart-panel:nth-child(1) { grid-area: hist; }
+.single-variable-charts .categorical-chart-panel:nth-child(2) { grid-area: dot; }
+.single-variable-charts .categorical-chart-panel:nth-child(3) { grid-area: qq; }
+.single-variable-charts .categorical-chart-panel:nth-child(4) { grid-area: pp; }
+.single-variable-charts .categorical-chart-panel:nth-child(1) .categorical-chart,
+.single-variable-charts .categorical-chart-panel:nth-child(2) .categorical-chart { height: 510px; }
+.single-variable-charts .categorical-chart-panel:nth-child(3) .categorical-chart,
+.single-variable-charts .categorical-chart-panel:nth-child(4) .categorical-chart { height: 320px; }
+@media (max-width: 1050px) {
+    .single-variable-charts { grid-template-areas: "pp" "qq" "hist" "dot"; }
+    .single-variable-charts .categorical-chart-panel .categorical-chart { height: 390px; }
+}
+@media (max-width: 700px) {
+    .single-variable-charts .categorical-chart-panel .categorical-chart { height: 340px; }
+}
+.advanced-plot-section { margin-top: 42px; }
+.advanced-plot-controls {
+    display: grid; grid-template-columns: repeat(4,minmax(130px,1fr));
+    gap: 12px; margin: 14px 0 12px; padding: 12px 14px;
+    background: rgba(8,18,31,.38); border: 1px solid var(--line); border-radius: 10px;
+}
+.advanced-plot-controls .control-group { min-width: 0; margin: 0; }
+.advanced-plot-controls select {
+    width: 100%; height: 36px; padding: 0 9px; background: #0e1928;
+    border: 1px solid #34475e; border-radius: 8px; color: var(--text);
+    font: inherit; font-size: 11px;
+}
+.facet-grid-panels { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.facet-panel { min-width: 0; padding: 10px; background: linear-gradient(145deg,#152338,#111d2d); border: 1px solid var(--line); border-radius: 10px; }
+.facet-panel h3 { margin: 0 0 4px; font-size: 12px; }
+.facet-panel .facet-count { color: var(--soft); font-size: 9px; }
+.facet-chart { height: 275px; min-width: 0; }
+.pairplot-controls { grid-template-columns: minmax(220px,1fr) auto; align-items: end; }
+.pairplot-chart { width: 100%; height: 900px; min-width: 0; }
+@media (max-width: 1000px) {
+    .facet-grid-panels { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .advanced-plot-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .pairplot-chart { height: 760px; }
+}
+@media (max-width: 650px) {
+    .facet-grid-panels { grid-template-columns: 1fr; }
+    .advanced-plot-controls, .pairplot-controls { grid-template-columns: 1fr; }
+    .pairplot-chart { height: 620px; }
+}
