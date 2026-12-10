@@ -573,7 +573,7 @@ function renderSingleVariableExplorer(data) {
         dotTraces.push(trace);
     }
     const dotLegendTraces = isQuantitativeColorMode(colorMode) ? [] : [...dotGroups.keys()].map(category => ({
-        type:"scatter",mode:"markers",name:category,x:[null],y:[null],
+        type:"scatter",mode:"markers",name:category,x:[0],y:[0],visible:"legendonly",
         marker:{color:getCategoryColor(category,colorMode,colorMap),size:8,symbol:"circle"},
         showlegend:true,hoverinfo:"skip"
     }));
