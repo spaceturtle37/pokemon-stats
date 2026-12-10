@@ -14,7 +14,7 @@
 <body>
     <header class="topbar">
         <a class="brand" href="index.html"><span class="brand-icon">P</span> POKÉMON <strong>STATS</strong></a>
-        <nav><a href="#single-variable-explorer">Single Variable</a><a href="#quantitative-explorer">Two Quantitative</a><a href="#categorical-explorer">Two Categorical</a><a href="#mixed-explorer">Two Mixed</a></nav>
+        <nav><a href="#single-variable-explorer">Single Variable</a><a href="#quantitative-explorer">Two Quantitative</a><a href="#categorical-explorer">Two Categorical</a><a href="#mixed-explorer">Two Mixed</a><a href="#facetgrid">Facet Grid</a><a href="#pairplot">Pairplot</a></nav>
         <span class="top-tag">DATA PLAYGROUND</span>
     </header>
     <main>
@@ -233,20 +233,28 @@
                 </div>
             </div>
         </section>
+        <section id="facetgrid" class="categorical-section advanced-plot-section">
+            <div class="categorical-intro"><p class="eyebrow">SMALL MULTIPLES</p><h2>Facet Grid</h2><p>Compare the same pair of quantitative variables across categories. Each panel uses the active global filters.</p></div>
+            <div class="advanced-plot-controls">
+                <div class="control-group"><label for="facet-by">Facet By</label><select id="facet-by"></select></div>
+                <div class="control-group"><label for="facet-x">X Variable</label><select id="facet-x"></select></div>
+                <div class="control-group"><label for="facet-y">Y Variable</label><select id="facet-y"></select></div>
+                <div class="control-group"><label for="facet-color-by">Color By</label><select id="facet-color-by"><optgroup label="Categorical"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></optgroup><optgroup label="Quantitative"><option value="stat:Total">Total Stats</option><option value="stat:HP">HP</option><option value="stat:Attack">Attack</option><option value="stat:Defense">Defense</option><option value="stat:Sp. Atk">Sp. Atk</option><option value="stat:Sp. Def">Sp. Def</option><option value="stat:Speed">Speed</option></optgroup></select></div>
+            </div>
+            <div id="facet-color-legend" class="color-category-legend"></div>
+            <div id="facet-grid-panels" class="facet-grid-panels"><p class="chart-caption">Facet panels will appear here.</p></div>
+        </section>
+        <section id="pairplot" class="categorical-section advanced-plot-section">
+            <div class="categorical-intro"><p class="eyebrow">PAIRWISE RELATIONSHIPS</p><h2>Pairplot</h2><p>Inspect pairwise relationships and marginal distributions of the six base stats. The diagonal shows each stat's distribution.</p></div>
+            <div class="advanced-plot-controls pairplot-controls">
+                <div class="control-group"><label for="pairplot-color-by">Color By</label><select id="pairplot-color-by"><optgroup label="Categorical"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></optgroup><optgroup label="Quantitative"><option value="stat:Total">Total Stats</option><option value="stat:HP">HP</option><option value="stat:Attack">Attack</option><option value="stat:Defense">Defense</option><option value="stat:Sp. Atk">Sp. Atk</option><option value="stat:Sp. Def">Sp. Def</option><option value="stat:Speed">Speed</option></optgroup></select></div>
+                <span id="pairplot-population" class="population-fraction">— Pokémon</span>
+            </div>
+            <div id="pairplot-color-legend" class="color-category-legend"></div>
+            <div class="categorical-chart-panel"><div id="pairplot-chart" class="pairplot-chart" role="img" aria-label="Pairwise scatterplot matrix of six Pokémon base stats"></div></div>
+        </section>
             </div>
         </div>
-        <section id="future-visualizations" class="future-visualizations" aria-label="Upcoming visualizations">
-            <article id="facetgrid" class="future-visualization-card">
-                <p class="eyebrow">COMING SOON</p>
-                <h2>Facetgrid</h2>
-                <p>Compare stat relationships across multiple Pokémon groups.</p>
-            </article>
-            <article id="pairplot" class="future-visualization-card">
-                <p class="eyebrow">COMING SOON</p>
-                <h2>Pairplot</h2>
-                <p>Explore pairwise relationships among all six base stats.</p>
-            </article>
-        </section>
         <section id="about" class="about">
             <h2>About This Project</h2>
             <p>Pokémon Stats is a data science exploration combining statistical modeling, visualization, linear algebra, and Pokémon.</p>
