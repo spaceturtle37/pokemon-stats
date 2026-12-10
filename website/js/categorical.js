@@ -576,9 +576,9 @@ function renderSingleVariableExplorer(data) {
         ...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:isStandardizedView?".2f":"d"},
         yaxis:{
             title:"Pokémon count",visible:true,showgrid:true,gridcolor:"#29394f",zeroline:false,
-            range:[0.5,maxStack+0.8],tickmode:"array",
-            tickvals:Array.from({length:Math.floor(maxStack/5)+1},(_,i)=>i*5).filter(v=>v>=5),
-            ticktext:Array.from({length:Math.floor(maxStack/5)+1},(_,i)=>i*5).filter(v=>v>=5).map(v=>v%10===0?String(v):"")
+            range:[0,Math.max(5.5,maxStack+0.8)],tickmode:"array",
+            tickvals:Array.from({length:Math.floor(maxStack/5)+1},(_,i)=>i*5),
+            ticktext:Array.from({length:Math.floor(maxStack/5)+1},(_,i)=>i*5).map(v=>v%10===0?String(v):"")
         },
         showlegend:true,legend:{orientation:"h",y:-0.28,font:{size:9}}
     },config);
