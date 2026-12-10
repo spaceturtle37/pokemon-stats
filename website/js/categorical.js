@@ -525,6 +525,10 @@ function renderSingleVariableExplorer(data) {
         if(!dotGroups.has(key))dotGroups.set(key,[]);
         dotGroups.get(key).push({item,x:bin+binSize/2,y:stack+1});
     });
+    const maxStack=Math.max(1,...dotStacks.values());
+    const dotPlotHeight=dot.clientHeight||510;
+    // Match the marker diameter to one vertical stack interval so adjacent dots touch without overlapping.
+    const dotMarkerSize=Math.max(2,Math.min(6,(dotPlotHeight-76)/(maxStack+0.3)*0.94));
     const dotTraces=[],colorScale=isQuantitativeColorMode(colorMode)?getQuantitativeColorScale(colorMode):null;
     for(const [category,points] of dotGroups){
         const trace={type:"scatter",mode:"markers",name:category,x:points.map(p=>p.x),y:points.map(p=>p.y),
@@ -533,14 +537,13 @@ function renderSingleVariableExplorer(data) {
                 item.pokemon.type_1,item.pokemon.type_2,item.pokemon.total,item.pokemon.hp,item.pokemon.attack,item.pokemon.defense,
                 item.pokemon.sp_atk,item.pokemon.sp_def,item.pokemon.speed,item.pokemon.image_url||(item.pokemon.image_file_path?"../"+item.pokemon.image_file_path:""),
                 item.pokemon.pokedex_number,pokemonRowIds?.get?.(item.pokemon)??-1]),
-            marker:{size:8,opacity:0.9,line:{color:"#0c1422",width:0.6}},hoverinfo:"none"};
+            marker:{size:dotMarkerSize,opacity:0.9,line:{color:"#0c1422",width:0.45}},hoverinfo:"none"};
         if(isQuantitativeColorMode(colorMode)){
             trace.marker.color=points.map(p=>p.item.colorValue);trace.marker.cmin=colorScale.min;trace.marker.cmax=colorScale.max;
             trace.marker.colorscale=CONTINUOUS_COLOR_SCALE;trace.marker.showscale=true;trace.marker.colorbar=quantitativeColorbar(colorMode);
         }else trace.marker.color=getCategoryColor(category,colorMode,colorMap);
         dotTraces.push(trace);
     }
-    const maxStack=Math.max(1,...dotStacks.values());
     const dotPromise=Plotly.react(dot,[...dotTraces,...referenceLines(maxStack,false)],{
         ...base,xaxis:{title:statLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:"d"},
         yaxis:{title:"Pokémon count",visible:true,showgrid:true,gridcolor:"#29394f",zeroline:false,range:[0.5,maxStack+0.8],dtick:Math.max(1,Math.ceil(maxStack/12))},
