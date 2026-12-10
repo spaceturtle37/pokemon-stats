@@ -591,6 +591,7 @@ function initializeCategoricalExplorer() {
     initializeQuantitativeExplorer();
     initializeSingleVariableExplorer();
     initializeSingleCategoricalExplorer();
+    initializeAdvancedPlotSections();
     syncCategoricalControls();
 }
 
@@ -1036,9 +1037,160 @@ function renderMixedExplorer(data) {
     Plotly.react(chart,traces,layout,{responsive:true,displaylogo:false}).then(()=>initializePokemonHoverForChart("mixed-chart"));
 }
 
+
+
+function renderExplorerColorLegend(rootId, data, mode, primary, secondary) {
+    const root = document.getElementById(rootId);
+    if (!root) return;
+    if (isQuantitativeColorMode(mode)) {
+        const scale = getQuantitativeColorScale(mode);
+        root.innerHTML = '<div class="continuous-color-legend"><div class="type-legend-heading">Color scale · ' +
+            statDisplayLabel(mode.slice(5)) + '</div><div class="continuous-color-gradient"></div><div class="continuous-color-bounds"><span>' +
+            scale.min + '</span><span>' + scale.max + '</span></div></div>';
+        const gradient = root.querySelector(".continuous-color-gradient");
+        gradient.style.background = "linear-gradient(90deg," + CONTINUOUS_COLOR_SCALE.map(stop => stop[1]).join(",") + ")";
+        return;
+    }
+    const categories = [...new Set(data.map(p => getColorCategory(p, mode, primary, secondary)))].sort();
+    const colorMap = getCategoryColorMap(mode, primary, secondary);
+    root.replaceChildren();
+    const heading = document.createElement("div");
+    heading.className = "type-legend-heading";
+    heading.textContent = "Point categories";
+    const items = document.createElement("div");
+    items.className = "type-legend-items";
+    categories.forEach(category => {
+        const badge = document.createElement("span");
+        badge.className = "pokemon-type-badge color-category-badge";
+        badge.textContent = category;
+        badge.style.backgroundColor = getCategoryColor(category, mode, colorMap);
+        items.appendChild(badge);
+    });
+    root.append(heading, items);
+}
+
+function initializeAdvancedPlotSections() {
+    const facetBy = document.getElementById("facet-by");
+    const facetX = document.getElementById("facet-x");
+    const facetY = document.getElementById("facet-y");
+    const facetColor = document.getElementById("facet-color-by");
+    const pairColor = document.getElementById("pairplot-color-by");
+    if (!facetBy || !facetX || !facetY || !facetColor || !pairColor) return;
+    Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => facetBy.add(new Option(field.label, key)));
+    Object.keys(CATEGORICAL_STATS).forEach(label => {
+        facetX.add(new Option(categoricalStatLabel(label), label));
+        facetY.add(new Option(categoricalStatLabel(label), label));
+    });
+    facetBy.value = "stage";
+    facetX.value = "Attack";
+    facetY.value = "Defense";
+    [facetBy, facetX, facetY, facetColor].forEach(control => control.addEventListener("change", () => {
+        renderFacetGrid(getAnalysisPokemon(getFilteredPokemon()));
+    }));
+    pairColor.addEventListener("change", () => renderPairplot(getAnalysisPokemon(getFilteredPokemon())));
+}
+
+function renderFacetGrid(data) {
+    const root = document.getElementById("facet-grid-panels");
+    if (!root || !window.Plotly || !data) return;
+    const facetKey = document.getElementById("facet-by").value;
+    const xKey = document.getElementById("facet-x").value;
+    const yKey = document.getElementById("facet-y").value;
+    const colorMode = document.getElementById("facet-color-by").value;
+    const xField = CATEGORICAL_STATS[xKey], yField = CATEGORICAL_STATS[yKey];
+    const primary = document.getElementById("type-filter")?.value || "all";
+    const secondary = document.getElementById("secondary-type-filter")?.value || "all";
+    const quantitative = isQuantitativeColorMode(colorMode);
+    const colorMap = quantitative ? null : getCategoryColorMap(colorMode, primary, secondary);
+    const colorScale = quantitative ? getQuantitativeColorScale(colorMode) : null;
+    const categories = categoricalSort(new Set(data.map(p => categoricalValue(p, facetKey))), facetKey, data);
+    renderExplorerColorLegend("facet-color-legend", data, colorMode, primary, secondary);
+    root.replaceChildren();
+    if (!categories.length) {
+        root.textContent = "No Pokémon match the active filters.";
+        return;
+    }
+    categories.forEach((category, index) => {
+        const members = data.filter(p => categoricalValue(p, facetKey) === category &&
+            Number.isFinite(Number(p[xField])) && Number.isFinite(Number(p[yField])));
+        const panel = document.createElement("article");
+        panel.className = "facet-panel";
+        const heading = document.createElement("h3");
+        heading.textContent = category;
+        const count = document.createElement("span");
+        count.className = "facet-count";
+        count.textContent = members.length.toLocaleString() + " Pokémon";
+        const plot = document.createElement("div");
+        plot.className = "facet-chart";
+        plot.id = "facet-chart-" + index;
+        panel.append(heading, count, plot);
+        root.appendChild(panel);
+        if (!members.length) return;
+        const marker = { size: 5, opacity: 0.72, line: { color: "#0c1422", width: 0.4 } };
+        if (quantitative) {
+            marker.color = members.map(p => getQuantitativeColorValue(p, colorMode));
+            marker.cmin = colorScale.min; marker.cmax = colorScale.max;
+            marker.colorscale = CONTINUOUS_COLOR_SCALE;
+            marker.showscale = index === 0;
+            if (index === 0) marker.colorbar = quantitativeColorbar(colorMode);
+        } else marker.color = members.map(p => getCategoryColor(getColorCategory(p, colorMode, primary, secondary), colorMode, colorMap));
+        const trace = { type: "scatter", mode: "markers", x: members.map(p => Number(p[xField])),
+            y: members.map(p => Number(p[yField])), text: members.map(p => p.name || "Pokémon"),
+            marker, hovertemplate: "%{text}<br>" + categoricalStatLabel(xKey) + ": %{x}<br>" +
+                categoricalStatLabel(yKey) + ": %{y}<extra></extra>" };
+        Plotly.react(plot, [trace], {
+            ...categoricalBaseLayout(categoricalStatLabel(xKey), categoricalStatLabel(yKey)),
+            margin: { l: 52, r: index === 0 && quantitative ? 58 : 12, t: 8, b: 48 },
+            showlegend: false, xaxis: { title: categoricalStatLabel(xKey), gridcolor: "#29394f" },
+            yaxis: { title: categoricalStatLabel(yKey), gridcolor: "#29394f" }
+        }, { responsive: true, displaylogo: false });
+    });
+}
+
+function renderPairplot(data) {
+    const chart = document.getElementById("pairplot-chart");
+    if (!chart || !window.Plotly || !data) return;
+    const colorMode = document.getElementById("pairplot-color-by").value;
+    const primary = document.getElementById("type-filter")?.value || "all";
+    const secondary = document.getElementById("secondary-type-filter")?.value || "all";
+    const quantitative = isQuantitativeColorMode(colorMode);
+    const colorMap = quantitative ? null : getCategoryColorMap(colorMode, primary, secondary);
+    const stats = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"];
+    const fields = stats.map(label => CATEGORICAL_STATS[label]);
+    const valid = data.filter(p => fields.every(field => Number.isFinite(Number(p[field]))));
+    const marker = { size: 4, opacity: 0.62, line: { color: "#0c1422", width: 0.25 } };
+    if (quantitative) {
+        const range = getQuantitativeColorScale(colorMode);
+        marker.color = valid.map(p => getQuantitativeColorValue(p, colorMode));
+        marker.cmin = range.min; marker.cmax = range.max;
+        marker.colorscale = CONTINUOUS_COLOR_SCALE; marker.showscale = true;
+        marker.colorbar = quantitativeColorbar(colorMode);
+    } else marker.color = valid.map(p => getCategoryColor(getColorCategory(p, colorMode, primary, secondary), colorMode, colorMap));
+    renderExplorerColorLegend("pairplot-color-legend", valid, colorMode, primary, secondary);
+    document.getElementById("pairplot-population").textContent = valid.length.toLocaleString() + " Pokémon";
+    const trace = {
+        type: "splom", name: "Pokémon",
+        dimensions: stats.map((label, index) => ({ label, values: valid.map(p => Number(p[fields[index]])) })),
+        text: valid.map(p => p.name || "Pokémon"), marker,
+        showupperhalf: true, showlowerhalf: true,
+        diagonal: { visible: true, type: "histogram" },
+        hoverinfo: "text"
+    };
+    const layout = {
+        paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,0.25)",
+        font: { family: "Manrope, sans-serif", color: "#c5d0de", size: 10 },
+        margin: { l: 60, r: quantitative ? 85 : 25, t: 25, b: 55 },
+        showlegend: false, dragmode: "select",
+        hoverlabel: { bgcolor: "#152338", bordercolor: "#65d6d1", font: { color: "#f1f5fb" } }
+    };
+    Plotly.react(chart, [trace], layout, { responsive: true, displaylogo: false, modeBarButtonsToAdd: ["select2d", "lasso2d"] });
+}
+
 function updateCategoricalExplorer(data) {
     renderSingleVariableExplorer(data);
     renderSingleCategoricalExplorer(data);
     renderCategoricalExplorer(data);
     renderMixedExplorer(data);
+    renderFacetGrid(data);
+    renderPairplot(data);
 }
