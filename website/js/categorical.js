@@ -178,8 +178,21 @@ function renderQuantitativeExplorer(data) {
         const minX = Math.min(...xs), maxX = Math.max(...xs);
         const lineX = minX === maxX ? [minX - 1, maxX + 1] : [minX, maxX];
         const lineY = lineX.map(x => intercept + slope * x);
-        const pointColors = points.map(p => palettes?.types?.[p.pokemon.type_1] || "#65d6d1");
+        const colorMode = document.getElementById("color-by")?.value || "type";
+        const primaryType = document.getElementById("type-filter")?.value || "all";
+        const secondaryType = document.getElementById("secondary-type-filter")?.value || "all";
+        const quantitativeColor = isQuantitativeColorMode(colorMode);
+        const colorMap = quantitativeColor ? null : getCategoryColorMap(colorMode, primaryType, secondaryType);
+        const pointColors = points.map(p => quantitativeColor
+            ? getQuantitativeColorValue(p.pokemon, colorMode)
+            : getCategoryColor(getColorCategory(p.pokemon, colorMode, primaryType, secondaryType), colorMode, colorMap));
         const hoverNames = points.map(p => p.name);
+        const residualMarker = { size: 7, opacity: 0.72, line: { color: "#0c1422", width: 0.5 } };
+        if (quantitativeColor) {
+            const colorRange = getQuantitativeColorScale(colorMode);
+            Object.assign(residualMarker, { color: pointColors, cmin: colorRange.min, cmax: colorRange.max,
+                colorscale: CONTINUOUS_COLOR_SCALE, showscale: true, colorbar: quantitativeColorbar(colorMode) });
+        } else residualMarker.color = pointColors;
         const segmentX = [], segmentY = [];
         if (showResidualSegments) {
             points.forEach((p, i) => {
@@ -192,7 +205,7 @@ function renderQuantitativeExplorer(data) {
                 type: "scatter", mode: "markers", name: "Pokémon",
                 x: xs, y: ys, text: hoverNames,
                 customdata: points.map((p, i) => [p.x, p.y, p.pokemon.type_1, p.pokemon.type_2, p.pokemon.total, p.pokemon.hp, p.pokemon.attack, p.pokemon.defense, p.pokemon.sp_atk, p.pokemon.sp_def, p.pokemon.speed, p.pokemon.image_url || (p.pokemon.image_file_path ? "../" + p.pokemon.image_file_path : ""), p.pokemon.pokedex_number, pokemonRowIds?.get?.(p.pokemon) ?? -1]),
-                marker: { color: pointColors, size: 7, opacity: 0.72, line: { color: "#0c1422", width: 0.5 } },
+                marker: { ...residualMarker },
                 hovertemplate: "%{text}<br>" + xName + ": %{x:.2f}<br>" + yName + ": %{y:.2f}<extra></extra>"
             },
             {
@@ -211,7 +224,7 @@ function renderQuantitativeExplorer(data) {
                 type: "scatter", mode: "markers", name: "Residuals",
                 x: xs, y: residuals, text: hoverNames,
                 customdata: points.map((p, i) => [p.x, p.y, fitted[i], p.pokemon.type_1, p.pokemon.type_2, p.pokemon.total, p.pokemon.hp, p.pokemon.attack, p.pokemon.defense, p.pokemon.sp_atk, p.pokemon.sp_def, p.pokemon.speed, p.pokemon.image_url || (p.pokemon.image_file_path ? "../" + p.pokemon.image_file_path : ""), p.pokemon.pokedex_number, pokemonRowIds?.get?.(p.pokemon) ?? -1]),
-                marker: { color: pointColors, size: 7, opacity: 0.72, line: { color: "#0c1422", width: 0.5 } },
+                marker: { ...residualMarker },
                 hovertemplate: "%{text}<br>" + xName + ": %{x:.2f}<br>Fitted " + yName + ": %{customdata[2]:.2f}<br>Residual: %{y:.2f}<extra></extra>"
             },
             {
@@ -278,7 +291,6 @@ function initializeSingleVariableExplorer() {
     Object.keys(CATEGORICAL_STATS).forEach(label => select.add(new Option(categoricalStatLabel(label), label)));
     select.value = "Total";
     document.getElementById("single-variable-color-by")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
-    document.getElementById("single-stat-lines-toggle")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
     select.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
 }
 
@@ -413,10 +425,9 @@ function standardNormalCdf(value) {
 }
 
 function synchronizeSingleVariableReferenceLegends(histogram,dotplot) {
-    [histogram,dotplot].forEach(chart=>{
-        if(chart._sharedReferenceLegendBound)return;
-        chart._sharedReferenceLegendBound=true;
-        chart.on("plotly_legendclick",event=>{
+    if(histogram._sharedReferenceLegendBound)return;
+    histogram._sharedReferenceLegendBound=true;
+    histogram.on("plotly_legendclick",event=>{
             const name=event?.data?.[event.curveNumber]?.name;
             if(!["Mean","±1σ","±2σ","±3σ"].includes(name))return true;
             const next=event.data[event.curveNumber].visible==="legendonly"||event.data[event.curveNumber].visible===false?true:"legendonly";
@@ -425,7 +436,6 @@ function synchronizeSingleVariableReferenceLegends(histogram,dotplot) {
                 if(indices.length)Plotly.restyle(target,{visible:next},indices);
             });
             return false;
-        });
     });
 }
 
@@ -468,18 +478,18 @@ function renderSingleVariableExplorer(data) {
     const mean = values.reduce((sum, value) => sum + value, 0) / count;
     const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / count;
     const sd = Math.sqrt(variance) || 1;
-    const showLines = document.getElementById("single-stat-lines-toggle")?.checked !== false;
+    const showLines = true;
     const lineDefs = [
         {name:"Mean",color:"#f5d66f",positions:[mean],dash:"solid",width:2.4},
         {name:"±1σ",color:"#65d6d1",positions:[mean-sd,mean+sd],dash:"dot",width:1.8},
         {name:"±2σ",color:"#a78bfa",positions:[mean-2*sd,mean+2*sd],dash:"dot",width:1.8},
         {name:"±3σ",color:"#f87171",positions:[mean-3*sd,mean+3*sd],dash:"dot",width:1.8}
     ];
-    const referenceLines = maxY => showLines ? lineDefs.map(def => ({
+    const referenceLines = (maxY, showLegend = true) => showLines ? lineDefs.map(def => ({
         type:"scatter",mode:"lines",name:def.name,
         x:def.positions.flatMap((v,i)=>i?[null,v,v]:[v,v]),
         y:def.positions.flatMap((_,i)=>i?[null,0,maxY]:[0,maxY]),
-        line:{color:def.color,dash:def.dash,width:def.width},hoverinfo:"skip",connectgaps:false,showlegend:true
+        line:{color:def.color,dash:def.dash,width:def.width},hoverinfo:"skip",connectgaps:false,showlegend:showLegend
     })) : [];
 
     const binSize=10,binStart=Math.floor(Math.min(...values)/binSize)*binSize;
@@ -488,7 +498,7 @@ function renderSingleVariableExplorer(data) {
     const centers=Array.from({length:binCount},(_,i)=>binStart+(i+0.5)*binSize);
     const counts=Array(binCount).fill(0);
     observations.forEach(item=>{const index=Math.min(binCount-1,Math.max(0,Math.floor((item.value-binStart)/binSize)));counts[index]++;});
-    const histTrace={type:"bar",name:"Pokémon",x:centers,y:counts,width:binSize*0.96,
+    const histTrace={type:"bar",name:"Pokémon",showlegend:false,x:centers,y:counts,width:binSize*0.96,
         customdata:counts.map((value,i)=>[binStart+i*binSize,binStart+(i+1)*binSize,value]),
         marker:{color:"#65d6d1",line:{color:"#0c1422",width:0.7}},
         hovertemplate:statLabel+": [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Pokémon: %{customdata[2]}<extra></extra>"};
@@ -502,10 +512,11 @@ function renderSingleVariableExplorer(data) {
     const theoretical=[],observed=[],n=Math.min(count,250);
     for(let i=0;i<n;i++){const p=(i+0.5)/n;theoretical.push(normalQuantile(p));observed.push((sampleQuantile(values,p)-mean)/sd);}
     const minQ=Math.min(...theoretical),maxQ=Math.max(...theoretical);
+    const qqMin=Math.min(...theoretical,...observed),qqMax=Math.max(...theoretical,...observed);
     Plotly.react(qq,[
         {type:"scatter",mode:"markers",name:"Sample quantiles",x:theoretical,y:observed,marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal quantile: %{x:.2f}<br>Observed standardized quantile: %{y:.2f}<extra></extra>"},
         {type:"scatter",mode:"lines",name:"Normal reference",x:[minQ,maxQ],y:[minQ,maxQ],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
-    ],{...base,xaxis:{title:"Theoretical standard-normal quantiles",gridcolor:"#29394f"},yaxis:{title:"Observed standardized quantiles",gridcolor:"#29394f"},showlegend:false},config);
+    ],{...base,xaxis:{title:"Theoretical standard-normal quantiles",gridcolor:"#29394f",range:[qqMin,qqMax]},yaxis:{title:"Observed standardized quantiles",gridcolor:"#29394f",range:[qqMin,qqMax],scaleanchor:"x",scaleratio:1},showlegend:false},config);
 
     const dotStacks=new Map(),dotGroups=new Map();
     observations.forEach(item=>{
@@ -530,7 +541,7 @@ function renderSingleVariableExplorer(data) {
         dotTraces.push(trace);
     }
     const maxStack=Math.max(1,...dotStacks.values());
-    const dotPromise=Plotly.react(dot,[...dotTraces,...referenceLines(maxStack)],{
+    const dotPromise=Plotly.react(dot,[...dotTraces,...referenceLines(maxStack,false)],{
         ...base,xaxis:{title:statLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:"d"},
         yaxis:{title:"Pokémon count",visible:true,showgrid:true,gridcolor:"#29394f",zeroline:false,range:[0.5,maxStack+0.8],dtick:Math.max(1,Math.ceil(maxStack/12))},
         showlegend:true,legend:{orientation:"h",y:-0.28,font:{size:9}}
@@ -544,7 +555,7 @@ function renderSingleVariableExplorer(data) {
     Plotly.react(pp,[
         {type:"scatter",mode:"markers",name:"Observed CDF",x:ppPoints.map(p=>p.theoretical),y:ppPoints.map(p=>p.empirical),marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal CDF: %{x:.3f}<br>Empirical CDF: %{y:.3f}<extra></extra>"},
         {type:"scatter",mode:"lines",name:"Perfect agreement",x:[0,1],y:[0,1],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
-    ],{...base,xaxis:{title:"Theoretical normal CDF",range:[0,1],gridcolor:"#29394f"},yaxis:{title:"Empirical CDF",range:[0,1],gridcolor:"#29394f"},showlegend:false},config);
+    ],{...base,xaxis:{title:"Theoretical normal CDF",range:[0,1],gridcolor:"#29394f"},yaxis:{title:"Empirical CDF",range:[0,1],gridcolor:"#29394f",scaleanchor:"x",scaleratio:1},showlegend:false},config);
 }
 
 function initializeCategoricalExplorer() {
