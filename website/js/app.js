@@ -8,8 +8,9 @@ let palettes = {};
 
 // Statistical feature visibility.
 const visualFeatureVisibility = {
-    linearFit: false,
-    linearFit6: false,
+    linearFit: true,
+    meanX: true,
+    meanY: true,
     pcaEllipse1: false,
     pcaEllipse2: false,
     pcaEllipse3: false,
@@ -29,6 +30,11 @@ const visualFeatureVisibility = {
 const hiddenPokemonTypes = new Set();
 
 let selectedPokemonIds = null;
+const filterUndoStack = [];
+const filterRedoStack = [];
+let lastFilterSnapshot = null;
+let applyingFilterHistory = false;
+const FILTER_HISTORY_LIMIT = 60;
 
 const pokemonRowIds = new WeakMap();
 
@@ -37,6 +43,7 @@ const boundCharts = new WeakSet();
 let suppressSelectionEvents = false;
 let renderGeneration = 0;
 let isStandardizedView = false;
+let scatterLayerMode = "points";
 let referencePopulationMode = "full";
 let standardizationReference = null;
 let standardizationReferenceInfo = {
@@ -60,6 +67,8 @@ const STAT_FIELDS = {
 };
 
 const STAT_COLUMNS = Object.keys(STAT_FIELDS);
+const STAT_DISPLAY_LABELS = { Total: "Total Stats" };
+function statDisplayLabel(stat) { return STAT_DISPLAY_LABELS[stat] || stat; }
 
 // Total is derived from the six base stats.
 // PCA itself uses only these six features.
@@ -108,10 +117,12 @@ async function loadDashboardData() {
 
     } catch (error) {
 
-        console.error("Dashboard loading failed:", error);
+        console.error("Dashboard loading or initialization failed:", error);
 
+        const errorMessage = error instanceof Error ? error.message : String(error);
         document.getElementById("raw-scatter").textContent =
-            "Could not load Pokémon data. Check the browser console.";
+            "Dashboard failed to initialize: " + errorMessage +
+            ". Open the browser console for the full error.";
     }
 }
 
@@ -126,7 +137,7 @@ function initializeDashboard() {
     populateSelect("y-axis", STAT_COLUMNS);
 
     document.getElementById("x-axis").value = "Attack";
-    document.getElementById("y-axis").value = "Speed";
+    document.getElementById("y-axis").value = "Defense";
 
     const types = Object.keys(palettes.types)
         .filter(type => type[0] === type[0].toUpperCase())
@@ -134,25 +145,31 @@ function initializeDashboard() {
 
     populateSelect("type-filter", types, true);
     populateSelect("secondary-type-filter", types);
-
-    document.getElementById("secondary-type-filter").add(
-        new Option("Any Secondary Type", "all"),
-        0
-    );
+    document.getElementById("secondary-type-filter").add(new Option("Any Type", "all"), 0);
+    populateCheckboxFilters();
+    populateCheckboxGroup("type-count-filter", [{ value: "1", label: "Single Type" }, { value: "2", label: "Dual Type" }]);
+    populateCheckboxGroup("mega-filter", [{ value: "non-mega", label: "Non-Mega" }, { value: "mega", label: "Mega" }]);
+    ["evolution-stage-filter", "legendary-filter", "regional-form-filter"].forEach(id => {
+        document.getElementById(id).addEventListener("change", updateChart);
+    });
+    document.getElementById("color-by").addEventListener("change", updateChart);
+    document.getElementById("quantitative-plot-type").addEventListener("change", updateChart);
 
     document.getElementById("type-filter").value = "all";
     document.getElementById("secondary-type-filter").value = "all";
-    document.getElementById("type-count-filter").value = "all";
+    syncTypeFilterSelectStyles();
 
     [
         "secondary-type-filter",
-        "type-count-filter",
         "type-filter",
         "x-axis",
         "y-axis"
     ].forEach(id => {
         document.getElementById(id)
             .addEventListener("change", updateChart);
+    });
+    ["type-filter", "secondary-type-filter"].forEach(id => {
+        document.getElementById(id).addEventListener("change", syncTypeFilterSelectStyles);
     });
 
     document.getElementById("min-total").addEventListener(
@@ -175,6 +192,8 @@ function initializeDashboard() {
         "click",
         resetFilters
     );
+    document.getElementById("undo-filter-button").addEventListener("click", undoFilterChange);
+    document.getElementById("redo-filter-button").addEventListener("click", redoFilterChange);
 
     document.getElementById("full-reference-button").addEventListener("click", () => {
         setReferencePopulationMode("full");
@@ -191,6 +210,12 @@ function initializeDashboard() {
         setDisplayMode(true);
     });
 
+    document.getElementById("points-layer-button").addEventListener("click", () => {
+        setScatterLayerMode("points");
+    });
+    document.getElementById("centroids-layer-button").addEventListener("click", () => {
+        setScatterLayerMode("centroids");
+    });
     // Initial reference is the complete dataset.
     standardizationReference = calculateStandardization(pokemonData);
     standardizationReferenceInfo = {
@@ -198,6 +223,9 @@ function initializeDashboard() {
         count: pokemonData.length
     };
 
+    initializeCategoricalExplorer();
+    lastFilterSnapshot = captureFilterSnapshot();
+    updateFilterHistoryButtons();
     updateChart();
 }
 
@@ -217,10 +245,38 @@ function setDisplayMode(standardized) {
     updateChart();
 }
 
+function setScatterLayerMode(mode) {
+    if (!["points", "centroids"].includes(mode)) return;
+    scatterLayerMode = mode;
+
+    const buttons = {
+        points: "points-layer-button",
+        centroids: "centroids-layer-button"
+    };
+    Object.entries(buttons).forEach(([key, id]) => {
+        const button = document.getElementById(id);
+        const active = key === mode;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
+
+    updateChart();
+}
+
 
 // =========================================
 // SELECT HELPER
 // =========================================
+
+function syncTypeFilterSelectStyles() {
+    ["type-filter", "secondary-type-filter"].forEach(id => {
+        const select = document.getElementById(id);
+        const color = palettes?.types?.[select.value];
+        select.style.backgroundColor = color || "#0e1928";
+        select.style.color = color ? "#101827" : "#e8eef6";
+        select.style.borderColor = color || "#3a5069";
+    });
+}
 
 function populateSelect(elementId, options, preserveDefault = false) {
 
@@ -231,7 +287,16 @@ function populateSelect(elementId, options, preserveDefault = false) {
     }
 
     options.forEach(option => {
-        select.add(new Option(option, option));
+        const entry = new Option(statDisplayLabel(option), option);
+        if (elementId === "type-filter" || elementId === "secondary-type-filter") {
+            const color = palettes?.types?.[option];
+            if (color) {
+                entry.style.backgroundColor = color;
+                entry.style.color = "#101827";
+                entry.style.fontWeight = "700";
+            }
+        }
+        select.add(entry);
     });
 }
 
@@ -240,37 +305,284 @@ function populateSelect(elementId, options, preserveDefault = false) {
 // POKEMON DISPLAY TYPE
 // =========================================
 
-function getDisplayType(
-    pokemon,
-    selectedPrimary,
-    selectedSecondary
-) {
-
+function getDisplayType(pokemon, selectedPrimary = "all", selectedSecondary = "all") {
     const type1 = pokemon.type_1;
     const type2 = pokemon.type_2;
 
-    if (
-        selectedPrimary !== "all" &&
-        selectedSecondary !== "all"
-    ) {
-        return type1 === selectedPrimary ? type2 : type1;
+    // With both filters active, every included Pokémon has both types.
+    // Use the first selected type as its stable display category.
+    if (selectedPrimary !== "all" && selectedSecondary !== "all") {
+        return selectedPrimary;
     }
-
-    if (selectedPrimary !== "all") {
-        return type2 || type1;
+    const selected = selectedPrimary !== "all" ? selectedPrimary : selectedSecondary;
+    if (selected !== "all") {
+        if (type1 === selected) return type2 || type1;
+        if (type2 === selected) return type1;
     }
-
-    if (selectedSecondary !== "all") {
-        return type1;
+    return type1 || type2 || "Unknown";
+}
+function populateCheckboxGroup(containerId, options) {
+    const root = document.getElementById(containerId);
+    root.replaceChildren();
+    options.forEach(option => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "filter-chip";
+        button.dataset.value = option.value;
+        button.textContent = option.label;
+        button.setAttribute("aria-pressed", "true");
+        button.addEventListener("click", () => {
+            const active = button.getAttribute("aria-pressed") === "true";
+            button.setAttribute("aria-pressed", String(!active));
+            updateChart();
+        });
+        root.appendChild(button);
+    });
+}
+function syncFilterChipGroup(root) {
+    // The absence of a selection means every option is enabled; no "All" chip is needed.
+    const choices = [...root.querySelectorAll(".filter-chip")];
+    root.dataset.activeCount = String(choices.filter(button => button.getAttribute("aria-pressed") === "true").length);
+}
+function getCheckedFilterValues(id) {
+    const root = document.getElementById(id);
+    const choices = [...root.querySelectorAll(".filter-chip")];
+    const active = choices.filter(button => button.getAttribute("aria-pressed") === "true").map(button => button.dataset.value);
+    if (active.length === choices.length) return [];
+    return active.length ? active : ["__none__"];
+}
+function populateCheckboxFilters(){
+    const stages=[...new Set(pokemonData.filter(p=>p.stage!==null&&p.stage!==undefined&&p.stage!=="").map(p=>Number(p.stage)).filter(Number.isFinite))].sort((a,b)=>a-b);
+    populateCheckboxGroup("evolution-stage-filter",stages.map(stage=>({value:String(stage),label:`Stage ${stage}`})));
+    populateCheckboxGroup("legendary-filter",[{value:"standard",label:"Non-legendary / non-mythical"},{value:"legendary",label:"Legendary"},{value:"mythical",label:"Mythical"}]);
+    const forms=[...new Set(pokemonData.map(p=>String(p.regional_form||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    populateCheckboxGroup("regional-form-filter",[{value:"none",label:"No regional variant"},...forms.map(form=>({value:form.toLowerCase(),label:form}))]);
+}
+function getColorCategory(p,mode,primary,secondary){
+    switch(mode){
+        case "type":return getDisplayType(p,primary,secondary)||"Unknown";
+        case "stage":return p.stage!==null&&p.stage!==undefined&&p.stage!==""&&Number.isFinite(Number(p.stage))?`Stage ${p.stage}`:"Unknown";
+        case "legendary":return p.is_legendary===true?"Legendary":p.is_mythical===true?"Mythical":"Standard";
+        case "regional":return p.regional_form||"No regional variant";
+        case "generation":return p.generation_introduced?`Generation ${p.generation_introduced}`:"Unknown";
+        case "type-count":return Number(p.number_of_types)===2?"Dual Type":"Single Type";
+        default:return "Unknown";
     }
+}
+const CATEGORY_COLORS = [
+    "#0072B2", "#E69F00", "#009E73", "#CC79A7",
+    "#D55E00", "#56B4E9", "#332288", "#F0E442",
+    "#AA4499", "#44AA99", "#999933", "#882255"
+];
 
-    return type1;
+function getCategoryColorMap(mode, primary = "all", secondary = "all") {
+    if (mode === "type" || isQuantitativeColorMode(mode)) return null;
+
+    // Build the mapping from the full dataset so a category keeps its
+    // color when filters hide other categories.
+    const categories = [...new Set(
+        pokemonData.map(p => getColorCategory(p, mode, primary, secondary))
+    )].sort((a, b) => a.localeCompare(b));
+
+    return new Map(categories.map((category, index) => [
+        category,
+        CATEGORY_COLORS[index % CATEGORY_COLORS.length]
+    ]));
 }
 
+function getCategoryColor(category, mode, colorMap = null) {
+    if (mode === "type") return palettes.types[category] || "#999999";
+    return colorMap?.get(category) || "#777777";
+}
 
-// =========================================
-// FILTER DATA — VISUAL DATA
-// =========================================
+const CONTINUOUS_COLOR_SCALE = [
+    [0, "#313695"], [0.25, "#4575b4"], [0.5, "#ffffbf"],
+    [0.75, "#fdae61"], [1, "#a50026"]
+];
+function isQuantitativeColorMode(mode) {
+    return typeof mode === "string" && mode.startsWith("stat:");
+}
+function getQuantitativeColorValue(pokemon, mode) {
+    if (!isQuantitativeColorMode(mode)) return NaN;
+    const label = mode.slice(5);
+    const field = STAT_FIELDS[label];
+    return field ? Number(pokemon[field]) : NaN;
+}
+function getQuantitativeColorScale(mode) {
+    const values = pokemonData.map(p => getQuantitativeColorValue(p, mode)).filter(Number.isFinite);
+    return { min: values.length ? Math.min(...values) : 0, max: values.length ? Math.max(...values) : 1 };
+}
+function quantitativeColorbar(mode, scale = getQuantitativeColorScale(mode)) {
+    return {
+        title: statDisplayLabel(mode.slice(5)),
+        thickness: 13, len: 0.78, outlinewidth: 0,
+        tickfont: { color: "#c5d0de", size: 9 },
+        titlefont: { color: "#c5d0de", size: 10 }
+    };
+}
+function populateColorLegend(data, mode, primary, secondary) {
+    const root = document.getElementById("pokemon-type-legend");
+    const categories = [...new Set(
+        data.map(p => getColorCategory(p, mode, primary, secondary))
+    )].sort((a, b) => a.localeCompare(b));
+    const categoryColors = getCategoryColorMap(mode, primary, secondary);
+
+    const makeGroup = (label, values, interactive = false) => {
+        const group = document.createElement("div");
+        group.className = "type-legend-group";
+        const heading = document.createElement("div");
+        heading.className = "type-legend-heading";
+        heading.textContent = label;
+        const items = document.createElement("div");
+        items.className = "type-legend-items";
+
+        values.forEach(value => {
+            const item = document.createElement(interactive ? "button" : "span");
+            if (interactive) {
+                item.type = "button";
+                item.className = "pokemon-type-badge type-legend-button";
+                const hidden = hiddenPokemonTypes.has(value);
+                item.classList.toggle("is-hidden", hidden);
+                item.setAttribute("aria-pressed", String(!hidden));
+                item.setAttribute("aria-label", `${value}: ${hidden ? "hidden" : "visible"}. Toggle visibility`);
+                item.addEventListener("click", () => {
+                    hiddenPokemonTypes.has(value)
+                        ? hiddenPokemonTypes.delete(value)
+                        : hiddenPokemonTypes.add(value);
+                    updateChart();
+                });
+            } else {
+                item.className = "pokemon-type-badge color-category-badge";
+            }
+
+            item.textContent = interactive ? value.toUpperCase() : value;
+            // Type-filter badges always use the canonical Pokémon type palette.
+            item.style.backgroundColor = interactive
+                ? (palettes.types[value] || "#777777")
+                : getCategoryColor(value, mode, categoryColors);
+            items.appendChild(item);
+        });
+
+        group.append(heading, items);
+        return group;
+    };
+
+    const typeCategories = [...new Set(
+        data.map(p => getDisplayType(p, primary, secondary))
+    )].sort((a, b) => a.localeCompare(b));
+    const typeGroups = [
+        makeGroup("Visible Types", typeCategories.filter(x => !hiddenPokemonTypes.has(x)), true),
+        makeGroup("Hidden Types", typeCategories.filter(x => hiddenPokemonTypes.has(x)), true)
+    ];
+
+    root.replaceChildren(...typeGroups);
+    const categoryRoot = document.getElementById("color-category-legend");
+    if (categoryRoot) {
+        if (mode === "type") categoryRoot.replaceChildren();
+        else if (isQuantitativeColorMode(mode)) {
+            const scale = getQuantitativeColorScale(mode);
+            const wrap = document.createElement("div");
+            wrap.className = "continuous-color-legend";
+            const heading = document.createElement("div");
+            heading.className = "type-legend-heading";
+            heading.textContent = "Color scale · " + statDisplayLabel(mode.slice(5));
+            const gradient = document.createElement("div");
+            gradient.className = "continuous-color-gradient";
+            gradient.style.background = "linear-gradient(90deg, " + CONTINUOUS_COLOR_SCALE.map(stop => stop[1]).join(",") + ")";
+            const bounds = document.createElement("div");
+            bounds.className = "continuous-color-bounds";
+            bounds.textContent = scale.min + " — " + scale.max;
+            wrap.append(heading, gradient, bounds);
+            categoryRoot.replaceChildren(wrap);
+        } else categoryRoot.replaceChildren(makeGroup("Point Categories", categories));
+    }
+
+
+}
+
+function captureFilterSnapshot() {
+    const chipGroups = {};
+    ["type-count-filter", "evolution-stage-filter", "legendary-filter", "regional-form-filter", "mega-filter"]
+        .forEach(id => {
+            chipGroups[id] = [...document.querySelectorAll("#" + id + " .filter-chip")]
+                .map(button => [button.dataset.value, button.getAttribute("aria-pressed") === "true"]);
+        });
+    return {
+        type: document.getElementById("type-filter").value,
+        secondaryType: document.getElementById("secondary-type-filter").value,
+        chipGroups,
+        minTotal: document.getElementById("min-total").value,
+        search: document.getElementById("search").value,
+        hiddenTypes: [...hiddenPokemonTypes].sort(),
+        selectedPokemonIds: selectedPokemonIds === null ? null : [...selectedPokemonIds].sort((a, b) => a - b)
+    };
+}
+
+function updateFilterHistoryButtons() {
+    const undo = document.getElementById("undo-filter-button");
+    const redo = document.getElementById("redo-filter-button");
+    if (undo) undo.disabled = filterUndoStack.length === 0;
+    if (redo) redo.disabled = filterRedoStack.length === 0;
+}
+
+function trackFilterHistory() {
+    const current = captureFilterSnapshot();
+    if (applyingFilterHistory || lastFilterSnapshot === null) {
+        lastFilterSnapshot = current;
+        updateFilterHistoryButtons();
+        return;
+    }
+    if (JSON.stringify(current) !== JSON.stringify(lastFilterSnapshot)) {
+        filterUndoStack.push(lastFilterSnapshot);
+        if (filterUndoStack.length > FILTER_HISTORY_LIMIT) filterUndoStack.shift();
+        filterRedoStack.length = 0;
+        lastFilterSnapshot = current;
+    }
+    updateFilterHistoryButtons();
+}
+
+function restoreFilterSnapshot(snapshot) {
+    document.getElementById("type-filter").value = snapshot.type;
+    document.getElementById("secondary-type-filter").value = snapshot.secondaryType;
+    Object.entries(snapshot.chipGroups).forEach(([id, values]) => {
+        const root = document.getElementById(id);
+        const states = new Map(values);
+        root.querySelectorAll(".filter-chip").forEach(button => {
+            button.setAttribute("aria-pressed", String(states.get(button.dataset.value) === true));
+        });
+        syncFilterChipGroup(root);
+    });
+    document.getElementById("min-total").value = snapshot.minTotal;
+    document.getElementById("min-total-value").textContent = snapshot.minTotal;
+    document.getElementById("search").value = snapshot.search;
+    hiddenPokemonTypes.clear();
+    snapshot.hiddenTypes.forEach(type => hiddenPokemonTypes.add(type));
+    selectedPokemonIds = snapshot.selectedPokemonIds === null
+        ? null
+        : new Set(snapshot.selectedPokemonIds);
+    syncTypeFilterSelectStyles();
+}
+
+function applyFilterHistorySnapshot(snapshot) {
+    applyingFilterHistory = true;
+    restoreFilterSnapshot(snapshot);
+    updateChart();
+    applyingFilterHistory = false;
+    lastFilterSnapshot = captureFilterSnapshot();
+    updateFilterHistoryButtons();
+}
+
+function undoFilterChange() {
+    if (!filterUndoStack.length) return;
+    filterRedoStack.push(captureFilterSnapshot());
+    applyFilterHistorySnapshot(filterUndoStack.pop());
+}
+
+function redoFilterChange() {
+    if (!filterRedoStack.length) return;
+    filterUndoStack.push(captureFilterSnapshot());
+    applyFilterHistorySnapshot(filterRedoStack.pop());
+}
 
 function getFilteredPokemon() {
 
@@ -280,8 +592,7 @@ function getFilteredPokemon() {
     const selectedSecondaryType =
         document.getElementById("secondary-type-filter").value;
 
-    const selectedTypeCount =
-        document.getElementById("type-count-filter").value;
+    const selectedTypeCounts = getCheckedFilterValues("type-count-filter");
 
     const minTotal = Number(
         document.getElementById("min-total").value
@@ -289,34 +600,38 @@ function getFilteredPokemon() {
 
     const search = document.getElementById("search")
         .value.trim().toLowerCase();
+    const selectedStages=getCheckedFilterValues("evolution-stage-filter");
+    const legendaryModes=getCheckedFilterValues("legendary-filter");
+    const regionalForms=getCheckedFilterValues("regional-form-filter");
+    const megaModes=getCheckedFilterValues("mega-filter");
 
     return pokemonData.filter(pokemon => {
 
-        const matchesPrimaryType =
-            selectedType === "all" ||
-            pokemon.type_1 === selectedType;
-
-        const matchesSecondaryType =
-            selectedSecondaryType === "all" ||
-            pokemon.type_2 === selectedSecondaryType;
-
+        const types=[pokemon.type_1,pokemon.type_2].filter(Boolean);
         const matchesTypeCount =
-            selectedTypeCount === "all" ||
-            String(pokemon.number_of_types) === selectedTypeCount;
+            selectedTypeCounts.length === 0 ||
+            selectedTypeCounts.includes(String(pokemon.number_of_types));
 
         const matchesTotal =
             pokemon.total >= minTotal;
 
-        const matchesSearch =
-            pokemon.name.toLowerCase().includes(search);
+        const matchesSearch = String(pokemon.name || "").toLowerCase().includes(search);
+        const stage=String(pokemon.stage);
+        const matchesStage=selectedStages.length===0||selectedStages.includes(stage);
+        const legendaryCategory=pokemon.is_legendary===true?"legendary":pokemon.is_mythical===true?"mythical":"standard";
+        const matchesLegendary=legendaryModes.length===0||legendaryModes.includes(legendaryCategory);
+        const form=String(pokemon.regional_form||"").trim().toLowerCase();
+        const matchesRegionalForm=regionalForms.length===0||regionalForms.includes(form||"none");
+        const megaCategory = pokemon.is_mega === true ? "mega" : "non-mega";
+        const matchesMega = megaModes.length === 0 || megaModes.includes(megaCategory);
 
-        return (
-            matchesPrimaryType &&
-            matchesSecondaryType &&
-            matchesTypeCount &&
-            matchesTotal &&
-            matchesSearch
-        );
+        // Each selected type must be present; either Pokémon type slot can satisfy it.
+        const matchesType =
+            (selectedType === "all" || types.includes(selectedType)) &&
+            (selectedSecondaryType === "all" || types.includes(selectedSecondaryType));
+
+        return matchesType && matchesTypeCount && matchesTotal && matchesSearch &&
+            matchesStage && matchesLegendary && matchesRegionalForm && matchesMega;
     });
 }
 
@@ -746,68 +1061,6 @@ function getComponentProjection(
 }
 
 
-// Fit Y as a function of the other five base-stat dimensions. The
-// displayed 6D fit is the slice through the multivariate regression at the
-// reference means of the other predictors, projected onto the selected X/Y plane.
-function solveLinearSystem(matrix, vector) {
-    const a = matrix.map((row, i) => [...row, vector[i]]);
-    const n = vector.length;
-    for (let col = 0; col < n; col++) {
-        let pivot = col;
-        for (let row = col + 1; row < n; row++) {
-            if (Math.abs(a[row][col]) > Math.abs(a[pivot][col])) pivot = row;
-        }
-        if (Math.abs(a[pivot][col]) < 1e-10) return null;
-        [a[col], a[pivot]] = [a[pivot], a[col]];
-        const divisor = a[col][col];
-        for (let j = col; j <= n; j++) a[col][j] /= divisor;
-        for (let row = 0; row < n; row++) {
-            if (row === col) continue;
-            const factor = a[row][col];
-            for (let j = col; j <= n; j++) a[row][j] -= factor * a[col][j];
-        }
-    }
-    return a.map(row => row[n]);
-}
-
-function createSixDimensionalLinearFitTrace(data, xStat, yStat, statistics) {
-    if (!PCA_FEATURES.includes(yStat) || !PCA_FEATURES.includes(xStat) || xStat === yStat || data.length < 7) return null;
-    const predictors = PCA_FEATURES.filter(feature => feature !== yStat);
-    const xIndex = predictors.indexOf(xStat);
-    if (xIndex < 0) return null;
-    const rows = data.map(p => [1, ...predictors.map(feature => getStandardizedValue(p, feature, statistics)), getStandardizedValue(p, yStat, statistics)])
-        .filter(row => row.every(Number.isFinite));
-    if (rows.length <= predictors.length + 1) return null;
-    const n = predictors.length + 1;
-    const xtx = Array.from({length:n}, () => Array(n).fill(0));
-    const xty = Array(n).fill(0);
-    rows.forEach(row => {
-        for (let i=0;i<n;i++) {
-            xty[i] += row[i] * row[n];
-            for (let j=0;j<n;j++) xtx[i][j] += row[i] * row[j];
-        }
-    });
-    const beta = solveLinearSystem(xtx, xty);
-    if (!beta) return null;
-    const xValues = data.map(p => getStandardizedValue(p, xStat, statistics)).filter(Number.isFinite);
-    if (!xValues.length) return null;
-    const minX = Math.min(...xValues), maxX = Math.max(...xValues);
-    const meanX = xValues.reduce((a,b)=>a+b,0)/xValues.length;
-    // Center the displayed line at the data means; other predictors are held at their means.
-    const slope = beta[xIndex + 1];
-    const meanY = data.map(p => getStandardizedValue(p, yStat, statistics)).filter(Number.isFinite).reduce((a,b)=>a+b,0) / data.length;
-    return {
-        legend: "legend2", meta: { visualFeature: "linearFit6" },
-        x: [minX, maxX], y: [meanY + slope*(minX-meanX), meanY + slope*(maxX-meanX)],
-        mode: "lines", type: "scatter", name: "6D Linear Fit (projected)",
-        line: {color:"#FF5555", width:3, dash:"solid"}, opacity:0.9, hoverinfo:"skip"
-    };
-}
-
-// =========================================
-// PCA OVERLAY TRACES
-// =========================================
-
 function createPCAOverlayTraces(
     pca,
     xStat,
@@ -953,7 +1206,7 @@ function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistic
         }
         traces.push({
             meta: { visualFeature: `pca6Ellipse${sigma}` },
-            x, y, mode: "lines", type: "scatter", legend: "legend2",
+            x, y, mode: "lines", type: "scatter", legend: "legend3",
             name: `${coverageLabels[index]} Confidence Projection`,
             line: { color: colors[index], width: 1.8, dash: dashes[index] },
             hoverinfo: "skip"
@@ -1020,15 +1273,13 @@ function getThreeSigmaEllipseRange(pca, axis) {
     const mean = axis === "x" ? pca.meanX : pca.meanY;
     const component = axis === "x" ? 0 : 1;
 
-    // For an orthonormal eigensystem, the marginal variance is
-    // sum(lambda_i * v_i_axis^2). The 3-sigma ellipse reaches
-    // mean +/- 3 * sqrt(that variance) on this coordinate.
+    // The outer 2D joint-confidence boundary uses the 3σ chi-square radius.
     const variance = pca.eigenpairs.reduce((sum, pair) => {
         return sum + Math.max(0, pair.value) *
             Math.pow(pair.vector[component], 2);
     }, 0);
 
-    const radius = 3 * Math.sqrt(Math.max(0, variance));
+    const radius = 3.4394 * Math.sqrt(Math.max(0, variance));
     const padding = Math.max(radius * 0.04, 0.05);
 
     return [mean - radius - padding, mean + radius + padding];
@@ -1108,8 +1359,8 @@ function createTwoDimensionalPCAOverlayTraces(pca) {
             y,
             mode: "lines",
             type: "scatter",
-            legend: "legend3",
-            name: `${coverageLabels[index]} Confidence Ellipse`,
+            legend: "legend5",
+            name: `${coverageLabels[index]} Confidence Region`,
             line: {
                 color: ellipseColors[index],
                 width: 1.7,
@@ -1122,7 +1373,7 @@ function createTwoDimensionalPCAOverlayTraces(pca) {
     // Principal directions of the selected 2D subsystem.
     pca.eigenpairs.forEach((pair, index) => {
 
-        const radius = 3 * Math.sqrt(Math.max(0, pair.value));
+        const radius = 3.4394 * Math.sqrt(Math.max(0, pair.value));
         if (radius <= 1e-10) return;
 
         traces.push({
@@ -1137,8 +1388,8 @@ function createTwoDimensionalPCAOverlayTraces(pca) {
             ],
             mode: "lines",
             type: "scatter",
-            legend: "legend3",
-            name: `PC${index + 1}`,
+            legend: "legend4",
+            name: `PC${index + 1} (scaled to 3σ)`,
             line: {
                 color: index === 0 ? "#FFFFFF" : "#94A3B8",
                 width: 2,
@@ -1219,152 +1470,176 @@ function getCoordinateRange(
 }
 
 
+function renderPokemonTypeLegend(visualData, selectedPrimary, selectedSecondary) {
+    const root = document.getElementById("pokemon-type-legend");
+    if (!root) return;
+    const types = [...new Set(visualData.map(p => getDisplayType(p, selectedPrimary, selectedSecondary)))].sort();
+    const makeGroup = (label, groupTypes) => {
+        const group = document.createElement("div");
+        group.className = "type-legend-group";
+        const heading = document.createElement("div");
+        heading.className = "type-legend-heading";
+        heading.textContent = label;
+        const items = document.createElement("div");
+        items.className = "type-legend-items";
+        groupTypes.forEach(type => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "pokemon-type-badge type-legend-button";
+            button.textContent = type.toUpperCase();
+            button.style.backgroundColor = palettes.types[type] || "#777777";
+            const hidden = hiddenPokemonTypes.has(type);
+            button.classList.toggle("is-hidden", hidden);
+            button.setAttribute("aria-pressed", String(!hidden));
+            button.setAttribute("aria-label", `${type}: ${hidden ? "hidden" : "visible"}. Toggle visibility`);
+            button.addEventListener("click", () => {
+                if (hiddenPokemonTypes.has(type)) hiddenPokemonTypes.delete(type);
+                else hiddenPokemonTypes.add(type);
+                updateChart();
+            });
+            items.appendChild(button);
+        });
+        group.append(heading, items);
+        return group;
+    };
+    root.replaceChildren(
+        makeGroup("Visible Types", types.filter(t => !hiddenPokemonTypes.has(t))),
+        makeGroup("Hidden Types", types.filter(t => hiddenPokemonTypes.has(t)))
+    );
+}
+
 // =========================================
 // POKEMON SCATTER TRACES
 // =========================================
 
-function createPokemonTraces(
-    visualData,
-    xStat,
-    yStat,
-    statistics,
-    standardized,
-    includeLegend
-) {
-
-    const selectedPrimary =
-        document.getElementById("type-filter").value;
-
-    const selectedSecondary =
-        document.getElementById("secondary-type-filter").value;
-
-    const typeGroups = {};
+function createPokemonTraces(visualData, xStat, yStat, statistics, standardized) {
+    const primary = document.getElementById("type-filter").value;
+    const secondary = document.getElementById("secondary-type-filter").value;
+    const mode = document.getElementById("color-by").value;
+    if (isQuantitativeColorMode(mode)) {
+        const scale = getQuantitativeColorScale(mode);
+        const points = visualData.map(p => ({
+            pokemon: p,
+            x: getCoordinateValue(p, xStat, statistics, standardized),
+            y: getCoordinateValue(p, yStat, statistics, standardized),
+            z: getQuantitativeColorValue(p, mode)
+        })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z));
+        if (scatterLayerMode === "points") return [{
+            meta: {traceRole: "pokemonContinuous"},
+            type: "scatter", mode: "markers",
+            x: points.map(p => p.x), y: points.map(p => p.y),
+            text: points.map(p => p.pokemon.name),
+            customdata: points.map(({pokemon:p}) => [
+                p.type_1, p.type_2, p.total, p.hp, p.attack, p.defense,
+                p.sp_atk, p.sp_def, p.speed,
+                p.image_url || `../${p.image_file_path}`,
+                p.pokedex_number, pokemonRowIds.get(p)
+            ]),
+            marker: {
+                color: points.map(p => p.z), cmin: scale.min, cmax: scale.max,
+                colorscale: CONTINUOUS_COLOR_SCALE, showscale: true,
+                colorbar: quantitativeColorbar(mode), size: 9, opacity: 0.82,
+                line: {color: "#ffffff55", width: 0.5}
+            },
+            showlegend: false, hoverinfo: "none"
+        }];
+        if (!points.length) return [];
+        const meanX = points.reduce((sum,p)=>sum+p.x,0)/points.length;
+        const meanY = points.reduce((sum,p)=>sum+p.y,0)/points.length;
+        const meanZ = points.reduce((sum,p)=>sum+p.z,0)/points.length;
+        return [{
+            meta: {traceRole: "categoryMean", category: "Overall mean"},
+            type: "scatter", mode: "markers", name: "Overall mean",
+            x: [meanX], y: [meanY], showlegend: false,
+            marker: {size: 17, symbol: "diamond", color: meanZ, cmin: scale.min, cmax: scale.max,
+                colorscale: CONTINUOUS_COLOR_SCALE, showscale: true, colorbar: quantitativeColorbar(mode),
+                line: {color: "#ffffff", width: 1.5}},
+            text: [`Overall mean (n = ${points.length})`],
+            hovertemplate: "%{text}<br>%{x:.1f}, %{y:.1f}<extra></extra>"
+        }];
+    }
+    const categoryColors = getCategoryColorMap(mode, primary, secondary);
+    const groups = new Map();
 
     visualData.forEach(pokemon => {
-
-        const type = getDisplayType(
-            pokemon,
-            selectedPrimary,
-            selectedSecondary
-        );
-
-        if (!typeGroups[type]) {
-            typeGroups[type] = [];
-        }
-
-        typeGroups[type].push(pokemon);
+        const category = getColorCategory(pokemon, mode, primary, secondary);
+        if (!groups.has(category)) groups.set(category, []);
+        groups.get(category).push(pokemon);
     });
 
-    return Object.entries(typeGroups).map(
-        ([type, pokemon]) => {
+    const traces = [];
+    for (const [category, members] of groups) {
+        const color = getCategoryColor(category, mode, categoryColors);
+        const x = members.map(p => getCoordinateValue(p, xStat, statistics, standardized));
+        const y = members.map(p => getCoordinateValue(p, yStat, statistics, standardized));
+        const points = x.map((value, index) => ({x: value, y: y[index]}))
+            .filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
 
-            const trace = {
-
-                meta: {
-                    traceRole: "pokemonType",
-                    pokemonType: type
-                },
-
-                x: pokemon.map(p =>
-                    getCoordinateValue(
-                        p,
-                        xStat,
-                        statistics,
-                        standardized
-                    )
-                ),
-
-                y: pokemon.map(p =>
-                    getCoordinateValue(
-                        p,
-                        yStat,
-                        statistics,
-                        standardized
-                    )
-                ),
-
-                text: pokemon.map(p => p.name),
-
-                customdata: pokemon.map(p => [
-
-                    p.type_1,
-                    p.type_2,
-                    p.total,
-                    p.hp,
-                    p.attack,
-                    p.defense,
-                    p.sp_atk,
-                    p.sp_def,
-                    p.speed,
-
+        if (scatterLayerMode === "points") {
+            traces.push({
+                meta: {traceRole: "pokemonCategory", category},
+                x, y,
+                text: members.map(p => p.name),
+                customdata: members.map(p => [
+                    p.type_1, p.type_2, p.total, p.hp, p.attack, p.defense,
+                    p.sp_atk, p.sp_def, p.speed,
                     p.image_url || `../${p.image_file_path}`,
-
-                    p.pokedex_number,
-
-                    pokemonRowIds.get(p)
+                    p.pokedex_number, pokemonRowIds.get(p)
                 ]),
-
                 mode: "markers",
                 type: "scatter",
-
-                name: type,
-                legend: "legend",
-
-                showlegend: includeLegend,
-
-                marker: {
-                    color: palettes.types[type] || "#999999",
-                    size: 9,
-                    opacity: 0.8,
-
-                    line: {
-                        color: "#ffffff55",
-                        width: 0.5
-                    }
-                },
-
+                name: category,
+                showlegend: false,
+                marker: {color, size: 9, opacity: 0.8, line: {color: "#ffffff55", width: 0.5}},
                 hoverinfo: "none"
-            };
-
-            // Keep hidden type traces available in the legend.
-            if (hiddenPokemonTypes.has(type)) {
-                trace.visible = "legendonly";
-            }
-
-            // Restore box/lasso selection.
-            if (selectedPokemonIds !== null) {
-
-                const selectedPoints = [];
-
-                pokemon.forEach((p, index) => {
-
-                    const rowId = pokemonRowIds.get(p);
-
-                    if (selectedPokemonIds.has(rowId)) {
-                        selectedPoints.push(index);
-                    }
-                });
-
-                trace.selectedpoints = selectedPoints;
-
-                trace.selected = {
-                    marker: {
-                        opacity: 0.8
-                    }
-                };
-
-                trace.unselected = {
-                    marker: {
-                        opacity: 0
-                    }
-                };
-            }
-
-            return trace;
+            });
         }
-    );
-}
 
+        if (scatterLayerMode === "centroids" && points.length) {
+            const meanX = points.reduce((sum, point) => sum + point.x, 0) / points.length;
+            const meanY = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+            const covXX = points.reduce((sum, point) => sum + (point.x - meanX) ** 2, 0) / points.length;
+            const covYY = points.reduce((sum, point) => sum + (point.y - meanY) ** 2, 0) / points.length;
+            const covXY = points.reduce((sum, point) => sum + (point.x - meanX) * (point.y - meanY), 0) / points.length;
+            const angle = 0.5 * Math.atan2(2 * covXY, covXX - covYY);
+            const root = Math.sqrt(Math.max(0, ((covXX - covYY) / 2) ** 2 + covXY ** 2));
+            const major = Math.sqrt(Math.max(0, (covXX + covYY) / 2 + root));
+            const minor = Math.sqrt(Math.max(0, (covXX + covYY) / 2 - root));
+            const ellipseX = [], ellipseY = [];
+            for (let step = 0; step <= 64; step++) {
+                const t = step / 64 * Math.PI * 2;
+                const u = major * Math.cos(t), v = minor * Math.sin(t);
+                ellipseX.push(meanX + u * Math.cos(angle) - v * Math.sin(angle));
+                ellipseY.push(meanY + u * Math.sin(angle) + v * Math.cos(angle));
+            }
+            const hex = color.match(/^#([0-9a-f]{6})$/i)?.[1];
+            const fillColor = hex
+                ? "rgba(" + [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)).join(",") + ",0.13)"
+                : "rgba(150,170,190,0.13)";
+            traces.push({
+                meta: {traceRole: "categorySpread", category},
+                x: ellipseX, y: ellipseY,
+                mode: "lines", type: "scatter", showlegend: false,
+                line: {color, width: 1.5, dash: "dot"},
+                fill: "toself", fillcolor: fillColor, hoverinfo: "skip"
+            });
+            traces.push({
+                meta: {traceRole: "categoryMean", category},
+                x: [meanX],
+                y: [meanY],
+                mode: "markers",
+                type: "scatter",
+                name: `${category} mean`,
+                showlegend: false,
+                marker: {color, size: 17, symbol: "diamond", line: {color: "#ffffff", width: 1.5}},
+                text: [`${category} mean (n = ${points.length})`],
+                hovertemplate: "%{text}<br>%{x:.1f}, %{y:.1f}<extra></extra>"
+            });
+        }
+    }
+
+    return traces;
+}
 
 // =========================================
 // HISTOGRAMS
@@ -1415,8 +1690,8 @@ function drawMarginalHistogram(
         width: binSize * 0.96,
         customdata: binDetails,
         hovertemplate: standardized
-            ? `Bin: [%{customdata[0]:.2f}, %{customdata[1]:.2f}]<br>Count: %{customdata[2]}<extra></extra>`
-            : `Bin: [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Count: %{customdata[2]}<extra></extra>`
+            ? `${stat}: [%{customdata[0]:.2f}, %{customdata[1]:.2f}]<br>Pokémon: %{customdata[2]}<extra></extra>`
+            : `${stat}: [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Pokémon: %{customdata[2]}<extra></extra>`
     } : {
         type: "bar",
         x: scaledCounts,
@@ -1425,13 +1700,13 @@ function drawMarginalHistogram(
         customdata: binDetails,
         orientation: "h",
         hovertemplate: standardized
-            ? `Bin: [%{customdata[0]:.2f}, %{customdata[1]:.2f}]<br>Count: %{customdata[2]}<extra></extra>`
-            : `Bin: [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Count: %{customdata[2]}<extra></extra>`
+            ? `${stat}: [%{customdata[0]:.2f}, %{customdata[1]:.2f}]<br>Pokémon: %{customdata[2]}<extra></extra>`
+            : `${stat}: [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Pokémon: %{customdata[2]}<extra></extra>`
     };
     trace.marker = { color, line: { color: "#152338", width: 1 } };
     trace.opacity = 0.88;
 
-    const sharedMargins = { l: 55, r: 18, t: 12, b: 235 };
+    const sharedMargins = { l: 55, r: 18, t: 12, b: 285 };
     const layout = {
         autosize: true,
         paper_bgcolor: "transparent",
@@ -1474,39 +1749,6 @@ function createScatterLayout(
 
     const shapes = [];
 
-    const lineMeans = statistics;
-    const xMeanRaw = lineMeans[xStat]?.mean ?? 0;
-    const yMeanRaw = lineMeans[yStat]?.mean ?? 0;
-    const referenceX = standardized
-        ? (xMeanRaw - statistics[xStat].mean) / statistics[xStat].standardDeviation
-        : xMeanRaw;
-    const referenceY = standardized
-        ? (yMeanRaw - statistics[yStat].mean) / statistics[yStat].standardDeviation
-        : yMeanRaw;
-    const referenceColor = "#F59E0B";
-
-    shapes.push({
-        type: "line",
-        x0: referenceX,
-        x1: referenceX,
-        y0: 0,
-        y1: 1,
-        xref: "x",
-        yref: "paper",
-        line: { color: referenceColor, width: 1.5, dash: "dash" }
-    });
-
-    shapes.push({
-        type: "line",
-        x0: 0,
-        x1: 1,
-        y0: referenceY,
-        y1: referenceY,
-        xref: "paper",
-        yref: "y",
-        line: { color: referenceColor, width: 1.5, dash: "dash" }
-    });
-
     return {
         autosize: true,
         paper_bgcolor: "transparent",
@@ -1516,9 +1758,8 @@ function createScatterLayout(
             family: "Manrope, sans-serif"
         },
 
-        // The larger bottom margin reserves space for the three legend rows.
-        // The Y marginal histogram uses these same top/bottom values.
-        margin: { l: 55, r: 18, t: 12, b: 235, autoexpand: false },
+        // Reserve space for the five statistical legend rows.
+        margin: { l: 55, r: 18, t: 12, b: 285, autoexpand: false },
 
         xaxis: {
             title: { text: "" },
@@ -1529,7 +1770,7 @@ function createScatterLayout(
 
         yaxis: {
             title: {
-                text: standardized ? `${yStat} (z-score)` : yStat,
+                text: standardized ? `${statDisplayLabel(yStat)} (z-score)` : statDisplayLabel(yStat),
                 font: { size: 14, color: "#c5d0de", family: "Manrope, sans-serif" }
             },
             range: yRange,
@@ -1542,30 +1783,29 @@ function createScatterLayout(
         selectdirection: "any",
 
         legend: {
-            title: { text: "Pokémon Types" },
-            orientation: "h",
-            x: 0,
-            y: -0.04,
-            bgcolor: "rgba(0,0,0,0)",
-            font: { color: "#c5d0de", size: 10 }
+            title: { text: "2×2 Subsystem · Means & Linear Fit" },
+            orientation: "h", x: 0, y: -0.06,
+            bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
-
         legend2: {
-            title: { text: "6×6 Projections" },
-            orientation: "h",
-            x: 0,
-            y: -0.23,
-            bgcolor: "rgba(0,0,0,0)",
-            font: { color: "#c5d0de", size: 10 }
+            title: { text: "6×6 PCA Projections" },
+            orientation: "h", x: 0, y: -0.54,
+            bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
-
         legend3: {
-            title: { text: "2×2 Subsystem" },
-            orientation: "h",
-            x: 0,
-            y: -0.42,
-            bgcolor: "rgba(0,0,0,0)",
-            font: { color: "#c5d0de", size: 10 }
+            title: { text: "6×6 Confidence Regions" },
+            orientation: "h", x: 0, y: -0.70,
+            bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
+        },
+        legend4: {
+            title: { text: "2×2 PCA Components · Scaled to 3σ" },
+            orientation: "h", x: 0, y: -0.22,
+            bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
+        },
+        legend5: {
+            title: { text: "2×2 Confidence Regions" },
+            orientation: "h", x: 0, y: -0.38,
+            bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
 
         hoverlabel: {
@@ -1591,24 +1831,19 @@ function getDisplayAxisRanges(data, xStat, yStat, statistics, standardized, pca2
     const xRange = getCoordinateRange(data, xStat, statistics, standardized);
     const yRange = getCoordinateRange(data, yStat, statistics, standardized);
 
-    if (pca2) {
-        let ellipseX = getThreeSigmaEllipseRange(pca2, "x");
-        let ellipseY = getThreeSigmaEllipseRange(pca2, "y");
-
-        if (!standardized) {
-            const sx = statistics[xStat];
-            const sy = statistics[yStat];
-            ellipseX = ellipseX.map(value => sx.mean + value * sx.standardDeviation);
-            ellipseY = ellipseY.map(value => sy.mean + value * sy.standardDeviation);
-        }
-
-        const projectedX = getSixDimensionalProjectionRange(pca6, xStat, statistics);
-        const projectedY = getSixDimensionalProjectionRange(pca6, yStat, statistics);
-        const expandedX = expandRangeToInclude(expandRangeToInclude(xRange, ellipseX), projectedX);
-        const expandedY = expandRangeToInclude(expandRangeToInclude(yRange, ellipseY), projectedY);
-        xRange.splice(0, 2, ...expandedX);
-        yRange.splice(0, 2, ...expandedY);
+    let ellipseX = getThreeSigmaEllipseRange(pca2, "x");
+    let ellipseY = getThreeSigmaEllipseRange(pca2, "y");
+    if (!standardized && ellipseX && ellipseY) {
+        const sx = statistics[xStat], sy = statistics[yStat];
+        ellipseX = ellipseX.map(value => sx.mean + value * sx.standardDeviation);
+        ellipseY = ellipseY.map(value => sy.mean + value * sy.standardDeviation);
     }
+    const projectedX = getSixDimensionalProjectionRange(pca6, xStat, statistics);
+    const projectedY = getSixDimensionalProjectionRange(pca6, yStat, statistics);
+    const expandedX = expandRangeToInclude(expandRangeToInclude(xRange, ellipseX), projectedX);
+    const expandedY = expandRangeToInclude(expandRangeToInclude(yRange, ellipseY), projectedY);
+    xRange.splice(0, 2, ...expandedX);
+    yRange.splice(0, 2, ...expandedY);
 
     return { xRange, yRange };
 }
@@ -1634,8 +1869,27 @@ function drawScatter(
     const { xRange, yRange } = ranges;
 
     const traces = createPokemonTraces(
-        visualData, xStat, yStat, statistics, standardized, true
+        analysisData, xStat, yStat, statistics, standardized
     );
+
+    const meanX = pca2?.meanX ?? 0;
+    const meanY = pca2?.meanY ?? 0;
+    const meanXValue = standardized ? meanX : statistics[xStat].mean + meanX * statistics[xStat].standardDeviation;
+    const meanYValue = standardized ? meanY : statistics[yStat].mean + meanY * statistics[yStat].standardDeviation;
+    traces.push({
+        meta: { visualFeature: "meanX" },
+        x: [meanXValue, meanXValue], y: yRange,
+        mode: "lines", type: "scatter", legend: "legend",
+        name: "Mean X", line: { color: "#F87171", width: 1.8, dash: "dash" },
+        hoverinfo: "skip"
+    });
+    traces.push({
+        meta: { visualFeature: "meanY" },
+        x: xRange, y: [meanYValue, meanYValue],
+        mode: "lines", type: "scatter", legend: "legend",
+        name: "Mean Y", line: { color: "#FB923C", width: 1.8, dash: "dash" },
+        hoverinfo: "skip"
+    });
 
     const regression = calculateLinearRegression(
         analysisData, xStat, yStat, statistics, standardized
@@ -1647,7 +1901,7 @@ function drawScatter(
             : `r = ${regression.r.toFixed(3)}`;
 
         traces.push({
-            legend: "legend3",
+            legend: "legend",
             meta: { visualFeature: "linearFit" },
             x: regression.x,
             y: regression.y,
@@ -1664,8 +1918,6 @@ function drawScatter(
     // transform every PCA overlay back into the reference's original units.
     let pcaTraces = [];
     if (pca6) {
-        const fit6 = createSixDimensionalLinearFitTrace(analysisData, xStat, yStat, statistics);
-        if (fit6) pcaTraces.push(fit6);
         pcaTraces.push(...createSixDimensionalProjectedEllipseTraces(pca6, xStat, yStat, statistics));
         pcaTraces.push(...createPCAOverlayTraces(pca6, xStat, yStat, statistics));
     }
@@ -1695,11 +1947,15 @@ function drawScatter(
 // =========================================
 
 function updateChart() {
+    trackFilterHistory();
     const generation = ++renderGeneration;
     suppressSelectionEvents = true;
 
     const visualData = getFilteredPokemon();
     const analysisData = getAnalysisPokemon(visualData);
+    if (typeof updateCategoricalExplorer === "function") {
+        updateCategoricalExplorer(analysisData);
+    }
     const fractionLabel = document.getElementById("population-fraction");
     if (fractionLabel) {
         fractionLabel.textContent = `${analysisData.length.toLocaleString()} / ${pokemonData.length.toLocaleString()} Pokémon`;
@@ -1739,13 +1995,24 @@ function updateChart() {
     }
     document.getElementById("subset-reference-button").disabled = analysisData.length === 0;
 
-    const selectedPrimary = document.getElementById("type-filter").value;
-    const selectedSecondary = document.getElementById("secondary-type-filter").value;
-    let colorLabel = "Point colors: Primary Type";
-    if (selectedPrimary !== "all" && selectedSecondary !== "all") colorLabel = "Point colors: Complementary Type";
-    else if (selectedPrimary !== "all") colorLabel = `Point colors: Other Type (if Dualtype), else ${selectedPrimary}`;
-    else if (selectedSecondary !== "all") colorLabel = `Point colors: Other Type (if Dualtype), else ${selectedSecondary}`;
-    document.getElementById("color-legend-label").textContent = colorLabel;
+    const selectedPrimary=document.getElementById("type-filter").value;
+    const selectedSecondary=document.getElementById("secondary-type-filter").value;
+    const colorMode=document.getElementById("color-by").value;
+    populateColorLegend(visualData,colorMode,selectedPrimary,selectedSecondary);
+
+    const quantitativeMode = document.getElementById("quantitative-plot-type").value;
+    const marginalView = document.getElementById("quantitative-marginal-view");
+    const alternateView = document.getElementById("quantitative-chart-panel");
+    const scatterOnly = quantitativeMode === "scatter";
+    const useScatter = quantitativeMode === "marginal" || scatterOnly;
+    marginalView.style.display = useScatter ? "" : "none";
+    marginalView.classList.toggle("scatter-only", scatterOnly);
+    alternateView.style.display = useScatter ? "none" : "";
+    if (!useScatter) {
+        renderQuantitativeExplorer(analysisData);
+        suppressSelectionEvents = false;
+        return;
+    }
 
     document.getElementById("x-axis-label").textContent = standardized
         ? `${xStat} (z-score)`
@@ -1757,10 +2024,10 @@ function updateChart() {
         visualData, xStat, yStat, statistics, standardized, pca2, pca6
     );
 
-    const histogramPromises = [
+    const histogramPromises = quantitativeMode === "marginal" ? [
         drawMarginalHistogram("raw-x-histogram", analysisData, xStat, statistics, standardized, "v", ranges.xRange),
         drawMarginalHistogram("raw-y-histogram", analysisData, yStat, statistics, standardized, "h", ranges.yRange)
-    ];
+    ] : [];
 
     const scatterPromise = drawScatter(
         "raw-scatter", visualData, analysisData, statistics,
@@ -1848,17 +2115,15 @@ function initializeChartInteractions(chartId) {
         if (!eventData || !eventData.points) return;
 
         const selectedIds = eventData.points
+            .filter(point => chart.data[point.curveNumber]?.meta?.traceRole === "pokemonCategory")
             .map(point => {
-
-                const custom = chart.data[point.curveNumber]
-                    ?.customdata?.[point.pointNumber];
-
-                return Array.isArray(custom)
-                    ? custom[11]
-                    : null;
+                const custom = chart.data[point.curveNumber]?.customdata?.[point.pointNumber];
+                return Array.isArray(custom) ? custom[11] : null;
             })
             .filter(Number.isInteger);
 
+        // Category-mean diamonds are visual summaries, not selectable Pokémon.
+        if (!selectedIds.length) return;
         selectedPokemonIds = new Set(selectedIds);
 
         updateChart();
@@ -1889,91 +2154,102 @@ function initializeChartInteractions(chartId) {
 // =========================================
 
 function initializePokemonHover() {
+    initializePokemonHoverForChart("raw-scatter");
+}
 
-    const chart = document.getElementById("raw-scatter");
-
-    if (chart._pokemonHoverInitialized) return;
-
+function initializePokemonHoverForChart(chartId) {
+    const chart = document.getElementById(chartId);
+    if (!chart || !chart.on || chart._pokemonHoverInitialized) return;
     chart._pokemonHoverInitialized = true;
-
     const container = chart.parentElement;
-
-    const card = document.getElementById("pokemon-hover-card");
-
-    const image = document.getElementById("hover-pokemon-image");
-    const name = document.getElementById("hover-pokemon-name");
-    const number = document.getElementById("hover-pokemon-number");
-    const types = document.getElementById("hover-pokemon-types");
-    const total = document.getElementById("hover-pokemon-total");
-
+    container.style.position = "relative";
+    let card = container.querySelector(".pokemon-hover-card");
+    if (!card) {
+        card = document.createElement("div");
+        card.className = "pokemon-hover-card";
+        container.appendChild(card);
+    }
     chart.on("plotly_hover", event => {
-
-        const point = event.points[0];
-        const pokemon = point.customdata;
-
-        if (!pokemon || !Array.isArray(pokemon)) return;
-
-        image.src = pokemon[9];
-        name.textContent = point.text;
-        number.textContent = `Pokédex #${pokemon[10]}`;
-
-        const typeNames = [pokemon[0], pokemon[1]].filter(Boolean);
-
-        types.replaceChildren(
-            ...typeNames.map(type => {
-
-                const badge = document.createElement("span");
-
-                badge.className = "pokemon-type-badge";
-                badge.textContent = type.toUpperCase();
-
-                badge.style.backgroundColor =
-                    palettes.types[type] || "#777777";
-
-                return badge;
-            })
-        );
-
-        total.textContent = `Total Stats: ${pokemon[2]}`;
-
-        const x = chart._fullLayout.xaxis.l2p(point.x) +
-                  chart._fullLayout.margin.l;
-
-        const y = chart._fullLayout.yaxis.l2p(point.y) +
-                  chart._fullLayout.margin.t;
-
+        const point = event?.points?.[0];
+        const custom = point?.customdata;
+        if (!Array.isArray(custom) || custom.length < 12) return;
+        // Every individual-point trace stores the standard Pokémon metadata
+        // tuple at the end of customdata; chart-specific coordinates precede it.
+        const pokemon = custom.slice(-12);
+        const [type1, type2, total] = pokemon;
+        const imageUrl = pokemon[9];
+        const dexNumber = pokemon[10];
+        card.replaceChildren();
+        const image = document.createElement("img");
+        image.src = imageUrl || "";
+        image.alt = point.text || "Pokémon";
+        const info = document.createElement("div");
+        info.className = "hover-pokemon-info";
+        const heading = document.createElement("h3");
+        heading.textContent = String(point.text || "Pokémon").split(" · ")[0];
+        const number = document.createElement("p");
+        number.textContent = "Pokédex #" + (dexNumber ?? "—");
+        const typeRow = document.createElement("p");
+        typeRow.className = "hover-pokemon-types";
+        [type1, type2].filter(Boolean).forEach(type => {
+            const badge = document.createElement("span");
+            badge.className = "pokemon-type-badge";
+            badge.textContent = String(type).toUpperCase();
+            badge.style.backgroundColor = palettes?.types?.[type] || "#777777";
+            typeRow.appendChild(badge);
+        });
+        const totalLine = document.createElement("p");
+        totalLine.textContent = "Total Stats: " + (total ?? "—");
+        const coordinate = document.createElement("p");
+        if (chartId === "single-dotplot-chart") {
+            const stat = document.getElementById("single-variable-stat")?.value || "Stat";
+            coordinate.textContent = stat + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(2) + " · Interval: [" + Number(custom[1]).toFixed(2) + ", " + Number(custom[2]).toFixed(2) + "]";
+        } else if (chartId === "pairplot-chart" || chartId.startsWith("facet-chart-")) {
+            coordinate.textContent = custom[0] + ": " + Number(custom[2]).toFixed(2) + "\n" + custom[1] + ": " + Number(custom[3]).toFixed(2);
+            coordinate.style.whiteSpace = "pre-line";
+        } else if (chartId === "mixed-chart") {
+            coordinate.textContent = String(custom[1]) + " · " + (document.getElementById("mixed-y")?.value.replace("stat:", "") || "Stat") + ": " + custom[0];
+        } else {
+            const xLabel = document.getElementById("x-axis")?.value || "X";
+            const yLabel = chartId === "residual-vs-x-chart" ? "Residual" : (document.getElementById("y-axis")?.value || "Y");
+            const displayX = Number(point.x).toFixed(2);
+            const displayY = Number(point.y).toFixed(2);
+            coordinate.textContent = xLabel + ": " + displayX + "\n" + yLabel + ": " + displayY;
+            coordinate.style.whiteSpace = "pre-line";
+        }
+        const isTwoQuantitativeHover = chartId === "raw-scatter" || chartId === "residual-vs-x-chart";
+        info.append(heading, number, typeRow);
+        if (!isTwoQuantitativeHover) info.append(totalLine);
+        info.append(coordinate);
+        card.append(image, info);
+        card.style.display = "block";
+        if (chartId === "mixed-chart" && event.event &&
+            Number.isFinite(event.event.clientX) && Number.isFinite(event.event.clientY)) {
+            const pointer = event.event;
+            const containerRect = container.getBoundingClientRect();
+            const width = card.offsetWidth || 220, height = card.offsetHeight || 220;
+            card.style.left = Math.max(5, Math.min(pointer.clientX - containerRect.left + 14, container.clientWidth - width - 5)) + "px";
+            card.style.top = Math.max(5, Math.min(pointer.clientY - containerRect.top + 14, container.clientHeight - height - 5)) + "px";
+            return;
+        }
+        const xAxis = point.xaxis || chart._fullLayout?.xaxis, yAxis = point.yaxis || chart._fullLayout?.yaxis;
+        if (!xAxis || !yAxis) return;
+        const subplotAxes = Boolean(point.xaxis && point.yaxis && (chartId === "pairplot-chart" || chartId.startsWith("facet-chart-")));
+        const px = xAxis.l2p(point.x) + (subplotAxes ? (xAxis._offset || 0) : chart._fullLayout.margin.l);
+        const py = yAxis.l2p(point.y) + (subplotAxes ? (yAxis._offset || 0) : chart._fullLayout.margin.t);
         const chartRect = chart.getBoundingClientRect();
         const containerRect = container.getBoundingClientRect();
-
-        const offsetX = chartRect.left - containerRect.left;
-        const offsetY = chartRect.top - containerRect.top;
-
-        const cardWidth = card.offsetWidth;
-        const cardHeight = card.offsetHeight;
-
-        let left = offsetX + x + 15;
-        let top = offsetY + y - cardHeight / 2;
-
-        if (left + cardWidth > container.clientWidth) {
-            left = offsetX + x - cardWidth - 15;
-        }
-
-        if (top < 0) {
-            top = 5;
-        }
-
-        if (top + cardHeight > container.clientHeight) {
-            top = container.clientHeight - cardHeight - 5;
-        }
-
-        card.style.left = `${left}px`;
-        card.style.top = `${top}px`;
-        card.style.display = "block";
+        const leftOffset = chartRect.left - containerRect.left;
+        const topOffset = chartRect.top - containerRect.top;
+        const width = card.offsetWidth || 220, height = card.offsetHeight || 220;
+        let left = leftOffset + px + 14;
+        let top = topOffset + py - height / 2;
+        if (left + width > container.clientWidth) left = leftOffset + px - width - 14;
+        top = Math.max(5, Math.min(top, container.clientHeight - height - 5));
+        card.style.left = left + "px";
+        card.style.top = top + "px";
     });
-
-    chart.on("plotly_unhover", () => {
-        card.style.display = "none";
-    });
+    chart.on("plotly_unhover", () => { card.style.display = "none"; });
 }
 
 
@@ -1983,9 +2259,25 @@ function initializePokemonHover() {
 
 function resetFilters() {
 
-    document.getElementById("type-filter").value = "all";
-    document.getElementById("secondary-type-filter").value = "all";
-    document.getElementById("type-count-filter").value = "all";
+    document.getElementById("type-filter").value="all";
+    document.getElementById("secondary-type-filter").value="all";
+    syncTypeFilterSelectStyles();
+    document.querySelectorAll("#type-count-filter .filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
+    syncFilterChipGroup(document.getElementById("type-count-filter"));
+    ["evolution-stage-filter","legendary-filter","regional-form-filter","mega-filter"].forEach(id=>{
+        const root=document.getElementById(id);
+        root.querySelectorAll(".filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
+        syncFilterChipGroup(root);
+    });
+    document.getElementById("color-by").value="type";
+    scatterLayerMode = "points";
+    [["points", "points-layer-button"], ["centroids", "centroids-layer-button"]]
+        .forEach(([mode, id]) => {
+            const button = document.getElementById(id);
+            const active = mode === "points";
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", String(active));
+        });
 
     document.getElementById("min-total").value = 0;
     document.getElementById("min-total-value").textContent = "0";
@@ -1993,7 +2285,7 @@ function resetFilters() {
     document.getElementById("search").value = "";
 
     document.getElementById("x-axis").value = "Attack";
-    document.getElementById("y-axis").value = "Speed";
+    document.getElementById("y-axis").value = "Defense";
     isStandardizedView = false;
     document.getElementById("raw-view-button").classList.add("active");
     document.getElementById("raw-view-button").setAttribute("aria-pressed", "true");
