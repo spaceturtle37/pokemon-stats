@@ -145,7 +145,7 @@ function renderQuantitativeExplorer(data) {
             colorscale: [[0, "#152338"], [0.35, "#247c91"], [1, "#65d6d1"]],
             contours: { coloring: "fill", showlines: true },
             colorbar: { title: "Density", tickfont: { color: "#c5d0de" } },
-            hovertemplate: xName + ": %{x:.1f}<br>" + yName + ": %{y:.1f}<br>Density: %{z}<extra></extra>"
+            hovertemplate: xName + ": %{x:.0f}<br>" + yName + ": %{y:.0f}<br>Density: %{z}<extra></extra>"
         });
         caption = "Smoothed 2D density contours show where Pokémon are concentrated. This is useful when individual scatter points overlap heavily.";
         title = "2D Density: " + yName + " vs " + xName;
@@ -215,12 +215,12 @@ function renderQuantitativeExplorer(data) {
                 x: xs, y: ys, text: hoverNames,
                 customdata: points.map((p, i) => [p.x, p.y, p.pokemon.type_1, p.pokemon.type_2, p.pokemon.total, p.pokemon.hp, p.pokemon.attack, p.pokemon.defense, p.pokemon.sp_atk, p.pokemon.sp_def, p.pokemon.speed, p.pokemon.image_url || (p.pokemon.image_file_path ? "../" + p.pokemon.image_file_path : ""), p.pokemon.pokedex_number, pokemonRowIds?.get?.(p.pokemon) ?? -1]),
                 marker: { ...residualMarker },
-                hovertemplate: "%{text}<br>" + xName + ": %{x:.2f}<br>" + yName + ": %{y:.2f}<extra></extra>"
+                hovertemplate: "%{text}<br>" + xName + ": %{x:.0f}<br>" + yName + ": %{y:.0f}<extra></extra>"
             },
             {
                 type: "scatter", mode: "lines", name: "Linear fit",
                 x: lineX, y: lineY, line: { color: "#f5d66f", width: 2.5 },
-                hovertemplate: "Fitted " + yName + ": %{y:.2f}<extra></extra>"
+                hovertemplate: "Fitted " + yName + ": %{y:.0f}<extra></extra>"
             }
         ];
         if (showResidualSegments) topTraces.push({
@@ -234,7 +234,7 @@ function renderQuantitativeExplorer(data) {
                 x: xs, y: residuals, text: hoverNames,
                 customdata: points.map((p, i) => [p.x, p.y, fitted[i], p.pokemon.type_1, p.pokemon.type_2, p.pokemon.total, p.pokemon.hp, p.pokemon.attack, p.pokemon.defense, p.pokemon.sp_atk, p.pokemon.sp_def, p.pokemon.speed, p.pokemon.image_url || (p.pokemon.image_file_path ? "../" + p.pokemon.image_file_path : ""), p.pokemon.pokedex_number, pokemonRowIds?.get?.(p.pokemon) ?? -1]),
                 marker: { ...residualMarker },
-                hovertemplate: "%{text}<br>" + xName + ": %{x:.2f}<br>Fitted " + yName + ": %{customdata[2]:.2f}<br>Residual: %{y:.2f}<extra></extra>"
+                hovertemplate: "%{text}<br>" + xName + ": %{x:.0f}<br>Fitted " + yName + ": %{customdata[2]:.0f}<br>Residual: %{y:.2f}<extra></extra>"
             },
             {
                 type: "scatter", mode: "lines", name: "Zero residual",
@@ -277,7 +277,7 @@ function renderQuantitativeExplorer(data) {
             type: "scatter", mode: "markers", name: "Pokémon",
             x: xs, y: ys, text: points.map(p => p.name),
             marker: { color: points.map(p => palettes?.types?.[p.pokemon.type_1] || "#65d6d1"), size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } },
-            hovertemplate: "%{text}<br>" + xName + ": %{x}<br>" + yName + ": %{y}<extra></extra>"
+            hovertemplate: "%{text}<br>" + xName + ": %{x:.0f}<br>" + yName + ": %{y:.0f}<extra></extra>"
         });
         title = yName + " vs " + xName;
         caption = "Each point is one Pokémon. This view is useful for inspecting the relationship, clusters, outliers, and possible nonlinear patterns.";
@@ -565,14 +565,19 @@ function renderSingleVariableExplorer(data) {
                 item.pokemon.type_1,item.pokemon.type_2,item.pokemon.total,item.pokemon.hp,item.pokemon.attack,item.pokemon.defense,
                 item.pokemon.sp_atk,item.pokemon.sp_def,item.pokemon.speed,item.pokemon.image_url||(item.pokemon.image_file_path?"../"+item.pokemon.image_file_path:""),
                 item.pokemon.pokedex_number,pokemonRowIds?.get?.(item.pokemon)??-1]),
-            marker:{size:stat === "Total" ? dotMarkerSize : 10,symbol:stat === "Total" ? "circle" : "line-ew",opacity:0.9,line:{color:"#0c1422",width:stat === "Total" ? 0.45 : 1}},hoverinfo:"none"};
+            marker:{size:stat === "Total" ? dotMarkerSize : 10,symbol:stat === "Total" ? "circle" : "line-ew",opacity:0.9,line:{color:"#0c1422",width:stat === "Total" ? 0.45 : 1}},hoverinfo:"none",showlegend:false};
         if(isQuantitativeColorMode(colorMode)){
             trace.marker.color=points.map(p=>p.item.colorValue);trace.marker.cmin=colorScale.min;trace.marker.cmax=colorScale.max;
             trace.marker.colorscale=CONTINUOUS_COLOR_SCALE;trace.marker.showscale=true;trace.marker.colorbar=quantitativeColorbar(colorMode);
         }else trace.marker.color=getCategoryColor(category,colorMode,colorMap);
         dotTraces.push(trace);
     }
-    const dotPromise=Plotly.react(dot,[...dotTraces,...referenceLines(maxStack,false)],{
+    const dotLegendTraces = isQuantitativeColorMode(colorMode) ? [] : [...dotGroups.keys()].map(category => ({
+        type:"scatter",mode:"markers",name:category,x:[0],y:[0],visible:"legendonly",
+        marker:{color:getCategoryColor(category,colorMode,colorMap),size:8,symbol:"circle"},
+        showlegend:true,hoverinfo:"skip"
+    }));
+    const dotPromise=Plotly.react(dot,[...dotTraces,...dotLegendTraces,...referenceLines(maxStack,false)],{
         ...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:isStandardizedView?".2f":"d"},
         yaxis:{
             title:"Pokémon count",visible:true,showgrid:true,gridcolor:"#29394f",zeroline:false,
@@ -580,7 +585,7 @@ function renderSingleVariableExplorer(data) {
             tickvals:Array.from({length:Math.floor(maxStack/5)+1},(_,i)=>i*5),
             ticktext:Array.from({length:Math.floor(maxStack/5)+1},(_,i)=>i*5).map(v=>v%10===0?String(v):"")
         },
-        showlegend:true,legend:{orientation:"h",y:-0.28,font:{size:9}}
+        showlegend:!isQuantitativeColorMode(colorMode),legend:{orientation:"h",y:-0.28,font:{size:9}}
     },config);
     Promise.all([histPromise,dotPromise]).then(()=>{
         initializePokemonHoverForChart("single-dotplot-chart");
@@ -817,7 +822,7 @@ function renderCategoricalExplorer(data) {
                     type: "box", name: value, x: Array(ys.length).fill(value), y: ys,
                     boxpoints: "outliers", customdata: group.map(p => [Number(p[statField]), value, p.type_1, p.type_2, p.total, p.hp, p.attack, p.defense, p.sp_atk, p.sp_def, p.speed, p.image_url || (p.image_file_path ? "../" + p.image_file_path : ""), p.pokedex_number, pokemonRowIds?.get?.(p) ?? -1]), marker: { color: colors.get(value), size: 4 },
                     line: { color: colors.get(value) }, fillcolor: colors.get(value) + "44",
-                    hovertemplate: (xKey === "type_1" || xKey === "type_2" ? categoricalTypeBadgeHTML(value) : "%{x}") + "<br>" + categoricalStatLabel(statKey) + ": %{y:.1f}<extra></extra>"
+                    hovertemplate: (xKey === "type_1" || xKey === "type_2" ? categoricalTypeBadgeHTML(value) : "%{x}") + "<br>" + categoricalStatLabel(statKey) + ": %{y:.0f}<extra></extra>"
                 });
             });
             title.textContent = categoricalStatLabel(statKey) + " Distribution by " + xLabel;
@@ -1204,8 +1209,11 @@ function renderPairplot(data) {
         const raw=span/5,power=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/power;
         const step=(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*power;
         const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;
+        const binSize=isStandardizedView?0.25:10;
+        const histogramStart=Math.floor(min/binSize)*binSize;
+        const histogramEnd=Math.ceil(max/binSize)*binSize+binSize;
         const ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>Number((lo+i*step).toPrecision(8)));
-        return {range:[lo,hi],tickvals:ticks,ticktext:ticks.map(v=>Number(v.toFixed(2)).toString()),dtick:step};
+        return {range:[Math.min(lo,histogramStart),Math.max(hi,histogramEnd)],tickvals:ticks,ticktext:ticks.map(v=>Number(v.toFixed(2)).toString()),dtick:step};
     });
     renderExplorerColorLegend("pairplot-color-legend",valid,colorMode,primary,secondary);
     document.getElementById("pairplot-population").textContent=valid.length.toLocaleString()+" Pokémon";
@@ -1233,14 +1241,17 @@ function renderPairplot(data) {
             const diagonal=row===col;
             if(diagonal){
                 const vals=valid.map(p=>getExplorerStatValue(p,stats[col]));
-                const lo=Math.min(...vals),hi=Math.max(...vals),width=(hi-lo||1)/18;
-                const binCounts=Array(18).fill(0);
-                vals.forEach(v=>binCounts[Math.min(17,Math.max(0,Math.floor((v-lo)/width)))]++);
-                const binCenters=binCounts.map((_,i)=>lo+(i+0.5)*width);
-                const binMeta=binCounts.map((amount,i)=>[lo+i*width,lo+(i+1)*width,amount]);
-                traces.push({type:"bar",x:binCenters,y:binCounts,width:width*.94,customdata:binMeta,
+                const lo=Math.min(...vals),hi=Math.max(...vals),binSize=isStandardizedView?0.25:10;
+                const binStart=Math.floor(lo/binSize)*binSize;
+                const binEnd=Math.ceil(hi/binSize)*binSize+binSize;
+                const binCount=Math.max(1,Math.ceil((binEnd-binStart)/binSize));
+                const binCounts=Array(binCount).fill(0);
+                vals.forEach(v=>binCounts[Math.min(binCount-1,Math.max(0,Math.floor((v-binStart)/binSize)))]++);
+                const binCenters=binCounts.map((_,i)=>binStart+(i+0.5)*binSize);
+                const binMeta=binCounts.map((amount,i)=>[binStart+i*binSize,binStart+(i+1)*binSize,amount]);
+                traces.push({type:"bar",x:binCenters,y:binCounts,width:binSize*.94,customdata:binMeta,
                     marker:{color:"#65d6d1",line:{color:"#0c1422",width:.5}},opacity:.82,xaxis:xRef,yaxis:yRef,
-                    hovertemplate:stats[col]+": [%{customdata[0]:.1f}, %{customdata[1]:.1f}]<br>Pokémon: %{customdata[2]}<extra></extra>"});
+                    hovertemplate:stats[col]+": [%{customdata[0]:"+(isStandardizedView?".2f":".0f")+"}, %{customdata[1]:"+(isStandardizedView?".2f":".0f")+"}]<br>Pokémon: %{customdata[2]}<extra></extra>"});
             }else{
                 traces.push({type:"scatter",mode:"markers",x:valid.map(p=>getExplorerStatValue(p,stats[col])),y:valid.map(p=>getExplorerStatValue(p,stats[row])),
                     text:valid.map(p=>p.name||"Pokémon"),

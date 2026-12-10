@@ -1534,6 +1534,7 @@ function renderPokemonTypeLegend(visualData, selectedPrimary, selectedSecondary)
 // =========================================
 
 function createPokemonTraces(visualData, xStat, yStat, statistics, standardized) {
+    const hoverCoordinateFormat = standardized ? ".2f" : ".0f";
     const primary = document.getElementById("type-filter").value;
     const secondary = document.getElementById("secondary-type-filter").value;
     const mode = document.getElementById("color-by").value;
@@ -1576,7 +1577,7 @@ function createPokemonTraces(visualData, xStat, yStat, statistics, standardized)
                 colorscale: CONTINUOUS_COLOR_SCALE, showscale: true, colorbar: quantitativeColorbar(mode),
                 line: {color: "#ffffff", width: 1.5}},
             text: [`Overall mean (n = ${points.length})`],
-            hovertemplate: "%{text}<br>%{x:.1f}, %{y:.1f}<extra></extra>"
+            hovertemplate: `%{text}<br>%{x:${hoverCoordinateFormat}}, %{y:${hoverCoordinateFormat}}<extra></extra>`
         }];
     }
     const categoryColors = getCategoryColorMap(mode, primary, secondary);
@@ -1654,7 +1655,7 @@ function createPokemonTraces(visualData, xStat, yStat, statistics, standardized)
                 showlegend: false,
                 marker: {color, size: 17, symbol: "diamond", line: {color: "#ffffff", width: 1.5}},
                 text: [`${category} mean (n = ${points.length})`],
-                hovertemplate: "%{text}<br>%{x:.1f}, %{y:.1f}<extra></extra>"
+                hovertemplate: `%{text}<br>%{x:${hoverCoordinateFormat}}, %{y:${hoverCoordinateFormat}}<extra></extra>`
             });
         }
     }
@@ -2220,19 +2221,20 @@ function initializePokemonHoverForChart(chartId) {
             typeRow.appendChild(badge);
         });
         const coordinate = document.createElement("p");
+        const statDigits = isStandardizedView ? 2 : 0;
         if (chartId === "single-dotplot-chart") {
             const stat = document.getElementById("single-variable-stat")?.value || "Stat";
-            coordinate.textContent = stat + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(2);
+            coordinate.textContent = stat + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(statDigits);
         } else if (chartId === "pairplot-chart" || chartId.startsWith("facet-chart-")) {
-            coordinate.textContent = custom[0] + ": " + Number(custom[2]).toFixed(2) + "\n" + custom[1] + ": " + Number(custom[3]).toFixed(2);
+            coordinate.textContent = custom[0] + ": " + Number(custom[2]).toFixed(statDigits) + "\n" + custom[1] + ": " + Number(custom[3]).toFixed(statDigits);
             coordinate.style.whiteSpace = "pre-line";
         } else if (chartId === "mixed-chart") {
-            coordinate.textContent = (document.getElementById("mixed-y")?.value.replace("stat:", "") || "Stat") + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(2);
+            coordinate.textContent = (document.getElementById("mixed-y")?.value.replace("stat:", "") || "Stat") + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(statDigits);
         } else {
             const xLabel = document.getElementById("x-axis")?.value || "X";
             const yLabel = chartId === "residual-vs-x-chart" ? "Residual" : (document.getElementById("y-axis")?.value || "Y");
-            const displayX = Number(point.x).toFixed(2);
-            const displayY = Number(point.y).toFixed(2);
+            const displayX = Number(point.x).toFixed(chartId === "residual-vs-x-chart" ? 0 : statDigits);
+            const displayY = Number(point.y).toFixed(chartId === "residual-vs-x-chart" ? 2 : statDigits);
             coordinate.textContent = xLabel + ": " + displayX + "\n" + yLabel + ": " + displayY;
             coordinate.style.whiteSpace = "pre-line";
         }
