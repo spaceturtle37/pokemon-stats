@@ -1598,7 +1598,7 @@ footer {
 
 /* Single-variable layout: P-P and Q-Q above the longer histogram and dotplot. */
 .single-variable-charts {
-    grid-template-areas: "pp qq" "hist dot";
+    grid-template-areas: "dot pp" "hist qq";
 }
 .single-variable-charts .categorical-chart-panel:nth-child(1) { grid-area: hist; }
 .single-variable-charts .categorical-chart-panel:nth-child(2) { grid-area: dot; }
