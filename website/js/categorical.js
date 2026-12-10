@@ -1200,7 +1200,7 @@ function renderPairplot(data) {
     const traces=[],layout={
         paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,0.25)",
         font:{family:"Manrope, sans-serif",color:"#c5d0de",size:9},
-        margin:{l:58,r:quantitative?88:22,t:22,b:55},showlegend:false,dragmode:"select",
+        margin:{l:82,r:quantitative?112:82,t:48,b:72},showlegend:false,dragmode:"select",
         hoverlabel:{bgcolor:"#152338",bordercolor:"#65d6d1",font:{color:"#f1f5fb"}},
         grid:{rows:6,columns:6,pattern:"independent",roworder:"top to bottom"}
     };
@@ -1238,9 +1238,17 @@ function renderPairplot(data) {
             if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*6+(row===0?2:1));
             if(!diagonal){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;}
             if(row===0||row===5)xAxis.title={text:stats[col],font:{size:9}};
-            if((col===0||col===5)&&!diagonal)yAxis.title={text:stats[row],font:{size:9}};
+
             layout[xKey]=xAxis;layout[yKey]=yAxis;
         }
+    }
+    layout.annotations=[];
+    for(let row=0;row<6;row++){
+        const center=1-(row+0.5)/6;
+        layout.annotations.push(
+            {text:stats[row],xref:"paper",yref:"paper",x:-0.035,y:center,textangle:-90,showarrow:false,xanchor:"center",yanchor:"middle",font:{size:9,color:"#c5d0de"}},
+            {text:stats[row],xref:"paper",yref:"paper",x:1.035,y:center,textangle:90,showarrow:false,xanchor:"center",yanchor:"middle",font:{size:9,color:"#c5d0de"}}
+        );
     }
     Plotly.react(chart,traces,layout,{responsive:true,displaylogo:false,modeBarButtonsToAdd:["select2d","lasso2d"]})
         .then(()=>initializePokemonHoverForChart("pairplot-chart"));
