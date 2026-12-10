@@ -1212,7 +1212,7 @@ function renderPairplot(data) {
                 showticklabels:col===0&&!diagonal,tickfont:{size:8},automargin:false};
             if(row>0)xAxis.matches=axisRef("x",col+1);
             if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*6+(row===0?2:1));
-            if(!diagonal){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;yAxis.scaleanchor=xRef;yAxis.scaleratio=1;yAxis.constrain="domain";}
+            if(!diagonal){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;}
             if(row===5)xAxis.title={text:stats[col],font:{size:9}};
             if(col===0&&!diagonal)yAxis.title={text:stats[row],font:{size:9}};
             layout[xKey]=xAxis;layout[yKey]=yAxis;
