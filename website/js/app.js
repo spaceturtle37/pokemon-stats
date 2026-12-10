@@ -209,6 +209,13 @@ function initializeDashboard() {
     document.getElementById("standard-view-button").addEventListener("click", () => {
         setDisplayMode(true);
     });
+    [
+        ["mixed-raw-view-button", false], ["mixed-z-view-button", true],
+        ["facet-raw-view-button", false], ["facet-z-view-button", true],
+        ["pairplot-raw-view-button", false], ["pairplot-z-view-button", true]
+    ].forEach(([id, standardized]) => {
+        document.getElementById(id)?.addEventListener("click", () => setDisplayMode(standardized));
+    });
 
     document.getElementById("points-layer-button").addEventListener("click", () => {
         setScatterLayerMode("points");
@@ -234,10 +241,24 @@ function setDisplayMode(standardized) {
     if (isStandardizedView === standardized) return;
     isStandardizedView = standardized;
 
-    document.getElementById("raw-view-button").classList.toggle("active", !standardized);
-    document.getElementById("raw-view-button").setAttribute("aria-pressed", String(!standardized));
-    document.getElementById("standard-view-button").classList.toggle("active", standardized);
-    document.getElementById("standard-view-button").setAttribute("aria-pressed", String(standardized));
+    [
+        ["raw-view-button", "standard-view-button"],
+        ["single-raw-view-button", "single-z-view-button"],
+        ["mixed-raw-view-button", "mixed-z-view-button"],
+        ["facet-raw-view-button", "facet-z-view-button"],
+        ["pairplot-raw-view-button", "pairplot-z-view-button"]
+    ].forEach(([rawId, zId]) => {
+        const rawButton = document.getElementById(rawId);
+        const zButton = document.getElementById(zId);
+        if (rawButton) {
+            rawButton.classList.toggle("active", !standardized);
+            rawButton.setAttribute("aria-pressed", String(!standardized));
+        }
+        if (zButton) {
+            zButton.classList.toggle("active", standardized);
+            zButton.setAttribute("aria-pressed", String(standardized));
+        }
+    });
     document.getElementById("view-description").textContent = standardized
         ? "Z-scores relative to the selected standardization reference"
         : "Original Pokémon base-stat values";
@@ -1953,9 +1974,6 @@ function updateChart() {
 
     const visualData = getFilteredPokemon();
     const analysisData = getAnalysisPokemon(visualData);
-    if (typeof updateCategoricalExplorer === "function") {
-        updateCategoricalExplorer(analysisData);
-    }
     const fractionLabel = document.getElementById("population-fraction");
     if (fractionLabel) {
         fractionLabel.textContent = `${analysisData.length.toLocaleString()} / ${pokemonData.length.toLocaleString()} Pokémon`;
@@ -1982,6 +2000,9 @@ function updateChart() {
         };
     }
 
+    if (typeof updateCategoricalExplorer === "function") {
+        updateCategoricalExplorer(analysisData);
+    }
     const statistics = standardizationReference;
     const analysisMeans = statistics;
     const pca6 = calculateGlobalPCA(analysisData, statistics);
@@ -2176,7 +2197,7 @@ function initializePokemonHoverForChart(chartId) {
         // Every individual-point trace stores the standard Pokémon metadata
         // tuple at the end of customdata; chart-specific coordinates precede it.
         const pokemon = custom.slice(-12);
-        const [type1, type2, total] = pokemon;
+        const [type1, type2] = pokemon;
         const imageUrl = pokemon[9];
         const dexNumber = pokemon[10];
         card.replaceChildren();
@@ -2198,17 +2219,15 @@ function initializePokemonHoverForChart(chartId) {
             badge.style.backgroundColor = palettes?.types?.[type] || "#777777";
             typeRow.appendChild(badge);
         });
-        const totalLine = document.createElement("p");
-        totalLine.textContent = "Total Stats: " + (total ?? "—");
         const coordinate = document.createElement("p");
         if (chartId === "single-dotplot-chart") {
             const stat = document.getElementById("single-variable-stat")?.value || "Stat";
-            coordinate.textContent = stat + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(2) + " · Interval: [" + Number(custom[1]).toFixed(2) + ", " + Number(custom[2]).toFixed(2) + "]";
+            coordinate.textContent = stat + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(2);
         } else if (chartId === "pairplot-chart" || chartId.startsWith("facet-chart-")) {
             coordinate.textContent = custom[0] + ": " + Number(custom[2]).toFixed(2) + "\n" + custom[1] + ": " + Number(custom[3]).toFixed(2);
             coordinate.style.whiteSpace = "pre-line";
         } else if (chartId === "mixed-chart") {
-            coordinate.textContent = String(custom[1]) + " · " + (document.getElementById("mixed-y")?.value.replace("stat:", "") || "Stat") + ": " + custom[0];
+            coordinate.textContent = (document.getElementById("mixed-y")?.value.replace("stat:", "") || "Stat") + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(2);
         } else {
             const xLabel = document.getElementById("x-axis")?.value || "X";
             const yLabel = chartId === "residual-vs-x-chart" ? "Residual" : (document.getElementById("y-axis")?.value || "Y");
@@ -2218,9 +2237,7 @@ function initializePokemonHoverForChart(chartId) {
             coordinate.style.whiteSpace = "pre-line";
         }
         const isTwoQuantitativeHover = chartId === "raw-scatter" || chartId === "residual-vs-x-chart";
-        info.append(heading, number, typeRow);
-        if (!isTwoQuantitativeHover) info.append(totalLine);
-        info.append(coordinate);
+        info.append(heading, number, typeRow, coordinate);
         card.append(image, info);
         card.style.display = "block";
         if (chartId === "mixed-chart" && event.event &&
