@@ -1634,14 +1634,14 @@ footer {
 .facet-panel .facet-count { color: var(--soft); font-size: 9px; }
 .facet-chart { height: 275px; min-width: 0; }
 .pairplot-controls { grid-template-columns: minmax(220px,1fr) auto; align-items: end; }
-.pairplot-chart { width: 100%; height: 900px; min-width: 0; }
+.pairplot-chart { width: 100%; height: auto; aspect-ratio: 1 / 1; min-height: 900px; min-width: 0; }
 @media (max-width: 1000px) {
     .facet-grid-panels { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .advanced-plot-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    .pairplot-chart { height: 760px; }
+    .pairplot-chart { height: auto; min-height: 760px; aspect-ratio: 1 / 1; }
 }
 @media (max-width: 650px) {
     .facet-grid-panels { grid-template-columns: 1fr; }
     .advanced-plot-controls, .pairplot-controls { grid-template-columns: 1fr; }
-    .pairplot-chart { height: 620px; }
+    .pairplot-chart { height: 620px; min-height: 0; aspect-ratio: auto; }
 }
