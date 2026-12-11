@@ -1681,3 +1681,26 @@ footer {
 #evolution-form-filter .filter-chip:nth-child(4) { --chip-hue:285; }
 #evolution-form-filter .filter-chip:nth-child(5) { --chip-hue:190; }
 #evolution-form-filter .filter-chip:nth-child(6) { --chip-hue:25; }
+
+/* Keep the evolution-stage groups in one vertical stack. */
+#evolution-stage-filter {
+    display:flex !important;
+    flex-direction:column !important;
+    flex-wrap:nowrap !important;
+    align-items:stretch !important;
+    width:100%;
+    gap:12px;
+}
+#evolution-stage-filter .stage-pyramid-row {
+    display:flex;
+    flex:0 0 100%;
+    width:100%;
+    flex-direction:column;
+    align-items:center;
+}
+#evolution-stage-filter .stage-pyramid-buttons {
+    display:flex;
+    flex-direction:row;
+    justify-content:center;
+    width:100%;
+}
