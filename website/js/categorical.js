@@ -565,7 +565,7 @@ function renderSingleVariableExplorer(data) {
                 item.pokemon.type_1,item.pokemon.type_2,item.pokemon.total,item.pokemon.hp,item.pokemon.attack,item.pokemon.defense,
                 item.pokemon.sp_atk,item.pokemon.sp_def,item.pokemon.speed,item.pokemon.image_url||(item.pokemon.image_file_path?"../"+item.pokemon.image_file_path:""),
                 item.pokemon.pokedex_number,pokemonRowIds?.get?.(item.pokemon)??-1]),
-            marker:{size:stat === "Total" ? dotMarkerSize : 10,symbol:stat === "Total" ? "circle" : "line-ew",opacity:0.9,line:{color:"#0c1422",width:stat === "Total" ? 0.45 : 1}},hoverinfo:"none",showlegend:false};
+            marker:{size:isStandardizedView ? 12 : (stat === "Total" ? dotMarkerSize : 10),symbol:"circle",opacity:0.9,line:{color:"#0c1422",width:0.45}},hoverinfo:"none",showlegend:false};
         if(isQuantitativeColorMode(colorMode)){
             trace.marker.color=points.map(p=>p.item.colorValue);trace.marker.cmin=colorScale.min;trace.marker.cmax=colorScale.max;
             trace.marker.colorscale=CONTINUOUS_COLOR_SCALE;trace.marker.showscale=true;trace.marker.colorbar=quantitativeColorbar(colorMode);
