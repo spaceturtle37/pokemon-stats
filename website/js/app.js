@@ -96,15 +96,7 @@ let standardizationReferenceInfo = {
 // STAT DEFINITIONS
 // =========================================
 
-const STAT_FIELDS = {
-    "Total": "total",
-    "HP": "hp",
-    "Attack": "attack",
-    "Defense": "defense",
-    "Sp. Atk": "sp_atk",
-    "Sp. Def": "sp_def",
-    "Speed": "speed"
-};
+const STAT_FIELDS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS };
 
 const STAT_COLUMNS = Object.keys(STAT_FIELDS);
 const STAT_DISPLAY_LABELS = { Total: "Total Stats" };
@@ -112,7 +104,7 @@ function statDisplayLabel(stat) { return STAT_DISPLAY_LABELS[stat] || stat; }
 
 // Total is derived from the six base stats.
 // PCA itself uses only these six features.
-const PCA_FEATURES = STAT_COLUMNS.slice(1);
+const PCA_FEATURES = Object.keys(BASE_STAT_FIELDS).filter(stat => stat !== "Total");
 
 const PC_COLORS = [
     "#F59E0B",
@@ -147,6 +139,8 @@ async function loadDashboardData() {
             colorsResponse.json()
         ]);
 
+        populateCalculatedPokemonStats(pokemonData);
+
         pokemonData.forEach((pokemon, index) => {
             pokemonRowIds.set(pokemon, index);
         });
@@ -173,8 +167,8 @@ async function loadDashboardData() {
 
 function initializeDashboard() {
 
-    populateSelect("x-axis", STAT_COLUMNS);
-    populateSelect("y-axis", STAT_COLUMNS);
+    addQuantitativeStatOptions(document.getElementById("x-axis"));
+    addQuantitativeStatOptions(document.getElementById("y-axis"));
 
     document.getElementById("x-axis").value = "Attack";
     document.getElementById("y-axis").value = "Defense";
