@@ -126,6 +126,8 @@ def main():
                 "number_of_stages": number_of_stages,
                 "stage": stage,
                 "is_last_stage": stage == number_of_stages,
+                "evolution_categories": pokemon["evolution_categories"],
+                "evolution_triggers": pokemon["evolution_triggers"],
             }
 
         if index % 50 == 0:
