@@ -45,6 +45,46 @@ let renderGeneration = 0;
 let isStandardizedView = false;
 let scatterLayerMode = "points";
 let referencePopulationMode = "full";
+let activeExplorerPage = "single-variable-explorer";
+
+const EXPLORER_PAGE_IDS = new Set([
+    "single-variable-explorer",
+    "single-categorical-explorer",
+    "quantitative-explorer",
+    "categorical-explorer",
+    "mixed-explorer",
+    "facetgrid",
+    "pairplot"
+]);
+
+function initializeExplorerNavigation() {
+    const applyPage = (shouldRender = true) => {
+        const requested = window.location.hash.slice(1);
+        activeExplorerPage = EXPLORER_PAGE_IDS.has(requested)
+            ? requested
+            : "single-variable-explorer";
+
+        document.querySelectorAll(".analysis-content > section[id]").forEach(section => {
+            section.hidden = section.id !== activeExplorerPage;
+        });
+        document.querySelectorAll(".topbar nav a").forEach(link => {
+            if (link.hash.slice(1) === activeExplorerPage) {
+                link.setAttribute("aria-current", "page");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+
+        if (!window.location.hash) {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search + "#" + activeExplorerPage);
+        }
+        if (shouldRender) updateChart();
+    };
+
+    window.addEventListener("hashchange", () => applyPage(true));
+    applyPage(false);
+}
+
 let standardizationReference = null;
 let standardizationReferenceInfo = {
     label: "Full dataset",
@@ -231,6 +271,7 @@ function initializeDashboard() {
     };
 
     initializeCategoricalExplorer();
+    initializeExplorerNavigation();
     lastFilterSnapshot = captureFilterSnapshot();
     updateFilterHistoryButtons();
     updateChart();
@@ -2001,9 +2042,14 @@ function updateChart() {
         };
     }
 
-    if (typeof updateCategoricalExplorer === "function") {
-        updateCategoricalExplorer(analysisData);
+    if (activeExplorerPage !== "quantitative-explorer") {
+        if (typeof updateCategoricalExplorer === "function") {
+            updateCategoricalExplorer(analysisData, activeExplorerPage);
+        }
+        suppressSelectionEvents = false;
+        return;
     }
+
     const statistics = standardizationReference;
     const analysisMeans = statistics;
     const pca6 = calculateGlobalPCA(analysisData, statistics);
