@@ -733,13 +733,18 @@ function getFilteredPokemon() {
         const matchesLegendary=legendaryModes.length===0||legendaryModes.includes(legendaryCategory);
         const form=String(pokemon.regional_form||"").trim().toLowerCase();
         const matchesRegionalForm=regionalForms.length===0||regionalForms.includes(form||"none");
-        const evolutionCategories = (pokemon.evolution_categories || ["Unknown"]).map(value => {
+        const storedEvolutionCategories = pokemon.evolution_categories || ["Unknown"];
+        const evolutionCategories = [...storedEvolutionCategories].map(value => {
             const normalized = String(value).trim().toLowerCase();
             if (normalized === "level up") return "level-up";
             if (normalized === "special evolution") return "special-evolution";
             if (normalized === "no evolution") return "no-evolution";
             return normalized.replace(/\\s+/g, "-");
         });
+        if (pokemon.is_mega === true && !evolutionCategories.includes("mega")) evolutionCategories.push("mega");
+        const formName = String(pokemon.form || "").toLowerCase();
+        if ((formName.includes("gmax") || formName.includes("gigantamax")) &&
+            !evolutionCategories.includes("gigantamax")) evolutionCategories.push("gigantamax");
         const matchesEvolutionForm = evolutionForms.length === 0 ||
             evolutionForms.some(category => evolutionCategories.includes(category));
 
