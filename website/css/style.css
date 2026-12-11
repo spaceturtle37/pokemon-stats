@@ -1663,3 +1663,13 @@ footer {
 .pairplot-chart { min-height:900px; }
 @media (max-width:1000px) { .pairplot-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:650px) { .pairplot-controls { grid-template-columns:1fr; } }
+
+/* Evolution-stage controls arranged as a three-level pyramid. */
+#evolution-stage-filter { display:flex; flex-direction:column; align-items:center; gap:9px; }
+.stage-pyramid-row { width:100%; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.stage-pyramid-label { color:var(--soft); font-size:9px; font-weight:700; letter-spacing:.25px; }
+.stage-pyramid-buttons { display:flex; justify-content:center; gap:6px; }
+.stage-pyramid-buttons .filter-chip { min-width:66px; }
+.stage-pyramid-row:nth-child(1) .filter-chip { --chip-hue:205; }
+.stage-pyramid-row:nth-child(2) .filter-chip { --chip-hue:48; }
+.stage-pyramid-row:nth-child(3) .filter-chip { --chip-hue:135; }
