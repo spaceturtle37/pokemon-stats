@@ -34,17 +34,56 @@ def load_evolution_chains():
     return chains
 
 
-def process_chain(chain, stage, records):
-    """Record every Pokémon and its evolutionary stage."""
+def classify_evolution_details(details):
+    """Map PokeAPI evolution requirements into the Stat Lab filter groups."""
+
+    categories = set()
+    triggers = set()
+
+    special_conditions = (
+        "time_of_day", "min_happiness", "min_affection", "min_beauty",
+        "held_item", "party_species", "party_type", "trade_species",
+        "known_move", "known_move_type", "location", "needs_overworld_rain",
+        "turn_upside_down", "relative_physical_stats", "gender",
+        "min_steps", "min_damage", "overworld_weather",
+    )
+
+    for detail in details or []:
+        trigger = (detail.get("trigger") or {}).get("name", "")
+        if trigger:
+            triggers.add(trigger.replace("-", " ").title())
+
+        has_special_condition = any(
+            detail.get(field) not in (None, False, "", 0)
+            for field in special_conditions
+        )
+        if trigger == "level-up" and not has_special_condition:
+            categories.add("Level Up")
+        else:
+            categories.add("Special Evolution")
+
+    return sorted(categories or {"No Evolution"}), sorted(triggers)
+
+
+def process_chain(chain, stage, records, evolution_details=None):
+    """Record a Pokémon's stage and the method required to evolve into it."""
 
     name = chain["species"]["name"]
+    categories, triggers = classify_evolution_details(evolution_details or [])
 
     records[name] = {
         "stage": stage,
+        "evolution_categories": categories,
+        "evolution_triggers": triggers,
     }
 
     for evolution in chain["evolves_to"]:
-        process_chain(evolution, stage + 1, records)
+        process_chain(
+            evolution,
+            stage + 1,
+            records,
+            evolution.get("evolution_details", []),
+        )
 
 
 def get_max_stage(chain, stage=1):
@@ -74,7 +113,7 @@ def main():
 
         family_records = {}
 
-        process_chain(root, 1, family_records)
+        process_chain(root, 1, family_records, [])
 
         number_of_stages = get_max_stage(root)
 
