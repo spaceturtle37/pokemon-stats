@@ -1185,8 +1185,7 @@ function renderFacetGrid(data) {
         panel.className = "facet-panel";
         const heading = document.createElement("h3"); heading.textContent = category;
         const count = document.createElement("span"); count.className = "facet-count";
-        count.textContent = members.length.toLocaleString() + " Pokémon" + " · r = " +
-            (Number.isFinite(correlation) ? correlation.toFixed(3) : "—");
+        count.textContent = members.length.toLocaleString() + " Pokémon";
         const plot = document.createElement("div"); plot.className = "facet-chart"; plot.id = "facet-chart-" + index;
         panel.append(heading, count, plot); root.appendChild(panel);
         if (!members.length) return;
@@ -1206,6 +1205,8 @@ function renderFacetGrid(data) {
         const correlation = varianceX>0&&varianceY>0 ? covariance/Math.sqrt(varianceX*varianceY) : NaN;
         const slope = varianceX>0 ? covariance/varianceX : 0;
         const intercept = meanY-slope*meanX;
+        count.textContent = members.length.toLocaleString() + " Pokémon" + " · r = " +
+            (Number.isFinite(correlation) ? correlation.toFixed(3) : "—");
         const fitTrace = {type:"scatter",mode:"lines",x:[xMin,xMax],y:[intercept+slope*xMin,intercept+slope*xMax],
             line:{color:"#f5d66f",width:2,dash:"dash"},hoverinfo:"skip",showlegend:false};
         const trace = {type:"scatter",mode:"markers",x:memberX,y:memberY,
