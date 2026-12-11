@@ -139,17 +139,34 @@ def convert_pokemon(row):
 
 
 def main():
+    evolution_file = ROOT / "data" / "processed" / "pokemon_evolution.json"
+    if not evolution_file.is_file():
+        raise FileNotFoundError(
+            f"Missing evolution metadata: {evolution_file}. Run scripts/build_evolution_data.py first."
+        )
+    with evolution_file.open(encoding="utf-8") as file:
+        evolution_data = json.load(file)
+
     with INPUT_FILE.open(
         "r",
         encoding="utf-8-sig",
         newline="",
     ) as file:
         reader = csv.DictReader(file)
-
-        pokemon_data = [
-            convert_pokemon(row)
-            for row in reader
-        ]
+        pokemon_data = []
+        for row in reader:
+            pokemon = convert_pokemon(row)
+            species_key = pokemon.get("species") or pokemon.get("pokemon_id")
+            evolution = evolution_data.get(species_key, {})
+            categories = list(evolution.get("evolution_categories", []))
+            form_name = str(pokemon.get("form") or "").casefold()
+            if pokemon.get("is_mega"):
+                categories.append("Mega")
+            if "gigantamax" in form_name or "gmax" in form_name:
+                categories.append("Gigantamax")
+            pokemon["evolution_categories"] = sorted(set(categories or ["Unknown"]))
+            pokemon["evolution_triggers"] = evolution.get("evolution_triggers", [])
+            pokemon_data.append(pokemon)
 
     OUTPUT_FILE.parent.mkdir(
         parents=True,
