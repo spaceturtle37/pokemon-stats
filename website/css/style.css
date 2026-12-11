@@ -1673,3 +1673,11 @@ footer {
 .stage-pyramid-row:nth-child(1) .filter-chip { --chip-hue:205; }
 .stage-pyramid-row:nth-child(2) .filter-chip { --chip-hue:48; }
 .stage-pyramid-row:nth-child(3) .filter-chip { --chip-hue:135; }
+
+/* Evolution-form filter palette. */
+#evolution-form-filter .filter-chip:nth-child(1) { --chip-hue:48; }
+#evolution-form-filter .filter-chip:nth-child(2) { --chip-hue:205; }
+#evolution-form-filter .filter-chip:nth-child(3) { --chip-hue:135; }
+#evolution-form-filter .filter-chip:nth-child(4) { --chip-hue:285; }
+#evolution-form-filter .filter-chip:nth-child(5) { --chip-hue:190; }
+#evolution-form-filter .filter-chip:nth-child(6) { --chip-hue:25; }
