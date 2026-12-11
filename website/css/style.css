@@ -1656,3 +1656,10 @@ footer {
     border-bottom: 1px solid var(--cyan);
     padding-bottom: 4px;
 }
+
+/* Pairplot variable-set control and horizontal continuous color scale. */
+.pairplot-controls { grid-template-columns: minmax(170px,1fr) minmax(190px,1fr) minmax(220px,1.4fr) auto; }
+.pairplot-controls select { width:100%; }
+.pairplot-chart { min-height:900px; }
+@media (max-width:1000px) { .pairplot-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:650px) { .pairplot-controls { grid-template-columns:1fr; } }
