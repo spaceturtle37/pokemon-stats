@@ -139,17 +139,51 @@ def convert_pokemon(row):
 
 
 def main():
+    evolution_file = ROOT / "data" / "processed" / "pokemon_evolution.json"
+    if not evolution_file.is_file():
+        raise FileNotFoundError(
+            f"Missing evolution metadata: {evolution_file}. Run scripts/build_evolution_data.py first."
+        )
+    with evolution_file.open(encoding="utf-8") as file:
+        evolution_data = json.load(file)
+
+    if not evolution_data or not all(
+        "evolution_categories" in record and "evolution_triggers" in record
+        for record in evolution_data.values()
+    ):
+        raise RuntimeError(
+            "Evolution metadata is outdated. Run scripts/build_evolution_data.py "
+            "again before building website data."
+        )
+
     with INPUT_FILE.open(
         "r",
         encoding="utf-8-sig",
         newline="",
     ) as file:
         reader = csv.DictReader(file)
-
-        pokemon_data = [
-            convert_pokemon(row)
-            for row in reader
-        ]
+        pokemon_data = []
+        for row in reader:
+            pokemon = convert_pokemon(row)
+            species_key = str(
+                pokemon.get("species") or pokemon.get("pokemon_id") or ""
+            ).strip().casefold().replace(" ", "-")
+            evolution = evolution_data.get(species_key, {})
+            categories = list(evolution.get("evolution_categories", []))
+            form_name = " ".join([
+                str(pokemon.get("form") or ""),
+                str(pokemon.get("name") or ""),
+                str(pokemon.get("pokemon_id") or ""),
+            ]).casefold()
+            if pokemon.get("is_mega"):
+                categories = ["Mega"]
+            elif "gigantamax" in form_name or "gmax" in form_name:
+                categories = ["Gigantamax"]
+            pokemon["evolution_categories"] = sorted(set(categories or ["Unknown"]))
+            pokemon["evolution_triggers"] = evolution.get("evolution_triggers", [])
+            if not evolution:
+                pokemon["evolution_categories"] = ["Unknown"]
+            pokemon_data.append(pokemon)
 
     OUTPUT_FILE.parent.mkdir(
         parents=True,

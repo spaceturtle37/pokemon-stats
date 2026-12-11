@@ -18,10 +18,49 @@ const CATEGORICAL_FIELDS = {
     number_of_types: { label: "Number of Types", kind: "ordinal", order: [1, 2], get: p => p.number_of_types }
 };
 
-const CATEGORICAL_STATS = {
-    Total: "total", HP: "hp", Attack: "attack", Defense: "defense",
-    "Sp. Atk": "sp_atk", "Sp. Def": "sp_def", Speed: "speed"
-};
+const BASE_STAT_FIELDS = {"Total":"total","HP":"hp","Attack":"attack","Defense":"defense","Sp. Atk":"sp_atk","Sp. Def":"sp_def","Speed":"speed"};
+const CALCULATED_STAT_GROUPS = {"Combined Attributes":[["Total Attack","calc_total_attack"],["Total Defense","calc_total_defense"],["Offensive Pressure","calc_offensive_pressure"],["Defensive Bulk","calc_defensive_bulk"],["Physical Stats","calc_physical_stats"],["Special Stats","calc_special_stats"],["Vitality–Speed","calc_vitality_speed"]],"Specialization Differences":[["Attack − Defense","calc_attack_defense_diff"],["Sp. Atk − Sp. Def","calc_special_attack_defense_diff"],["Physical–Special Offense Differential","calc_physical_special_offense_diff"],["Physical–Special Defense Differential","calc_physical_special_defense_diff"],["Total Attack − Total Defense","calc_total_attack_defense_diff"],["Offensive Pressure − Defensive Bulk","calc_offense_defense_balance"]],"Balance Measures":[["Stat Range","calc_stat_range"],["Stat Standard Deviation","calc_stat_sd"],["Top Stat Gap","calc_top_stat_gap"],["Stat Half-IQR","calc_stat_half_iqr"],["Stat MAD","calc_stat_mad"],["Bottom Stat Gap","calc_bottom_stat_gap"]]};
+const CALCULATED_STAT_FIELDS = {"Total Attack":"calc_total_attack","Total Defense":"calc_total_defense","Offensive Pressure":"calc_offensive_pressure","Defensive Bulk":"calc_defensive_bulk","Physical Stats":"calc_physical_stats","Special Stats":"calc_special_stats","Vitality–Speed":"calc_vitality_speed","Attack − Defense":"calc_attack_defense_diff","Sp. Atk − Sp. Def":"calc_special_attack_defense_diff","Physical–Special Offense Differential":"calc_physical_special_offense_diff","Physical–Special Defense Differential":"calc_physical_special_defense_diff","Total Attack − Total Defense":"calc_total_attack_defense_diff","Offensive Pressure − Defensive Bulk":"calc_offense_defense_balance","Stat Range":"calc_stat_range","Stat Standard Deviation":"calc_stat_sd","Top Stat Gap":"calc_top_stat_gap","Stat Half-IQR":"calc_stat_half_iqr","Stat MAD":"calc_stat_mad","Bottom Stat Gap":"calc_bottom_stat_gap"};
+const CATEGORICAL_STATS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS };
+
+function calculatePokemonStatValues(pokemon) {
+    const values = [pokemon.hp, pokemon.attack, pokemon.defense, pokemon.sp_atk, pokemon.sp_def, pokemon.speed].map(Number);
+    if (!values.every(Number.isFinite)) return;
+    const [hp, attack, defense, spAtk, spDef, speed] = values;
+    const totalAttack = attack + spAtk, totalDefense = defense + spDef;
+    const offensivePressure = totalAttack + speed, defensiveBulk = hp + totalDefense;
+    const sorted = [...values].sort((a, b) => a - b);
+    const median = list => list.length % 2 ? list[(list.length - 1) / 2] : (list[list.length / 2 - 1] + list[list.length / 2]) / 2;
+    const quantile = (list, p) => { const pos = (list.length - 1) * p, lo = Math.floor(pos), hi = Math.ceil(pos); return list[lo] + (list[hi] - list[lo]) * (pos - lo); };
+    const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+    const mad = median(values.map(value => Math.abs(value - median(values))).sort((a, b) => a - b));
+    const descending = [...sorted].reverse();
+    Object.assign(pokemon, {
+        calc_total_attack: totalAttack, calc_total_defense: totalDefense,
+        calc_offensive_pressure: offensivePressure, calc_defensive_bulk: defensiveBulk,
+        calc_physical_stats: attack + defense, calc_special_stats: spAtk + spDef, calc_vitality_speed: hp + speed,
+        calc_attack_defense_diff: attack - defense, calc_special_attack_defense_diff: spAtk - spDef,
+        calc_physical_special_offense_diff: attack - spAtk, calc_physical_special_defense_diff: defense - spDef,
+        calc_total_attack_defense_diff: totalAttack - totalDefense,
+        calc_offense_defense_balance: offensivePressure - defensiveBulk,
+        calc_stat_range: sorted[5] - sorted[0],
+        calc_stat_sd: Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length),
+        calc_top_stat_gap: descending[0] - descending[1],
+        calc_stat_half_iqr: (quantile(sorted, 0.75) - quantile(sorted, 0.25)) / 2,
+        calc_stat_mad: mad, calc_bottom_stat_gap: sorted[1] - sorted[0]
+    });
+}
+function populateCalculatedPokemonStats(data) { data.forEach(calculatePokemonStatValues); }
+function addQuantitativeStatOptions(select, prefix = "") {
+    if (!select) return;
+    const appendGroup = (label, entries) => {
+        const group = document.createElement("optgroup"); group.label = label;
+        entries.forEach(([name]) => group.appendChild(new Option(categoricalStatLabel(name), prefix + name)));
+        select.appendChild(group);
+    };
+    appendGroup("Base Stats", Object.keys(BASE_STAT_FIELDS).map(name => [name]));
+    Object.entries(CALCULATED_STAT_GROUPS).forEach(([label, entries]) => appendGroup(label, entries));
+}
 
 const CATEGORICAL_COLORS = [
     "#56B4E9", "#E69F00", "#009E73", "#CC79A7",
@@ -45,10 +84,7 @@ function explorerStatAxisLabel(stat) {
 let showResidualSegments = true;
 let lastQuantitativeData = null;
 
-const QUANTITATIVE_STATS = {
-    Total: "total", HP: "hp", Attack: "attack", Defense: "defense",
-    "Sp. Atk": "sp_atk", "Sp. Def": "sp_def", Speed: "speed"
-};
+const QUANTITATIVE_STATS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS };
 
 function initializeQuantitativeExplorer() {
     const modeSelect = document.getElementById("quantitative-plot-type");
@@ -297,7 +333,7 @@ function renderQuantitativeExplorer(data) {
 function initializeSingleVariableExplorer() {
     const select = document.getElementById("single-variable-stat");
     if (!select) return;
-    Object.keys(CATEGORICAL_STATS).forEach(label => select.add(new Option(categoricalStatLabel(label), label)));
+    addQuantitativeStatOptions(select);
     select.value = "Total";
     document.getElementById("single-variable-color-by")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
     document.getElementById("single-raw-view-button")?.addEventListener("click", () => setDisplayMode(false));
@@ -435,21 +471,6 @@ function standardNormalCdf(value) {
     return 0.5 * (1 + (value < 0 ? -erf : erf));
 }
 
-function synchronizeSingleVariableReferenceLegends(histogram,dotplot) {
-    if(histogram._sharedReferenceLegendBound)return;
-    histogram._sharedReferenceLegendBound=true;
-    histogram.on("plotly_legendclick",event=>{
-            const name=event?.data?.[event.curveNumber]?.name;
-            if(!["Mean","±1σ","±2σ","±3σ"].includes(name))return true;
-            const next=event.data[event.curveNumber].visible==="legendonly"||event.data[event.curveNumber].visible===false?true:"legendonly";
-            [histogram,dotplot].forEach(target=>{
-                const indices=(target.data||[]).map((trace,index)=>trace.name===name?index:-1).filter(index=>index>=0);
-                if(indices.length)Plotly.restyle(target,{visible:next},indices);
-            });
-            return false;
-    });
-}
-
 function renderSingleVariableExplorer(data) {
     const select = document.getElementById("single-variable-stat");
     const histogram = document.getElementById("single-histogram-chart");
@@ -556,7 +577,7 @@ function renderSingleVariableExplorer(data) {
     const maxStack=Math.max(1,...dotStacks.values());
     const dotPlotHeight=dot.clientHeight||510;
     // Match the marker diameter to one vertical stack interval so adjacent dots touch without overlapping.
-    const dotMarkerSize=Math.max(2,Math.min(6,(dotPlotHeight-76)/(maxStack+0.3)*0.94));
+    const dotMarkerSize=Math.max(2,Math.min(6,(dotPlotHeight-76)/(maxStack+0.3)*0.82));
     const dotTraces=[],colorScale=isQuantitativeColorMode(colorMode)?getQuantitativeColorScale(colorMode):null;
     for(const [category,points] of dotGroups){
         const trace={type:"scatter",mode:"markers",name:category,x:points.map(p=>p.x),y:points.map(p=>p.y),
@@ -565,7 +586,7 @@ function renderSingleVariableExplorer(data) {
                 item.pokemon.type_1,item.pokemon.type_2,item.pokemon.total,item.pokemon.hp,item.pokemon.attack,item.pokemon.defense,
                 item.pokemon.sp_atk,item.pokemon.sp_def,item.pokemon.speed,item.pokemon.image_url||(item.pokemon.image_file_path?"../"+item.pokemon.image_file_path:""),
                 item.pokemon.pokedex_number,pokemonRowIds?.get?.(item.pokemon)??-1]),
-            marker:{size:isStandardizedView ? 12 : (stat === "Total" ? dotMarkerSize : 10),symbol:"circle",opacity:0.9,line:{color:"#0c1422",width:0.45}},hoverinfo:"none",showlegend:false};
+            marker:{size:dotMarkerSize,symbol:"circle",opacity:0.92,line:{color:"#0c1422",width:0.65}},hoverinfo:"none",showlegend:false};
         if(isQuantitativeColorMode(colorMode)){
             trace.marker.color=points.map(p=>p.item.colorValue);trace.marker.cmin=colorScale.min;trace.marker.cmax=colorScale.max;
             trace.marker.colorscale=CONTINUOUS_COLOR_SCALE;trace.marker.showscale=true;trace.marker.colorbar=quantitativeColorbar(colorMode);
@@ -577,7 +598,7 @@ function renderSingleVariableExplorer(data) {
         marker:{color:getCategoryColor(category,colorMode,colorMap),size:8,symbol:"circle"},
         showlegend:true,hoverinfo:"skip"
     }));
-    const dotPromise=Plotly.react(dot,[...dotTraces,...dotLegendTraces,...referenceLines(maxStack,false)],{
+    const dotPromise=Plotly.react(dot,[...dotTraces,...dotLegendTraces],{
         ...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:isStandardizedView?".2f":"d"},
         yaxis:{
             title:"Pokémon count",visible:true,showgrid:true,gridcolor:"#29394f",zeroline:false,
@@ -589,7 +610,6 @@ function renderSingleVariableExplorer(data) {
     },config);
     Promise.all([histPromise,dotPromise]).then(()=>{
         initializePokemonHoverForChart("single-dotplot-chart");
-        synchronizeSingleVariableReferenceLegends(histogram,dot);
     });
 
     const ppPoints=values.map((value,i)=>({theoretical:standardNormalCdf((value-mean)/sd),empirical:(i+0.5)/count})).sort((a,b)=>a.theoretical-b.theoretical);
@@ -612,9 +632,7 @@ function initializeCategoricalExplorer() {
     Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => {
         ySelect.add(new Option(field.label, key));
     });
-    Object.keys(CATEGORICAL_STATS).forEach(label => {
-        ySelect.add(new Option(categoricalStatLabel(label), "stat:" + label));
-    });
+    addQuantitativeStatOptions(ySelect, "stat:");
 
     // Start the categorical bubble matrix with the two Pokémon type axes.
     xSelect.value = "type_1";
@@ -648,7 +666,7 @@ function syncCategoricalControls() {
 
     ySelect.replaceChildren();
     if (isNumericY) {
-        Object.keys(CATEGORICAL_STATS).forEach(label => ySelect.add(new Option(categoricalStatLabel(label), "stat:" + label)));
+        addQuantitativeStatOptions(ySelect, "stat:");
         ySelect.value = "stat:Total";
         yGroup.querySelector("label").textContent = "Numeric Stat (Y)";
         metricGroup.hidden = true;
@@ -1004,7 +1022,7 @@ function initializeMixedExplorer() {
     if (!xSelect || !ySelect || !modeSelect) return;
 
     Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => xSelect.add(new Option(field.label, key)));
-    Object.keys(CATEGORICAL_STATS).forEach(label => ySelect.add(new Option(categoricalStatLabel(label), "stat:" + label)));
+    addQuantitativeStatOptions(ySelect, "stat:");
     xSelect.value = "type_1";
     ySelect.value = "stat:Total";
     [xSelect, ySelect, modeSelect, colorSelect].filter(Boolean).forEach(control => control.addEventListener("change", () => {
@@ -1118,19 +1136,19 @@ function initializeAdvancedPlotSections() {
     const facetY = document.getElementById("facet-y");
     const facetColor = document.getElementById("facet-color-by");
     const pairColor = document.getElementById("pairplot-color-by");
-    if (!facetBy || !facetX || !facetY || !facetColor || !pairColor) return;
+    const pairVariableSet = document.getElementById("pairplot-variable-set");
+    if (!facetBy || !facetX || !facetY || !facetColor || !pairColor || !pairVariableSet) return;
     Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => facetBy.add(new Option(field.label, key)));
-    Object.keys(CATEGORICAL_STATS).forEach(label => {
-        facetX.add(new Option(categoricalStatLabel(label), label));
-        facetY.add(new Option(categoricalStatLabel(label), label));
-    });
+    addQuantitativeStatOptions(facetX);
+    addQuantitativeStatOptions(facetY);
     facetBy.value = "stage";
     facetX.value = "Attack";
     facetY.value = "Defense";
     [facetBy, facetX, facetY, facetColor].forEach(control => control.addEventListener("change", () => {
         renderFacetGrid(getAnalysisPokemon(getFilteredPokemon()));
     }));
-    pairColor.addEventListener("change", () => renderPairplot(getAnalysisPokemon(getFilteredPokemon())));
+    [pairColor, pairVariableSet].forEach(control => control.addEventListener("change", () =>
+        renderPairplot(getAnalysisPokemon(getFilteredPokemon()))));
 }
 
 function renderFacetGrid(data) {
@@ -1177,13 +1195,28 @@ function renderFacetGrid(data) {
             marker.cmin = colorScale.min; marker.cmax = colorScale.max; marker.colorscale = CONTINUOUS_COLOR_SCALE;
             marker.showscale = index === 0; if (index === 0) marker.colorbar = quantitativeColorbar(colorMode);
         } else marker.color = members.map(p => getCategoryColor(getColorCategory(p, colorMode, primary, secondary), colorMode, colorMap));
-        const trace = {type:"scatter",mode:"markers",x:members.map(p=>getExplorerStatValue(p,xKey)),y:members.map(p=>getExplorerStatValue(p,yKey)),
+        const memberX = members.map(p=>getExplorerStatValue(p,xKey));
+        const memberY = members.map(p=>getExplorerStatValue(p,yKey));
+        const meanX = memberX.reduce((sum,value)=>sum+value,0)/memberX.length;
+        const meanY = memberY.reduce((sum,value)=>sum+value,0)/memberY.length;
+        const covariance = memberX.reduce((sum,value,i)=>sum+(value-meanX)*(memberY[i]-meanY),0);
+        const varianceX = memberX.reduce((sum,value)=>sum+(value-meanX)**2,0);
+        const varianceY = memberY.reduce((sum,value)=>sum+(value-meanY)**2,0);
+        const correlation = varianceX>0&&varianceY>0 ? covariance/Math.sqrt(varianceX*varianceY) : NaN;
+        const slope = varianceX>0 ? covariance/varianceX : 0;
+        const intercept = meanY-slope*meanX;
+        const memberMinX = Math.min(...memberX), memberMaxX = Math.max(...memberX);
+        count.textContent = members.length.toLocaleString() + " Pokémon" + " · r = " +
+            (Number.isFinite(correlation) ? correlation.toFixed(3) : "—");
+        const fitTrace = {type:"scatter",mode:"lines",x:[memberMinX,memberMaxX],y:[intercept+slope*memberMinX,intercept+slope*memberMaxX],
+            line:{color:"#f5d66f",width:2,dash:"dash"},hoverinfo:"skip",showlegend:false};
+        const trace = {type:"scatter",mode:"markers",x:memberX,y:memberY,
             text:members.map(p=>p.name||"Pokémon"),
             customdata:members.map(p=>[explorerStatAxisLabel(xKey),explorerStatAxisLabel(yKey),getExplorerStatValue(p,xKey),getExplorerStatValue(p,yKey),
                 p.type_1,p.type_2,p.total,p.hp,p.attack,p.defense,p.sp_atk,p.sp_def,p.speed,
                 p.image_url||(p.image_file_path?"../"+p.image_file_path:""),p.pokedex_number,pokemonRowIds?.get?.(p)??-1]),
             marker,hoverinfo:"none"};
-        Plotly.react(plot,[trace],{
+        Plotly.react(plot,varianceX>0?[trace,fitTrace]:[trace],{
             ...categoricalBaseLayout(explorerStatAxisLabel(xKey),explorerStatAxisLabel(yKey)),
             margin:{l:52,r:index===0&&quantitative?58:12,t:8,b:48},showlegend:false,
             xaxis:{title:explorerStatAxisLabel(xKey),gridcolor:"#29394f",...xAxisShared},
@@ -1200,8 +1233,12 @@ function renderPairplot(data) {
     const secondary = document.getElementById("secondary-type-filter")?.value || "all";
     const quantitative = isQuantitativeColorMode(colorMode);
     const colorMap = quantitative ? null : getCategoryColorMap(colorMode, primary, secondary);
-    const stats = ["HP","Attack","Defense","Sp. Atk","Sp. Def","Speed"];
+    const variableSet = document.getElementById("pairplot-variable-set")?.value || "base";
+    const stats = variableSet === "base"
+        ? ["HP","Attack","Defense","Sp. Atk","Sp. Def","Speed"]
+        : (CALCULATED_STAT_GROUPS[variableSet] || []).map(([label]) => label);
     const fields = stats.map(label=>CATEGORICAL_STATS[label]);
+    const dimensionCount = stats.length;
     const valid = data.filter(p=>fields.every(field=>Number.isFinite(Number(p[field]))));
     const ranges = fields.map(field=>{
         const stat=Object.keys(CATEGORICAL_STATS).find(key=>CATEGORICAL_STATS[key]===field);
@@ -1216,28 +1253,30 @@ function renderPairplot(data) {
         return {range:[Math.min(lo,histogramStart),Math.max(hi,histogramEnd)],tickvals:ticks,ticktext:ticks.map(v=>Number(v.toFixed(2)).toString()),dtick:step};
     });
     renderExplorerColorLegend("pairplot-color-legend",valid,colorMode,primary,secondary);
-    document.getElementById("pairplot-population").textContent=valid.length.toLocaleString()+" Pokémon";
+    document.getElementById("pairplot-population").textContent=valid.length.toLocaleString()+" Pokémon · "+stats.length+" variables";
+    chart.style.minHeight = Math.max(900, dimensionCount * 155) + "px";
     if(!valid.length){Plotly.react(chart,[],{annotations:[{text:"No Pokémon match the active filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper"}]});return;}
     const marker={size:3.5,opacity:.62,line:{color:"#0c1422",width:.25}};
     if(quantitative){
         const range=getQuantitativeColorScale(colorMode);
         marker.color=valid.map(p=>getQuantitativeColorValue(p,colorMode));marker.cmin=range.min;marker.cmax=range.max;
-        marker.colorscale=CONTINUOUS_COLOR_SCALE;marker.showscale=true;marker.colorbar=quantitativeColorbar(colorMode);
+        marker.colorscale=CONTINUOUS_COLOR_SCALE;
+        // The matching horizontal color scale is rendered above the matrix.
     } else marker.color=valid.map(p=>getCategoryColor(getColorCategory(p,colorMode,primary,secondary),colorMode,colorMap));
     const traces=[],layout={
         paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,0.25)",
         font:{family:"Manrope, sans-serif",color:"#c5d0de",size:9},
-        margin:{l:82,r:quantitative?112:82,t:48,b:72},showlegend:false,dragmode:"select",
+        margin:{l:82,r:82,t:58,b:72},showlegend:false,dragmode:"select",
         hoverlabel:{bgcolor:"#152338",bordercolor:"#65d6d1",font:{color:"#f1f5fb"}},
-        grid:{rows:6,columns:6,pattern:"independent",roworder:"top to bottom"}
+        grid:{rows:dimensionCount,columns:dimensionCount,pattern:"independent",roworder:"top to bottom"}
     };
     const axisId=(prefix,index)=>index===1?prefix:prefix+index;
     const axisRef=(prefix,index)=>index===1?prefix:prefix+index;
-    for(let row=0;row<6;row++){
-        for(let col=0;col<6;col++){
-            const index=row*6+col+1, xRef=axisRef("x",index), yRef=axisRef("y",index);
+    for(let row=0;row<dimensionCount;row++){
+        for(let col=0;col<dimensionCount;col++){
+            const index=row*dimensionCount+col+1, xRef=axisRef("x",index), yRef=axisRef("y",index);
             const xKey="xaxis"+(index===1?"":index), yKey="yaxis"+(index===1?"":index);
-            const xDomain=[col/6+0.012,(col+1)/6-0.012], yDomain=[1-(row+1)/6+0.012,1-row/6-0.012];
+            const xDomain=[col/dimensionCount+0.012,(col+1)/dimensionCount-0.012], yDomain=[1-(row+1)/dimensionCount+0.012,1-row/dimensionCount-0.012];
             const diagonal=row===col;
             if(diagonal){
                 const vals=valid.map(p=>getExplorerStatValue(p,stats[col]));
@@ -1265,16 +1304,16 @@ function renderPairplot(data) {
             const yAxis={domain:yDomain,...(diagonal?{}:{range:ranges[row].range}),showgrid:true,gridcolor:"#29394f",zeroline:false,
                 showticklabels:true,tickfont:{size:8},automargin:false};
             if(row>0)xAxis.matches=axisRef("x",col+1);
-            if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*6+(row===0?2:1));
+            if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*dimensionCount+1);
             if(!diagonal){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;}
-            if(row===0)xAxis.title={text:explorerStatAxisLabel(stats[col]),font:{size:9},standoff:5};
+            if(row===dimensionCount-1)xAxis.title={text:explorerStatAxisLabel(stats[col]),font:{size:9},standoff:8};
 
             layout[xKey]=xAxis;layout[yKey]=yAxis;
         }
     }
     layout.annotations=[];
-    for(let row=0;row<6;row++){
-        const center=1-(row+0.5)/6;
+    for(let row=0;row<dimensionCount;row++){
+        const center=1-(row+0.5)/dimensionCount;
         layout.annotations.push(
             {text:stats[row],xref:"paper",yref:"paper",x:-0.035,y:center,textangle:-90,showarrow:false,xanchor:"center",yanchor:"middle",font:{size:9,color:"#c5d0de"}},
             {text:stats[row],xref:"paper",yref:"paper",x:1.035,y:center,textangle:90,showarrow:false,xanchor:"center",yanchor:"middle",font:{size:9,color:"#c5d0de"}}
@@ -1284,11 +1323,25 @@ function renderPairplot(data) {
         .then(()=>initializePokemonHoverForChart("pairplot-chart"));
 }
 
-function updateCategoricalExplorer(data) {
-    renderSingleVariableExplorer(data);
-    renderSingleCategoricalExplorer(data);
-    renderCategoricalExplorer(data);
-    renderMixedExplorer(data);
-    renderFacetGrid(data);
-    renderPairplot(data);
+function updateCategoricalExplorer(data, activePage) {
+    switch (activePage) {
+        case "single-variable-explorer":
+            renderSingleVariableExplorer(data);
+            break;
+        case "single-categorical-explorer":
+            renderSingleCategoricalExplorer(data);
+            break;
+        case "categorical-explorer":
+            renderCategoricalExplorer(data);
+            break;
+        case "mixed-explorer":
+            renderMixedExplorer(data);
+            break;
+        case "facetgrid":
+            renderFacetGrid(data);
+            break;
+        case "pairplot":
+            renderPairplot(data);
+            break;
+    }
 }

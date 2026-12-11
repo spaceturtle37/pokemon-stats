@@ -1645,3 +1645,62 @@ footer {
     .advanced-plot-controls, .pairplot-controls { grid-template-columns: 1fr; }
     .pairplot-chart { height: 620px; min-height: 0; aspect-ratio: auto; }
 }
+
+
+/* Explorer navigation: show one analysis page at a time and render it on demand. */
+.analysis-content > section[hidden] {
+    display: none !important;
+}
+.topbar nav a[aria-current="page"] {
+    color: var(--cyan);
+    border-bottom: 1px solid var(--cyan);
+    padding-bottom: 4px;
+}
+
+/* Pairplot variable-set control and horizontal continuous color scale. */
+.pairplot-controls { grid-template-columns: minmax(170px,1fr) minmax(190px,1fr) minmax(220px,1.4fr) auto; }
+.pairplot-controls select { width:100%; }
+.pairplot-chart { min-height:900px; }
+@media (max-width:1000px) { .pairplot-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:650px) { .pairplot-controls { grid-template-columns:1fr; } }
+
+/* Evolution-stage controls arranged as a three-level pyramid. */
+#evolution-stage-filter { display:flex; flex-direction:column; align-items:center; gap:9px; }
+.stage-pyramid-row { width:100%; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.stage-pyramid-label { color:var(--soft); font-size:9px; font-weight:700; letter-spacing:.25px; }
+.stage-pyramid-buttons { display:flex; justify-content:center; gap:6px; }
+.stage-pyramid-buttons .filter-chip { min-width:66px; }
+.stage-pyramid-row:nth-child(1) .filter-chip { --chip-hue:205; }
+.stage-pyramid-row:nth-child(2) .filter-chip { --chip-hue:48; }
+.stage-pyramid-row:nth-child(3) .filter-chip { --chip-hue:135; }
+
+/* Evolution-form filter palette. */
+#evolution-form-filter .filter-chip:nth-child(1) { --chip-hue:48; }
+#evolution-form-filter .filter-chip:nth-child(2) { --chip-hue:205; }
+#evolution-form-filter .filter-chip:nth-child(3) { --chip-hue:135; }
+#evolution-form-filter .filter-chip:nth-child(4) { --chip-hue:285; }
+#evolution-form-filter .filter-chip:nth-child(5) { --chip-hue:190; }
+#evolution-form-filter .filter-chip:nth-child(6) { --chip-hue:25; }
+
+/* Keep the evolution-stage groups in one vertical stack. */
+#evolution-stage-filter {
+    display:flex !important;
+    flex-direction:column !important;
+    flex-wrap:nowrap !important;
+    align-items:stretch !important;
+    width:100%;
+    gap:12px;
+}
+#evolution-stage-filter .stage-pyramid-row {
+    display:flex;
+    flex:0 0 100%;
+    width:100%;
+    flex-direction:column;
+    align-items:center;
+}
+#evolution-stage-filter .stage-pyramid-buttons {
+    display:flex;
+    flex-direction:row;
+    justify-content:center;
+    width:100%;
+}
