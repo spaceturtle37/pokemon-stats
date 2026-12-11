@@ -1645,3 +1645,14 @@ footer {
     .advanced-plot-controls, .pairplot-controls { grid-template-columns: 1fr; }
     .pairplot-chart { height: 620px; min-height: 0; aspect-ratio: auto; }
 }
+
+
+/* Explorer navigation: show one analysis page at a time and render it on demand. */
+.analysis-content > section[hidden] {
+    display: none !important;
+}
+.topbar nav a[aria-current="page"] {
+    color: var(--cyan);
+    border-bottom: 1px solid var(--cyan);
+    padding-bottom: 4px;
+}
