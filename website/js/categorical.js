@@ -1304,9 +1304,9 @@ function renderPairplot(data) {
             const yAxis={domain:yDomain,...(diagonal?{}:{range:ranges[row].range}),showgrid:true,gridcolor:"#29394f",zeroline:false,
                 showticklabels:true,tickfont:{size:8},automargin:false};
             if(row>0)xAxis.matches=axisRef("x",col+1);
-            if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*6+(row===0?2:1));
+            if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*dimensionCount+1);
             if(!diagonal){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;}
-            if(row===0)xAxis.title={text:explorerStatAxisLabel(stats[col]),font:{size:9},standoff:5};
+            if(row===dimensionCount-1)xAxis.title={text:explorerStatAxisLabel(stats[col]),font:{size:9},standoff:8};
 
             layout[xKey]=xAxis;layout[yKey]=yAxis;
         }
