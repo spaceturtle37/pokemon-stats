@@ -161,9 +161,9 @@ def main():
             categories = list(evolution.get("evolution_categories", []))
             form_name = str(pokemon.get("form") or "").casefold()
             if pokemon.get("is_mega"):
-                categories.append("Mega")
-            if "gigantamax" in form_name or "gmax" in form_name:
-                categories.append("Gigantamax")
+                categories = ["Mega"]
+            elif "gigantamax" in form_name or "gmax" in form_name:
+                categories = ["Gigantamax"]
             pokemon["evolution_categories"] = sorted(set(categories or ["Unknown"]))
             pokemon["evolution_triggers"] = evolution.get("evolution_triggers", [])
             pokemon_data.append(pokemon)
