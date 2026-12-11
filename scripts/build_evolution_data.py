@@ -42,7 +42,7 @@ def classify_evolution_details(details):
 
     special_conditions = (
         "time_of_day", "min_happiness", "min_affection", "min_beauty",
-        "held_item", "party_species", "party_type", "trade_species",
+        "held_item", "item", "party_species", "party_type", "trade_species",
         "known_move", "known_move_type", "location", "needs_overworld_rain",
         "turn_upside_down", "relative_physical_stats", "gender",
         "min_steps", "min_damage", "overworld_weather",
