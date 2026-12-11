@@ -1124,7 +1124,7 @@ function createPCAOverlayTraces(
     statistics
 ) {
 
-    if (!pca) return [];
+    if (!pca || !["Total", ...PCA_FEATURES].includes(xStat) || !["Total", ...PCA_FEATURES].includes(yStat)) return [];
 
     const traces = [];
 
@@ -1209,7 +1209,7 @@ function createPCAOverlayTraces(
 // coordinate plane. This is computed from the 6x6 covariance matrix,
 // independently of the selected 2x2 subsystem.
 function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistics) {
-    if (!pca) return [];
+    if (!pca || !["Total", ...PCA_FEATURES].includes(xStat) || !["Total", ...PCA_FEATURES].includes(yStat)) return [];
 
     const projection = stat => {
         if (PCA_FEATURES.includes(stat)) {
