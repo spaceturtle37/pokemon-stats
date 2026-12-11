@@ -1281,7 +1281,7 @@ function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistic
 // SELECTED TWO-DIMENSIONAL PCA SUBSYSTEM
 // =========================================
 
-function calculateTwoDimensionalPCA(data, xStat, yStat, statistics) {
+function calculateTwoDimensionalPCA(data, xStat, yStat, statistics, includeComponents = true) {
 
     if (data.length < 2) return null;
 
@@ -1294,6 +1294,10 @@ function calculateTwoDimensionalPCA(data, xStat, yStat, statistics) {
 
     const meanX = points.reduce((sum, point) => sum + point.x, 0) / points.length;
     const meanY = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+
+    // The mean reference lines need only the means. Compute the eigensystem
+    // only when a 2D PCA overlay or confidence region is actually enabled.
+    if (!includeComponents) return { meanX, meanY, eigenpairs: null, pointCount: points.length };
 
     const covariance = [
         [0, 0],
@@ -1984,7 +1988,7 @@ function drawScatter(
         pcaTraces.push(...createSixDimensionalProjectedEllipseTraces(pca6, xStat, yStat, statistics));
         pcaTraces.push(...createPCAOverlayTraces(pca6, xStat, yStat, statistics));
     }
-    if (pca2) pcaTraces.push(...createTwoDimensionalPCAOverlayTraces(pca2));
+    if (pca2?.eigenpairs) pcaTraces.push(...createTwoDimensionalPCAOverlayTraces(pca2));
     if (!standardized) pcaTraces = transformPcaTracesToRaw(pcaTraces, xStat, yStat, statistics);
     traces.push(...pcaTraces);
 
@@ -2052,8 +2056,12 @@ function updateChart() {
 
     const statistics = standardizationReference;
     const analysisMeans = statistics;
-    const pca6 = calculateGlobalPCA(analysisData, statistics);
-    const pca2 = calculateTwoDimensionalPCA(analysisData, xStat, yStat, statistics);
+    const pca6Enabled = ["pcaAxis1", "pcaAxis2", "pcaAxis3", "pcaAxis4", "pcaAxis5", "pcaAxis6", "pca6Ellipse1", "pca6Ellipse2", "pca6Ellipse3"]
+        .some(key => visualFeatureVisibility[key]);
+    const pca2Enabled = ["pcaEllipse1", "pcaEllipse2", "pcaEllipse3", "pca2dAxis1", "pca2dAxis2"]
+        .some(key => visualFeatureVisibility[key]);
+    const pca6 = pca6Enabled ? calculateGlobalPCA(analysisData, statistics) : null;
+    const pca2 = calculateTwoDimensionalPCA(analysisData, xStat, yStat, statistics, pca2Enabled);
 
     const status = document.getElementById("standardization-status");
     if (status) {
