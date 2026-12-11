@@ -435,21 +435,6 @@ function standardNormalCdf(value) {
     return 0.5 * (1 + (value < 0 ? -erf : erf));
 }
 
-function synchronizeSingleVariableReferenceLegends(histogram,dotplot) {
-    if(histogram._sharedReferenceLegendBound)return;
-    histogram._sharedReferenceLegendBound=true;
-    histogram.on("plotly_legendclick",event=>{
-            const name=event?.data?.[event.curveNumber]?.name;
-            if(!["Mean","±1σ","±2σ","±3σ"].includes(name))return true;
-            const next=event.data[event.curveNumber].visible==="legendonly"||event.data[event.curveNumber].visible===false?true:"legendonly";
-            [histogram,dotplot].forEach(target=>{
-                const indices=(target.data||[]).map((trace,index)=>trace.name===name?index:-1).filter(index=>index>=0);
-                if(indices.length)Plotly.restyle(target,{visible:next},indices);
-            });
-            return false;
-    });
-}
-
 function renderSingleVariableExplorer(data) {
     const select = document.getElementById("single-variable-stat");
     const histogram = document.getElementById("single-histogram-chart");
@@ -577,7 +562,7 @@ function renderSingleVariableExplorer(data) {
         marker:{color:getCategoryColor(category,colorMode,colorMap),size:8,symbol:"circle"},
         showlegend:true,hoverinfo:"skip"
     }));
-    const dotPromise=Plotly.react(dot,[...dotTraces,...dotLegendTraces,...referenceLines(maxStack,false)],{
+    const dotPromise=Plotly.react(dot,[...dotTraces,...dotLegendTraces],{
         ...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:isStandardizedView?".2f":"d"},
         yaxis:{
             title:"Pokémon count",visible:true,showgrid:true,gridcolor:"#29394f",zeroline:false,
@@ -589,7 +574,6 @@ function renderSingleVariableExplorer(data) {
     },config);
     Promise.all([histPromise,dotPromise]).then(()=>{
         initializePokemonHoverForChart("single-dotplot-chart");
-        synchronizeSingleVariableReferenceLegends(histogram,dot);
     });
 
     const ppPoints=values.map((value,i)=>({theoretical:standardNormalCdf((value-mean)/sd),empirical:(i+0.5)/count})).sort((a,b)=>a.theoretical-b.theoretical);
