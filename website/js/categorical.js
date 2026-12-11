@@ -1205,9 +1205,10 @@ function renderFacetGrid(data) {
         const correlation = varianceX>0&&varianceY>0 ? covariance/Math.sqrt(varianceX*varianceY) : NaN;
         const slope = varianceX>0 ? covariance/varianceX : 0;
         const intercept = meanY-slope*meanX;
+        const memberMinX = Math.min(...memberX), memberMaxX = Math.max(...memberX);
         count.textContent = members.length.toLocaleString() + " Pokémon" + " · r = " +
             (Number.isFinite(correlation) ? correlation.toFixed(3) : "—");
-        const fitTrace = {type:"scatter",mode:"lines",x:[xMin,xMax],y:[intercept+slope*xMin,intercept+slope*xMax],
+        const fitTrace = {type:"scatter",mode:"lines",x:[memberMinX,memberMaxX],y:[intercept+slope*memberMinX,intercept+slope*memberMaxX],
             line:{color:"#f5d66f",width:2,dash:"dash"},hoverinfo:"skip",showlegend:false};
         const trace = {type:"scatter",mode:"markers",x:memberX,y:memberY,
             text:members.map(p=>p.name||"Pokémon"),
