@@ -408,12 +408,52 @@ function getCheckedFilterValues(id) {
     return active.length ? active : ["__none__"];
 }
 function populateCheckboxFilters(){
-    const stages=[...new Set(pokemonData.filter(p=>p.stage!==null&&p.stage!==undefined&&p.stage!=="").map(p=>Number(p.stage)).filter(Number.isFinite))].sort((a,b)=>a-b);
-    populateCheckboxGroup("evolution-stage-filter",stages.map(stage=>({value:String(stage),label:`Stage ${stage}`})));
+    populateStagePyramid();
     populateCheckboxGroup("legendary-filter",[{value:"standard",label:"Non-legendary / non-mythical"},{value:"legendary",label:"Legendary"},{value:"mythical",label:"Mythical"}]);
     const forms=[...new Set(pokemonData.map(p=>String(p.regional_form||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
     populateCheckboxGroup("regional-form-filter",[{value:"none",label:"No regional variant"},...forms.map(form=>({value:form.toLowerCase(),label:form}))]);
 }
+function populateStagePyramid() {
+    const root = document.getElementById("evolution-stage-filter");
+    if (!root) return;
+    root.replaceChildren();
+    const rows = [
+        { stages: 1, label: "Single-stage lines", values: [1] },
+        { stages: 2, label: "Two-stage lines", values: [1, 2] },
+        { stages: 3, label: "Three-stage lines", values: [1, 2, 3] }
+    ];
+    rows.forEach(rowConfig => {
+        const row = document.createElement("div");
+        row.className = "stage-pyramid-row";
+        const heading = document.createElement("span");
+        heading.className = "stage-pyramid-label";
+        heading.textContent = rowConfig.label;
+        const buttons = document.createElement("div");
+        buttons.className = "stage-pyramid-buttons";
+        rowConfig.values.forEach(stage => {
+            const exists = pokemonData.some(p =>
+                Number(p.number_of_stages) === rowConfig.stages && Number(p.stage) === stage
+            );
+            if (!exists) return;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "filter-chip";
+            button.dataset.value = rowConfig.stages + ":" + stage;
+            button.textContent = "Stage " + stage;
+            button.setAttribute("aria-pressed", "true");
+            button.addEventListener("click", () => {
+                button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+                syncFilterChipGroup(root);
+                updateChart();
+            });
+            buttons.appendChild(button);
+        });
+        row.append(heading, buttons);
+        root.appendChild(row);
+    });
+    syncFilterChipGroup(root);
+}
+
 function getColorCategory(p,mode,primary,secondary){
     switch(mode){
         case "type":return getDisplayType(p,primary,secondary)||"Unknown";
@@ -672,8 +712,9 @@ function getFilteredPokemon() {
             pokemon.total >= minTotal;
 
         const matchesSearch = String(pokemon.name || "").toLowerCase().includes(search);
-        const stage=String(pokemon.stage);
-        const matchesStage=selectedStages.length===0||selectedStages.includes(stage);
+        const stageKey = Number.isFinite(Number(pokemon.number_of_stages)) && Number.isFinite(Number(pokemon.stage))
+            ? Number(pokemon.number_of_stages) + ":" + Number(pokemon.stage) : "";
+        const matchesStage = selectedStages.length === 0 || selectedStages.includes(stageKey);
         const legendaryCategory=pokemon.is_legendary===true?"legendary":pokemon.is_mythical===true?"mythical":"standard";
         const matchesLegendary=legendaryModes.length===0||legendaryModes.includes(legendaryCategory);
         const form=String(pokemon.regional_form||"").trim().toLowerCase();
