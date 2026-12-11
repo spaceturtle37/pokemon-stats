@@ -541,7 +541,7 @@ function renderSingleVariableExplorer(data) {
     const maxStack=Math.max(1,...dotStacks.values());
     const dotPlotHeight=dot.clientHeight||510;
     // Match the marker diameter to one vertical stack interval so adjacent dots touch without overlapping.
-    const dotMarkerSize=Math.max(2,Math.min(6,(dotPlotHeight-76)/(maxStack+0.3)*0.94));
+    const dotMarkerSize=Math.max(2,Math.min(6,(dotPlotHeight-76)/(maxStack+0.3)*0.82));
     const dotTraces=[],colorScale=isQuantitativeColorMode(colorMode)?getQuantitativeColorScale(colorMode):null;
     for(const [category,points] of dotGroups){
         const trace={type:"scatter",mode:"markers",name:category,x:points.map(p=>p.x),y:points.map(p=>p.y),
@@ -550,7 +550,7 @@ function renderSingleVariableExplorer(data) {
                 item.pokemon.type_1,item.pokemon.type_2,item.pokemon.total,item.pokemon.hp,item.pokemon.attack,item.pokemon.defense,
                 item.pokemon.sp_atk,item.pokemon.sp_def,item.pokemon.speed,item.pokemon.image_url||(item.pokemon.image_file_path?"../"+item.pokemon.image_file_path:""),
                 item.pokemon.pokedex_number,pokemonRowIds?.get?.(item.pokemon)??-1]),
-            marker:{size:isStandardizedView ? 12 : (stat === "Total" ? dotMarkerSize : 10),symbol:"circle",opacity:0.9,line:{color:"#0c1422",width:0.45}},hoverinfo:"none",showlegend:false};
+            marker:{size:dotMarkerSize,symbol:"circle",opacity:0.92,line:{color:"#0c1422",width:0.65}},hoverinfo:"none",showlegend:false};
         if(isQuantitativeColorMode(colorMode)){
             trace.marker.color=points.map(p=>p.item.colorValue);trace.marker.cmin=colorScale.min;trace.marker.cmax=colorScale.max;
             trace.marker.colorscale=CONTINUOUS_COLOR_SCALE;trace.marker.showscale=true;trace.marker.colorbar=quantitativeColorbar(colorMode);
@@ -1268,11 +1268,25 @@ function renderPairplot(data) {
         .then(()=>initializePokemonHoverForChart("pairplot-chart"));
 }
 
-function updateCategoricalExplorer(data) {
-    renderSingleVariableExplorer(data);
-    renderSingleCategoricalExplorer(data);
-    renderCategoricalExplorer(data);
-    renderMixedExplorer(data);
-    renderFacetGrid(data);
-    renderPairplot(data);
+function updateCategoricalExplorer(data, activePage) {
+    switch (activePage) {
+        case "single-variable-explorer":
+            renderSingleVariableExplorer(data);
+            break;
+        case "single-categorical-explorer":
+            renderSingleCategoricalExplorer(data);
+            break;
+        case "categorical-explorer":
+            renderCategoricalExplorer(data);
+            break;
+        case "mixed-explorer":
+            renderMixedExplorer(data);
+            break;
+        case "facetgrid":
+            renderFacetGrid(data);
+            break;
+        case "pairplot":
+            renderPairplot(data);
+            break;
+    }
 }
