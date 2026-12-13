@@ -408,7 +408,8 @@ function populateCheckboxGroup(containerId, options) {
     const root = document.getElementById(containerId);
     root.replaceChildren();
     root.style.setProperty("--filter-option-count", String(options.length));
-    options.forEach(option => {
+    const regionalColors = containerId === "regional-form-filter" ? getCategoryColorMap("regional") : null;
+    options.forEach((option, index) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "filter-chip";
@@ -419,7 +420,15 @@ function populateCheckboxGroup(containerId, options) {
             const color = palettes?.types?.[option.value] || "#64748b";
             button.style.backgroundColor = color;
             button.style.borderColor = color;
-            button.style.color = "#101827";
+            button.style.color = "#ffffff";
+        } else {
+            const categoryLabel = option.value === "none" ? "No regional variant" :
+                option.label.charAt(0).toUpperCase() + option.label.slice(1);
+            const color = regionalColors?.get(categoryLabel) || CATEGORY_COLORS[index % CATEGORY_COLORS.length];
+            button.style.setProperty("--filter-choice-color", color);
+            button.style.backgroundColor = color;
+            button.style.borderColor = color;
+            button.style.color = "#ffffff";
         }
         button.addEventListener("click", () => {
             const active = button.getAttribute("aria-pressed") === "true";
@@ -511,15 +520,28 @@ function populateEvolutionFormFilters() {
 }
 
 function updateStatSubsetSummaries(data) {
-    const stats = ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"];
-    stats.forEach(key => {
-        const node = document.getElementById("stat-subset-summary-" + key);
-        if (!node) return;
+    const stats = [["hp",1,255],["attack",1,255],["defense",1,255],["sp_atk",1,255],["sp_def",1,255],["speed",1,255],["total",6,1530]];
+    stats.forEach(([key, sliderMin, sliderMax]) => {
+        const track = document.querySelector("#stat-" + key + "-min")?.parentElement?.querySelector(".dual-range-track");
+        if (!track) return;
+        track.querySelectorAll(".stat-reference-marker").forEach(marker => marker.remove());
         const values = data.map(p => Number(p[key])).filter(Number.isFinite);
-        if (!values.length) { node.textContent = "Subset: no data"; return; }
+        if (!values.length) return;
         const min = Math.min(...values), max = Math.max(...values);
-        const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-        node.textContent = "Subset min " + min + " · max " + max + " · mean " + mean.toFixed(1);
+        const mean = values.reduce((sum,value)=>sum+value,0)/values.length;
+        [
+            {label:"Subset minimum",value:min,color:"#F87171",kind:"min"},
+            {label:"Subset maximum",value:max,color:"#3B82F6",kind:"max"},
+            {label:"Subset mean",value:mean,color:"#A855F7",kind:"mean"}
+        ].forEach(item => {
+            const marker=document.createElement("span");
+            marker.className="stat-reference-marker stat-reference-"+item.kind;
+            marker.style.left=Math.max(0,Math.min(100,(item.value-sliderMin)/(sliderMax-sliderMin)*100))+"%";
+            marker.style.backgroundColor=item.color;
+            marker.title=item.label+": "+item.value.toFixed(1);
+            marker.setAttribute("aria-label",marker.title);
+            track.appendChild(marker);
+        });
     });
 }
 
@@ -546,10 +568,6 @@ function populateStatsRangeFilters() {
         const readout = document.createElement("output");
         readout.id = "stat-range-value-" + stat.key;
         readout.textContent = stat.min + " – " + stat.max;
-        const summary = document.createElement("div");
-        summary.className = "stat-subset-summary";
-        summary.id = "stat-subset-summary-" + stat.key;
-        summary.textContent = "Subset: —";
         heading.append(name, readout);
         row.appendChild(heading);
         const slider = document.createElement("div");
@@ -586,7 +604,7 @@ function populateStatsRangeFilters() {
         maxInput.addEventListener("input", () => sync(maxInput));
         track.appendChild(fill);
         slider.append(track, minInput, maxInput);
-        row.append(summary, slider);
+        row.append(slider);
         root.appendChild(row);
         fill.style.left = "0%";
         fill.style.width = "100%";
@@ -619,6 +637,10 @@ function populateStagePyramid() {
             button.className = "filter-chip";
             button.dataset.value = rowConfig.stages + ":" + stage;
             button.textContent = "Stage " + stage;
+            button.style.setProperty("--filter-choice-color", CATEGORY_COLORS[(stage - 1) % CATEGORY_COLORS.length]);
+            button.style.backgroundColor = CATEGORY_COLORS[(stage - 1) % CATEGORY_COLORS.length];
+            button.style.borderColor = CATEGORY_COLORS[(stage - 1) % CATEGORY_COLORS.length];
+            button.style.color = "#ffffff";
             button.setAttribute("aria-pressed", "true");
             button.addEventListener("click", () => {
                 button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
@@ -2365,17 +2387,29 @@ function updateChart() {
     const alternateView = document.getElementById("quantitative-chart-panel");
     const scatterOnly = quantitativeMode === "scatter";
     const useScatter = quantitativeMode === "marginal" || scatterOnly;
-    marginalView.style.display = useScatter ? "" : "none";
+    marginalView.style.display = useScatter ? "grid" : "none";
     marginalView.classList.toggle("scatter-only", scatterOnly);
-    alternateView.style.display = useScatter ? "none" : "";
+    alternateView.style.display = useScatter ? "none" : "block";
     if (!useScatter) {
-        requestAnimationFrame(() => {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
             if (generation !== renderGeneration || activeExplorerPage !== "quantitative-explorer") return;
-            renderQuantitativeExplorer(analysisData);
             const chart = document.getElementById("quantitative-chart");
-            if (chart && window.Plotly?.Plots) Plotly.Plots.resize(chart);
-            suppressSelectionEvents = false;
-        });
+            alternateView.style.display = "block";
+            chart.style.display = quantitativeMode === "residuals" ? "none" : "block";
+            chart.style.width = "100%";
+            chart.style.height = "550px";
+            Promise.resolve(renderQuantitativeExplorer(analysisData)).then(() => {
+                if (generation !== renderGeneration) return;
+                ["quantitative-chart","residual-original-chart","residual-vs-x-chart"].forEach(id => {
+                    const element=document.getElementById(id);
+                    if(element&&element._fullLayout) Plotly.Plots.resize(element);
+                });
+                suppressSelectionEvents=false;
+            }).catch(error => {
+                console.error("Quantitative visualization failed:",error);
+                if(generation===renderGeneration)suppressSelectionEvents=false;
+            });
+        }));
         return;
     }
 
@@ -2398,13 +2432,17 @@ function updateChart() {
     // Defer Plotly until the browser has committed the visible panel dimensions;
     // otherwise Plotly can initialize against a zero-width/zero-height container.
     const scatterPromise = new Promise((resolve, reject) => {
-        requestAnimationFrame(() => {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
             if (generation !== renderGeneration) { resolve(); return; }
+            const scatter=document.getElementById("raw-scatter");
+            const container=scatter?.closest(".scatter-container");
+            if(container)container.style.display="block";
+            if(scatter){scatter.style.display="block";scatter.style.width="100%";scatter.style.height="100%";}
             drawScatter(
                 "raw-scatter", visualData, analysisData, statistics,
                 standardized, pca6, pca2, analysisMeans, ranges
-            ).then(resolve, reject);
-        });
+            ).then(resolve,reject);
+        }));
     });
 
     Promise.all([...histogramPromises, scatterPromise])
