@@ -337,10 +337,14 @@ function renderQuantitativeExplorer(data) {
     chart.style.minHeight="550px";
     chart.parentElement.style.display="block";
     Plotly.purge(chart);
-    return Plotly.newPlot(chart,traces,{...layout,autosize:true,height:550,margin:{l:78,r:55,t:35,b:70}},{responsive:true,displaylogo:false})
-        .then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
-            if(window.Plotly?.Plots)Plotly.Plots.resize(chart);resolve();
-        }))));
+    chart.style.display="block";chart.style.position="relative";chart.style.width="100%";
+    chart.style.height="550px";chart.style.minHeight="550px";
+    chart.parentElement.style.display="block";chart.parentElement.style.width="100%";
+    return new Promise((resolve,reject)=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        const width=Math.max(320,chart.getBoundingClientRect().width||chart.parentElement.getBoundingClientRect().width||800);
+        Plotly.newPlot(chart,traces,{...layout,autosize:false,width,height:550,margin:{l:78,r:55,t:35,b:70}},{responsive:true,displaylogo:false})
+            .then(()=>{Plotly.Plots.resize(chart);resolve();},reject);
+    })));
 }
 
 
