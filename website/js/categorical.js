@@ -332,10 +332,15 @@ function renderQuantitativeExplorer(data) {
     document.getElementById("quantitative-chart-title").textContent = title;
     document.getElementById("quantitative-population").textContent = points.length.toLocaleString() + " Pokémon";
     document.getElementById("quantitative-chart-caption").textContent = caption;
-    Plotly.react(chart, traces, layout, { responsive: true, displaylogo: false })
-        .then(() => {
+    chart.style.display = "block";
+    chart.style.width = "100%";
+    chart.style.height = "550px";
+    Plotly.purge(chart);
+    Plotly.newPlot(chart, traces, layout, { responsive: true, displaylogo: false })
+        .then(() => new Promise(resolve => requestAnimationFrame(() => {
             if (window.Plotly?.Plots) Plotly.Plots.resize(chart);
-        });
+            resolve();
+        })));
 }
 
 
