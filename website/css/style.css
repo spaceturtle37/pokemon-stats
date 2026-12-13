@@ -1823,3 +1823,33 @@ footer {
 .no-results-message { display: flex; flex-direction: column; gap: 5px; }
 .no-results-message strong { color: #f5d66f; font-size: clamp(14px, 1.6vw, 19px); }
 .no-results-message span { color: #a9b8ca; font-size: 11px; }
+
+
+/* Keep Facet Grid and Pairplot category/type badges in balanced rows. */
+#facet-color-legend .type-legend-items,
+#pairplot-color-legend .type-legend-items {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+    align-items: stretch;
+}
+#facet-color-legend .pokemon-type-badge,
+#pairplot-color-legend .pokemon-type-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    text-align: center;
+}
+@media (max-width: 900px) {
+    #facet-color-legend .type-legend-items,
+    #pairplot-color-legend .type-legend-items {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+@media (max-width: 560px) {
+    #facet-color-legend .type-legend-items,
+    #pairplot-color-legend .type-legend-items {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
