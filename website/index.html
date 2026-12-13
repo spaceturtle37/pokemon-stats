@@ -14,7 +14,7 @@
 <body>
     <header class="topbar">
         <a class="brand" href="index.html"><span class="brand-icon">P</span> <strong>INTERACTIVE POKÉDEX</strong></a>
-        <nav><a href="#single-variable-explorer">Single Quantitative</a><a href="#single-categorical-explorer">Single Categorical</a><a href="#quantitative-explorer">Two Quantitative</a><a href="#categorical-explorer">Two Categorical</a><a href="#mixed-explorer">Two Mixed</a><a href="#facetgrid">Facet Grid</a><a href="#pairplot">Pairplot</a></nav>
+        <nav><a href="#pokemon-profile-explorer">Pokémon Profile</a><a href="#single-variable-explorer">Single Quantitative</a><a href="#single-categorical-explorer">Single Categorical</a><a href="#quantitative-explorer">Two Quantitative</a><a href="#categorical-explorer">Two Categorical</a><a href="#mixed-explorer">Two Mixed</a><a href="#facetgrid">Facet Grid</a><a href="#pairplot">Pairplot</a></nav>
     </header>
     <main>
         <div class="stat-lab-layout">
@@ -54,6 +54,17 @@
             </aside>
             <div class="filter-resize-handle" role="separator" aria-orientation="vertical" aria-label="Resize global filter panel" aria-valuemin="220" aria-valuemax="480" aria-valuenow="280" tabindex="0"></div>
             <div class="analysis-content">
+            <section id="pokemon-profile-explorer" class="categorical-section pokemon-profile-section">
+                <div class="categorical-intro"><p class="eyebrow">INDIVIDUAL POKÉMON ANALYSIS</p><h2>Pokémon Profile</h2><p>Explore one Pokémon's six base stats and how its profile projects onto the population's principal components.</p></div>
+                <div class="single-variable-controls"><div class="control-group"><label for="profile-pokemon-select">Select Pokémon</label><select id="profile-pokemon-select"></select></div><span id="profile-pokemon-number" class="population-fraction">—</span></div>
+                <div class="profile-identity"><img id="profile-pokemon-image" alt="Selected Pokémon artwork"><div><h3 id="profile-pokemon-name">Select a Pokémon</h3><p id="profile-pokemon-types"></p></div></div>
+                <div class="profile-chart-grid">
+                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Stat Profile · Radar</h3></div></div><div id="profile-stats-radar" class="profile-chart" role="img" aria-label="Radar chart of the selected Pokémon's six base stats"></div></article>
+                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Individual Values</h3></div></div><div id="profile-stats-bar" class="profile-chart" role="img" aria-label="Bar chart of the selected Pokémon's six base stats"></div></article>
+                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>PCA Profile · Radar</h3></div></div><div id="profile-pca-radar" class="profile-chart" role="img" aria-label="Radar chart of the selected Pokémon's six PCA component scores"></div></article>
+                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>Component Scores</h3></div></div><div id="profile-pca-bar" class="profile-chart" role="img" aria-label="Bar chart of the selected Pokémon's six PCA component scores"></div></article>
+                </div>
+            </section>
             <section id="single-variable-explorer" class="categorical-section single-variable-section">
                 <div class="categorical-intro"><p class="eyebrow">ONE-DIMENSIONAL ANALYSIS</p><h2>Single Quantitative Variable</h2><p>Explore the distribution and normality of one numerical Pokémon statistic.</p></div>
                 <div class="single-variable-controls">
@@ -63,7 +74,7 @@
                     <span id="single-variable-population" class="population-fraction">— Pokémon</span>
                 </div>
                 <div class="single-variable-charts">
-                    <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">HISTOGRAM</p><h3 id="single-histogram-title">Total Stats Histogram</h3></div></div><div id="single-histogram-chart" class="categorical-chart" role="img" aria-label="Histogram of selected Pokémon statistic"></div></div>
+                    <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">HISTOGRAM</p><h3 id="single-histogram-title">Total Stats Histogram</h3></div><label class="gaussian-toggle"><input id="single-gaussian-toggle" type="checkbox" checked> Gaussian fit</label></div><div id="single-histogram-chart" class="categorical-chart" role="img" aria-label="Histogram of selected Pokémon statistic"></div></div>
                     <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">INDIVIDUAL OBSERVATIONS</p><h3>Pokémon Dotplot</h3></div></div><div id="single-dotplot-chart" class="categorical-chart" role="img" aria-label="Dotplot of individual Pokémon"></div></div>
                     <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">NORMALITY</p><h3>Normal Q–Q Plot</h3></div></div><div id="single-qq-chart" class="categorical-chart" role="img" aria-label="Normal quantile-quantile plot"></div></div>
                     <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">CUMULATIVE DISTRIBUTION</p><h3>Normal P–P Plot</h3></div></div><div id="single-pp-chart" class="categorical-chart" role="img" aria-label="Probability-probability plot comparing empirical and normal CDFs"></div></div>
