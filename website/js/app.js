@@ -48,6 +48,7 @@ let referencePopulationMode = "full";
 let activeExplorerPage = "single-variable-explorer";
 
 const EXPLORER_PAGE_IDS = new Set([
+    "pokemon-profile-explorer",
     "single-variable-explorer",
     "single-categorical-explorer",
     "quantitative-explorer",
@@ -126,7 +127,7 @@ function initializeExplorerNavigation() {
         const requested = window.location.hash.slice(1);
         activeExplorerPage = EXPLORER_PAGE_IDS.has(requested)
             ? requested
-            : "single-variable-explorer";
+            : "pokemon-profile-explorer";
 
         document.querySelectorAll(".analysis-content > section[id]").forEach(section => {
             section.hidden = section.id !== activeExplorerPage;
@@ -408,7 +409,17 @@ function populateCheckboxGroup(containerId, options) {
     const root = document.getElementById(containerId);
     root.replaceChildren();
     root.style.setProperty("--filter-option-count", String(options.length));
-    const regionalColors = containerId === "regional-form-filter" ? getCategoryColorMap("regional") : null;
+    const regionalForms = [...new Set(pokemonData.map(p => String(p.regional_form || "").trim()).filter(Boolean))];
+    const regionalOrder = ["Alolan", "Galarian", "Hisuian", "Paldean"];
+    const orderedRegionalForms = [...regionalForms].sort((a,b) => {
+        const ai=regionalOrder.indexOf(a),bi=regionalOrder.indexOf(b);
+        if(ai>=0||bi>=0)return (ai<0?99:ai)-(bi<0?99:bi);
+        return a.localeCompare(b);
+    });
+    const regionalPalette=["#0072B2","#F0E442","#009E73","#E69F00","#CC79A7","#D55E00","#56B4E9","#332288","#AA4499","#44AA99","#999933","#882255"];
+    const regionalColors=containerId==="regional-form-filter"
+        ? new Map([["No regional variant",regionalPalette[0]],...orderedRegionalForms.map((form,index)=>[form,regionalPalette[(index+1)%regionalPalette.length]])])
+        : null;
     options.forEach((option, index) => {
         const button = document.createElement("button");
         button.type = "button";
@@ -424,7 +435,7 @@ function populateCheckboxGroup(containerId, options) {
         } else {
             const categoryLabel = option.value === "none" ? "No regional variant" :
                 option.label.charAt(0).toUpperCase() + option.label.slice(1);
-            const color = option.value === "none" ? "#0072B2" : (regionalColors?.get(categoryLabel) || CATEGORY_COLORS[index % CATEGORY_COLORS.length]);
+            const color = containerId === "regional-form-filter" ? (regionalColors?.get(categoryLabel) || regionalPalette[index % regionalPalette.length]) : (option.value === "none" ? "#0072B2" : CATEGORY_COLORS[index % CATEGORY_COLORS.length]);
             button.style.setProperty("--filter-choice-color", color);
             button.style.backgroundColor = color;
             button.style.borderColor = color;
@@ -524,25 +535,17 @@ function updateStatSubsetSummaries(data) {
     stats.forEach(([key, sliderMin, sliderMax]) => {
         const track = document.querySelector("#stat-" + key + "-min")?.parentElement?.querySelector(".dual-range-track");
         if (!track) return;
-        track.querySelectorAll(".stat-reference-marker").forEach(marker => marker.remove());
-        const values = data.map(p => key === "average_stats"
-            ? ["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,field)=>sum+Number(p[field]||0),0)/6
-            : Number(p[key])).filter(Number.isFinite);
-        if (!values.length) return;
-        const min = Math.min(...values), max = Math.max(...values);
-        const mean = values.reduce((sum,value)=>sum+value,0)/values.length;
-        [
-            {label:"Subset minimum",value:min,kind:"min"},
-            {label:"Subset maximum",value:max,kind:"max"},
-            {label:"Subset mean",value:mean,kind:"mean"}
-        ].forEach(item => {
-            const marker=document.createElement("span");
-            marker.className="stat-reference-marker stat-reference-"+item.kind;
-            marker.style.left=Math.max(0,Math.min(100,(item.value-sliderMin)/(sliderMax-sliderMin)*100))+"%";
-            marker.title=item.label+": "+item.value.toFixed(1);
-            marker.setAttribute("aria-label",marker.title);
-            track.appendChild(marker);
-        });
+        track.querySelectorAll(".stat-reference-marker,.stat-boxplot-whisker,.stat-boxplot-box").forEach(marker=>marker.remove());
+        const values=data.map(p=>key==="average_stats"?["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,field)=>sum+Number(p[field]||0),0)/6:Number(p[key])).filter(Number.isFinite);
+        if(!values.length)return;
+        const sorted=[...values].sort((a,b)=>a-b);
+        const quantile=p=>{const position=(sorted.length-1)*p,lo=Math.floor(position),hi=Math.ceil(position);return sorted[lo]+(sorted[hi]-sorted[lo])*(position-lo);};
+        const summary=[{label:"Minimum",value:sorted[0],kind:"min"},{label:"First quartile",value:quantile(.25),kind:"q1"},{label:"Median",value:quantile(.5),kind:"median"},{label:"Third quartile",value:quantile(.75),kind:"q3"},{label:"Maximum",value:sorted.at(-1),kind:"max"}];
+        const pct=value=>Math.max(0,Math.min(100,(value-sliderMin)/(sliderMax-sliderMin)*100));
+        const whisker=document.createElement("span");whisker.className="stat-boxplot-whisker";whisker.style.left=pct(summary[0].value)+"%";whisker.style.width=Math.max(0,pct(summary[4].value)-pct(summary[0].value))+"%";track.appendChild(whisker);
+        const box=document.createElement("span");box.className="stat-boxplot-box";box.style.left=pct(summary[1].value)+"%";box.style.width=Math.max(0,pct(summary[3].value)-pct(summary[1].value))+"%";
+        box.title="Q1 "+summary[1].value.toFixed(1)+" · Median "+summary[2].value.toFixed(1)+" · Q3 "+summary[3].value.toFixed(1);track.appendChild(box);
+        summary.forEach(item=>{const marker=document.createElement("span");marker.className="stat-reference-marker stat-reference-"+item.kind;marker.style.left=pct(item.value)+"%";marker.title=item.label+": "+item.value.toFixed(1);marker.setAttribute("aria-label",marker.title);track.appendChild(marker);});
     });
 }
 
@@ -2307,7 +2310,9 @@ function updateNoResultsOverlay(isEmpty) {
     const section = document.getElementById(activeExplorerPage);
     if (!section) return;
     let host = null;
-    if (activeExplorerPage === "single-variable-explorer") {
+    if (activeExplorerPage === "pokemon-profile-explorer") {
+        host = section.querySelector(".profile-chart-grid");
+    } else if (activeExplorerPage === "single-variable-explorer") {
         host = section.querySelector(".single-variable-charts");
     } else if (activeExplorerPage === "single-categorical-explorer") {
         host = section.querySelector(".categorical-chart-panel");
