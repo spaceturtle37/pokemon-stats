@@ -2284,8 +2284,7 @@ function drawScatter(
     const measuredWidth = chartElement.getBoundingClientRect().width ||
         chartContainer?.getBoundingClientRect().width ||
         chartElement.parentElement?.getBoundingClientRect().width || 800;
-    Plotly.purge(chartElement);
-    return Plotly.newPlot(chartElement, traces, {
+    return Plotly.react(chartElement, traces, {
         ...layout,
         autosize: false,
         width: Math.max(320, Math.floor(measuredWidth)),
