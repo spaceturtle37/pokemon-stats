@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 INPUT_FILE = ROOT / "data" / "processed" / "pokedex_complete.csv"
 OUTPUT_FILE = ROOT / "website" / "data" / "pokemon.json"
+POKEMON_FORM_CACHE_DIR = ROOT / "data" / "raw" / "pokeapi" / "pokemon-form"
 
 STAT_COLUMNS = [
     "total",
@@ -138,6 +139,38 @@ def convert_pokemon(row):
     return pokemon
 
 
+def load_gigantamax_pokemon_ids():
+    """Return base Pokémon variety IDs that have a Gigantamax form."""
+    if not POKEMON_FORM_CACHE_DIR.is_dir():
+        raise FileNotFoundError(
+            f"Missing PokéAPI form cache: {POKEMON_FORM_CACHE_DIR}. "
+            "Run scripts/download_pokeapi.py --resource pokemon-form first."
+        )
+
+    gigantamax_ids = set()
+    for path in POKEMON_FORM_CACHE_DIR.glob("*.json"):
+        if path.name.endswith("_list.json"):
+            continue
+        with path.open(encoding="utf-8") as file:
+            form = json.load(file)
+        identifiers = " ".join([
+            str(form.get("name") or ""),
+            str(form.get("form_name") or ""),
+        ]).casefold()
+        if "gigantamax" not in identifiers and "gmax" not in identifiers:
+            continue
+        pokemon = form.get("pokemon") or {}
+        pokemon_id = pokemon.get("name")
+        if pokemon_id:
+            gigantamax_ids.add(pokemon_id)
+
+    if not gigantamax_ids:
+        raise RuntimeError(
+            "No Gigantamax forms were found in the cached PokéAPI pokemon-form records. "
+            "Refresh the form cache with scripts/download_pokeapi.py --resource pokemon-form --refresh."
+        )
+    return gigantamax_ids
+
 def main():
     evolution_file = ROOT / "data" / "processed" / "pokemon_evolution.json"
     if not evolution_file.is_file():
@@ -146,6 +179,8 @@ def main():
         )
     with evolution_file.open(encoding="utf-8") as file:
         evolution_data = json.load(file)
+
+    gigantamax_ids = load_gigantamax_pokemon_ids()
 
     if not evolution_data or not all(
         "evolution_categories" in record and "evolution_triggers" in record
@@ -177,8 +212,12 @@ def main():
             ]).casefold()
             if pokemon.get("is_mega"):
                 categories = ["Mega"]
-            elif "gigantamax" in form_name or "gmax" in form_name:
-                categories = ["Gigantamax"]
+            elif (
+                pokemon.get("pokemon_id") in gigantamax_ids
+                or "gigantamax" in form_name
+                or "gmax" in form_name
+            ):
+                categories.append("Gigantamax")
             pokemon["evolution_categories"] = sorted(set(categories or ["Unknown"]))
             pokemon["evolution_triggers"] = evolution.get("evolution_triggers", [])
             pokemon_data.append(pokemon)
