@@ -143,11 +143,15 @@ function renderQuantitativeExplorer(data) {
     if (mode === "residuals") {
         chart.style.display = "none";
         residualView.hidden = false;
+        residualView.style.display = "flex";
     } else {
-        chart.style.display = "";
+        chart.style.display = "block";
+        chart.style.width = "100%";
+        chart.style.height = "550px";
         residualView.hidden = true;
+        residualView.style.display = "none";
     }
-    if (mode === "marginal" || mode === "scatter") return;
+    if (mode === "marginal" || mode === "scatter") return Promise.resolve();
     const xName = document.getElementById("x-axis").value;
     const yName = document.getElementById("y-axis").value;
     const xField = QUANTITATIVE_STATS[xName], yField = QUANTITATIVE_STATS[yName];
@@ -167,9 +171,15 @@ function renderQuantitativeExplorer(data) {
             Plotly.react(document.getElementById("residual-original-chart"), [], empty("No Pokémon match the current filters", xName, yName), { responsive: true, displaylogo: false });
             Plotly.react(document.getElementById("residual-vs-x-chart"), [], empty("No residuals to display", xName, "Residual (" + yName + ")"), { responsive: true, displaylogo: false });
         } else {
-            Plotly.react(chart, [], categoricalBaseLayout(xName, yName), { responsive: true, displaylogo: false });
+            return Plotly.react(chart, [], {
+                ...categoricalBaseLayout(xName,yName),autosize:true,height:550,
+                annotations:[{text:"No Pokémon match the current filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper",font:{color:"#c5d0de"}}]
+            },{responsive:true,displaylogo:false});
         }
-        return;
+        return Promise.all([
+            Plotly.react(document.getElementById("residual-original-chart"),[],{...categoricalBaseLayout(xName,yName),height:390},{responsive:true,displaylogo:false}),
+            Plotly.react(document.getElementById("residual-vs-x-chart"),[],{...categoricalBaseLayout(xName,"Residual ("+yName+")"),height:300},{responsive:true,displaylogo:false})
+        ]);
     }
     let title = xName + " vs " + yName;
     let caption = "";
@@ -287,25 +297,17 @@ function renderQuantitativeExplorer(data) {
             xaxis: { title: "", range: lineX, gridcolor: "#29394f", zeroline: false },
             yaxis: { gridcolor: "#29394f", zeroline: false, automargin: true }
         };
-        Plotly.react("residual-original-chart", topTraces, {
-            ...commonLayout,
-            height: 390,
-            yaxis: { ...commonLayout.yaxis, title: yName }
-        }, { responsive: true, displaylogo: false }).then(() => {
-            if (window.Plotly?.Plots) Plotly.Plots.resize(document.getElementById("residual-original-chart"));
-            initializePokemonHoverForChart("residual-original-chart");
-        });
-        Plotly.react("residual-vs-x-chart", bottomTraces, {
-            ...commonLayout,
-            height: 300,
-            margin: { l: 78, r: 30, t: 22, b: 58 },
-            showlegend: false,
-            xaxis: { ...commonLayout.xaxis, title: xName },
-            yaxis: { ...commonLayout.yaxis, title: "Residual (" + yName + ")" },
-        }, { responsive: true, displaylogo: false }).then(() => {
-            if (window.Plotly?.Plots) Plotly.Plots.resize(document.getElementById("residual-vs-x-chart"));
-            initializePokemonHoverForChart("residual-vs-x-chart");
-        });
+        const residualOriginal=document.getElementById("residual-original-chart");
+        const residualVsX=document.getElementById("residual-vs-x-chart");
+        return Promise.all([
+            Plotly.newPlot(residualOriginal,topTraces,{...commonLayout,autosize:true,height:390,yaxis:{...commonLayout.yaxis,title:yName}},{responsive:true,displaylogo:false})
+                .then(()=>initializePokemonHoverForChart("residual-original-chart")),
+            Plotly.newPlot(residualVsX,bottomTraces,{...commonLayout,autosize:true,height:300,margin:{l:78,r:30,t:22,b:58},showlegend:false,
+                xaxis:{...commonLayout.xaxis,title:xName},yaxis:{...commonLayout.yaxis,title:"Residual ("+yName+")"}},{responsive:true,displaylogo:false})
+                .then(()=>initializePokemonHoverForChart("residual-vs-x-chart"))
+        ]).then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+            [residualOriginal,residualVsX].forEach(element=>Plotly.Plots.resize(element));resolve();
+        }))));
         title = "Regression + Residuals";
         xTitle = xName;
         yTitle = yName;
@@ -332,15 +334,16 @@ function renderQuantitativeExplorer(data) {
     document.getElementById("quantitative-chart-title").textContent = title;
     document.getElementById("quantitative-population").textContent = points.length.toLocaleString() + " Pokémon";
     document.getElementById("quantitative-chart-caption").textContent = caption;
-    chart.style.display = "block";
-    chart.style.width = "100%";
-    chart.style.height = "550px";
+    chart.style.display="block";
+    chart.style.width="100%";
+    chart.style.height="550px";
+    chart.style.minHeight="550px";
+    chart.parentElement.style.display="block";
     Plotly.purge(chart);
-    Plotly.newPlot(chart, traces, layout, { responsive: true, displaylogo: false })
-        .then(() => new Promise(resolve => requestAnimationFrame(() => {
-            if (window.Plotly?.Plots) Plotly.Plots.resize(chart);
-            resolve();
-        })));
+    return Plotly.newPlot(chart,traces,{...layout,autosize:true,height:550,margin:{l:78,r:55,t:35,b:70}},{responsive:true,displaylogo:false})
+        .then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+            if(window.Plotly?.Plots)Plotly.Plots.resize(chart);resolve();
+        }))));
 }
 
 
@@ -1264,8 +1267,16 @@ function renderPairplot(data) {
         const histogramStart=Math.floor(min/binSize)*binSize;
         const histogramEnd=Math.ceil(max/binSize)*binSize+binSize;
         const ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>Number((lo+i*step).toPrecision(8)));
-        return {range:[Math.min(lo,histogramStart),Math.max(hi,histogramEnd)],tickvals:ticks,ticktext:ticks.map(v=>Number(v.toFixed(2)).toString()),dtick:step};
+        return {range:[Math.min(lo,histogramStart),Math.max(hi,histogramEnd)],histogramRange:[histogramStart,histogramEnd],tickvals:ticks,ticktext:ticks.map(v=>Number(v.toFixed(2)).toString()),dtick:step};
     });
+    const histogramBinSize=isStandardizedView?0.25:10;
+    const histogramMaxCount=Math.max(1,...fields.map((field,index)=>{
+        const values=valid.map(p=>getExplorerStatValue(p,stats[index]));
+        const [start,end]=ranges[index].histogramRange;
+        const bins=Array(Math.max(1,Math.ceil((end-start)/histogramBinSize))).fill(0);
+        values.forEach(value=>bins[Math.min(bins.length-1,Math.max(0,Math.floor((value-start)/histogramBinSize)))]++);
+        return Math.max(...bins);
+    }));
     renderExplorerColorLegend("pairplot-color-legend",valid,colorMode,primary,secondary);
     document.getElementById("pairplot-population").textContent=valid.length.toLocaleString()+" Pokémon · "+stats.length+" variables";
     chart.style.minHeight = Math.max(900, dimensionCount * 155) + "px";
@@ -1336,9 +1347,9 @@ function renderPairplot(data) {
                     x:0.97,y:0.96,xanchor:"right",yanchor:"top",showarrow:false,
                     bgcolor:"rgba(8,18,31,.82)",bordercolor:"#34475e",borderwidth:1,borderpad:3,font:{size:8,color:"#f1f5fb"}});
             }
-            const xAxis={domain:xDomain,range:ranges[col].range,tickmode:"array",tickvals:ranges[col].tickvals,ticktext:ranges[col].ticktext,
+            const xAxis={domain:xDomain,range:diagonal?ranges[col].histogramRange:ranges[col].range,tickmode:"array",tickvals:ranges[col].tickvals,ticktext:ranges[col].ticktext,
                 showgrid:true,gridcolor:"#29394f",zeroline:false,showticklabels:true,tickfont:{size:8},automargin:false,side:"bottom"};
-            const yAxis={domain:yDomain,...(diagonal?{}:{range:ranges[row].range}),showgrid:true,gridcolor:"#29394f",zeroline:false,
+            const yAxis={domain:yDomain,...(diagonal?{range:[0,histogramMaxCount*1.08],rangemode:"tozero"}:{range:ranges[row].range}),showgrid:true,gridcolor:"#29394f",zeroline:false,
                 showticklabels:true,tickfont:{size:8},automargin:false};
             if(row>0)xAxis.matches=axisRef("x",col+1);
             if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*dimensionCount+1);
@@ -1350,7 +1361,6 @@ function renderPairplot(data) {
             layout[xKey]=xAxis;layout[yKey]=yAxis;
         }
     }
-    layout.annotations=[];
     for(let row=0;row<dimensionCount;row++){
         const center=1-(row+0.5)/dimensionCount;
         layout.annotations.push(
