@@ -2315,9 +2315,7 @@ function updateNoResultsOverlay(isEmpty) {
         suppressSelectionEvents = false;
         return;
     }
-    if (activeExplorerPage === "pokemon-profile-explorer") {
-        host = section.querySelector(".profile-chart-grid");
-    } else if (activeExplorerPage === "single-variable-explorer") {
+    if (activeExplorerPage === "single-variable-explorer") {
         host = section.querySelector(".single-variable-charts");
     } else if (activeExplorerPage === "single-categorical-explorer") {
         host = section.querySelector(".categorical-chart-panel");
