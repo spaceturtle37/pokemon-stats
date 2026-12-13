@@ -1398,21 +1398,89 @@ function renderPokemonProfile(){
     if(!select||!window.Plotly||!pokemonData.length)return;
     const sorted=[...pokemonData].sort((a,b)=>(Number(a.pokedex_number)||0)-(Number(b.pokedex_number)||0)||String(a.name).localeCompare(String(b.name)));
     const pokemon=sorted[Number(select.value)||0];if(!pokemon)return;
-    const keys=["hp","attack","defense","sp_atk","sp_def","speed"],labels=["HP","Attack","Defense","Sp. Atk","Sp. Def","Speed"],values=keys.map(k=>Number(pokemon[k])||0);
-    const img=document.getElementById("profile-pokemon-image"),url=pokemon.image_url||(pokemon.image_file_path?"../"+pokemon.image_file_path:"");
+    const keys=["hp","attack","defense","sp_atk","sp_def","speed"];
+    const labels=["HP","Attack","Defense","Sp. Atk","Sp. Def","Speed"];
+    const values=keys.map(k=>Number(pokemon[k])||0);
+    const img=document.getElementById("profile-pokemon-image");
+    const url=pokemon.image_url||(pokemon.image_file_path?"../"+pokemon.image_file_path:"");
     if(img){img.src=url;img.alt=(pokemon.name||"Pokémon")+" official artwork";}
     document.getElementById("profile-pokemon-name").textContent=pokemon.name||"Pokémon";
     document.getElementById("profile-pokemon-number").textContent="Pokédex #"+(pokemon.pokedex_number??"—");
     document.getElementById("profile-pokemon-types").innerHTML=[pokemon.type_1,pokemon.type_2].filter(Boolean).map(t=>'<span class="pokemon-type-badge" style="background-color:'+(palettes?.types?.[t]||"#64748b")+'">'+String(t).toUpperCase()+'</span>').join(" ");
-    const base={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",font:{family:"Manrope,sans-serif",color:"#c5d0de",size:11},margin:{l:45,r:35,t:28,b:42},showlegend:false};
-    Plotly.react("profile-stats-radar",[{type:"scatterpolar",r:[...values,values[0]],theta:[...labels,labels[0]],fill:"toself",fillcolor:"rgba(101,214,209,.20)",line:{color:"#65d6d1",width:2},marker:{color:"#65d6d1",size:6},hovertemplate:"%{theta}: %{r}<extra></extra>"}],{...base,polar:{bgcolor:"rgba(8,18,31,.25)",radialaxis:{visible:true,range:[0,255],gridcolor:"#34475e",tickfont:{size:9}},angularaxis:{gridcolor:"#34475e",tickfont:{color:"#f1f5fb"}}}},{responsive:true,displaylogo:false});
-    Plotly.react("profile-stats-bar",[{type:"bar",x:labels,y:values,marker:{color:["#448F0C","#9B8510","#97410C","#0D7F9D","#304591","#8B1370"]},hovertemplate:"%{x}: %{y}<extra></extra>"}],{...base,margin:{l:48,r:15,t:20,b:55},xaxis:{gridcolor:"#29394f"},yaxis:{title:"Base stat",range:[0,255],gridcolor:"#29394f"}},{responsive:true,displaylogo:false});
+
+    const base={
+        paper_bgcolor:"rgba(0,0,0,0)",
+        plot_bgcolor:"rgba(8,18,31,.25)",
+        font:{family:"Manrope,sans-serif",color:"#c5d0de",size:10},
+        showlegend:false,
+        autosize:true,
+        height:340,
+        hoverlabel:{bgcolor:"#152338",bordercolor:"#65d6d1",font:{color:"#f1f5fb"}}
+    };
+    const statColors=["#448F0C","#9B8510","#97410C","#0D7F9D","#304591","#8B1370"];
+    const componentColors=["#F59E0B","#A78BFA","#65D6D1","#FF6B81","#60A5FA","#F472B6"];
+    const profilePlots=[
+        Plotly.react("profile-stats-radar",[{
+            type:"scatterpolar",r:[...values,values[0]],theta:[...labels,labels[0]],
+            fill:"toself",fillcolor:"rgba(101,214,209,.18)",
+            line:{color:"#65d6d1",width:2},
+            marker:{color:"#65d6d1",size:5},
+            hovertemplate:"%{theta}: %{r}<extra></extra>"
+        }],{
+            ...base,margin:{l:18,r:18,t:16,b:16},
+            polar:{
+                bgcolor:"rgba(8,18,31,.25)",
+                radialaxis:{visible:true,range:[0,255],tickvals:[0,50,100,150,200,250],gridcolor:"#34475e",tickfont:{size:8}},
+                angularaxis:{gridcolor:"#34475e",tickfont:{color:"#f1f5fb",size:9}}
+            }
+        },{responsive:true,displaylogo:false}),
+        Plotly.react("profile-stats-bar",[{
+            type:"bar",orientation:"h",x:values,y:labels,
+            marker:{color:statColors},
+            hovertemplate:"%{y}: %{x}<extra></extra>"
+        }],{
+            ...base,margin:{l:72,r:10,t:12,b:30},
+            xaxis:{range:[0,255],gridcolor:"#29394f",tickfont:{size:8},zeroline:false},
+            yaxis:{autorange:"reversed",automargin:true,tickfont:{size:9},gridcolor:"rgba(0,0,0,0)"}
+        },{responsive:true,displaylogo:false})
+    ];
     const model=window.pokemonProfilePcaModel;
-    const components=(model?.pca?.eigenpairs||[]).map(pair=>pair).sort((a,b)=>b.value-a.value).slice(0,6);
+    const components=(model?.pca?.eigenpairs||[]).slice().sort((a,b)=>b.value-a.value).slice(0,6);
     const vector=keys.map((key,index)=>(Number(pokemon[key])-model.reference[labels[index]].mean)/(model.reference[labels[index]].standardDeviation||1)-(model.pca.coordinateMeans[labels[index]]||0));
-    const scores=components.map(pair=>vector.reduce((sum,value,index)=>sum+value*pair.vector[index],0)),pcLabels=scores.map((_,i)=>"PC"+(i+1)),extent=Math.max(1,...scores.map(Math.abs));
-    Plotly.react("profile-pca-radar",[{type:"scatterpolar",r:[...scores,scores[0]],theta:[...pcLabels,pcLabels[0]],fill:"toself",fillcolor:"rgba(167,139,250,.20)",line:{color:"#a78bfa",width:2},marker:{color:"#a78bfa",size:6},hovertemplate:"%{theta}: %{r:.3f}<extra></extra>"}],{...base,polar:{bgcolor:"rgba(8,18,31,.25)",radialaxis:{visible:true,range:[-extent,extent],gridcolor:"#34475e",zerolinecolor:"#f1f5fb",tickfont:{size:9}},angularaxis:{gridcolor:"#34475e",tickfont:{color:"#f1f5fb"}}}},{responsive:true,displaylogo:false});
-    Plotly.react("profile-pca-bar",[{type:"bar",x:pcLabels,y:scores,marker:{color:scores.map(v=>v>=0?"#65d6d1":"#f87171")},hovertemplate:"%{x}: %{y:.3f}<extra></extra>"}],{...base,margin:{l:48,r:15,t:20,b:55},xaxis:{gridcolor:"#29394f"},yaxis:{title:"Component score",range:[-extent*1.15,extent*1.15],zeroline:true,zerolinecolor:"#f1f5fb",gridcolor:"#29394f"}},{responsive:true,displaylogo:false});
+    const scores=components.map(pair=>vector.reduce((sum,value,index)=>sum+value*pair.vector[index],0));
+    const pcLabels=scores.map((_,i)=>"PC"+(i+1));
+    const extent=Math.max(1,...scores.map(Math.abs))*1.15;
+    profilePlots.push(
+        Plotly.react("profile-pca-radar",[{
+            type:"scatterpolar",r:[...scores,scores[0]],theta:[...pcLabels,pcLabels[0]],
+            fill:"toself",fillcolor:"rgba(167,139,250,.12)",
+            line:{color:"#a78bfa",width:1.8},
+            marker:{color:[...componentColors,componentColors[0]],size:7,line:{color:"#0c1422",width:1}},
+            hovertemplate:"%{theta}: %{r:.3f}<extra></extra>"
+        }],{
+            ...base,margin:{l:18,r:18,t:16,b:16},
+            polar:{
+                bgcolor:"rgba(8,18,31,.25)",
+                radialaxis:{visible:true,range:[-extent,extent],zeroline:true,zerolinecolor:"#f1f5fb",gridcolor:"#34475e",tickfont:{size:8}},
+                angularaxis:{gridcolor:"#34475e",tickfont:{color:"#f1f5fb",size:9}}
+            }
+        },{responsive:true,displaylogo:false}),
+        Plotly.react("profile-pca-bar",[{
+            type:"bar",orientation:"h",x:scores,y:pcLabels,
+            marker:{color:componentColors.slice(0,scores.length)},
+            hovertemplate:"%{y}: %{x:.3f}<extra></extra>"
+        }],{
+            ...base,margin:{l:48,r:10,t:12,b:30},
+            xaxis:{range:[-extent,extent],zeroline:true,zerolinecolor:"#f1f5fb",gridcolor:"#29394f",tickfont:{size:8}},
+            yaxis:{autorange:"reversed",automargin:true,tickfont:{size:9},gridcolor:"rgba(0,0,0,0)"}
+        },{responsive:true,displaylogo:false})
+    );
+    Promise.all(profilePlots).then(()=>requestAnimationFrame(()=>{
+        ["profile-stats-radar","profile-stats-bar","profile-pca-radar","profile-pca-bar"].forEach(id=>{
+            const element=document.getElementById(id);
+            if(element&&element._fullLayout)Plotly.Plots.resize(element);
+        });
+    }));
 }
 
 function updateCategoricalExplorer(data, activePage) {
