@@ -162,7 +162,8 @@ def load_gigantamax_pokemon_ids():
         pokemon = form.get("pokemon") or {}
         pokemon_id = pokemon.get("name")
         if pokemon_id:
-            gigantamax_ids.add(pokemon_id)
+            base_id = pokemon_id.removesuffix("-gmax").removesuffix("-gigantamax")
+            gigantamax_ids.add(base_id)
 
     if not gigantamax_ids:
         raise RuntimeError(
