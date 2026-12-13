@@ -57,6 +57,53 @@ const EXPLORER_PAGE_IDS = new Set([
     "pairplot"
 ]);
 
+function initializeFilterPanelResize() {
+    const layout = document.querySelector('.stat-lab-layout');
+    const panel = layout?.querySelector('.control-panel');
+    const handle = layout?.querySelector('.filter-resize-handle');
+    if (!layout || !panel || !handle) return;
+    const minWidth = 220, maxWidth = 480, storageKey = 'pokemon-stat-lab-filter-width';
+    const applyWidth = value => {
+        const bounded = Math.max(minWidth, Math.min(maxWidth, value));
+        layout.style.setProperty('--filter-panel-width', bounded + 'px');
+        handle.setAttribute('aria-valuenow', String(Math.round(bounded)));
+        return bounded;
+    };
+    let width = 280;
+    try { const saved = Number(localStorage.getItem(storageKey)); if (Number.isFinite(saved) && saved > 0) width = saved; } catch (_) {}
+    width = applyWidth(width);
+    let pointerX = 0, startWidth = width;
+    const onPointerMove = event => { width = applyWidth(startWidth + event.clientX - pointerX); };
+    const stopDragging = () => {
+        if (!handle.classList.contains('is-dragging')) return;
+        handle.classList.remove('is-dragging');
+        document.body.style.removeProperty('cursor');
+        document.body.style.removeProperty('user-select');
+        try { localStorage.setItem(storageKey, String(width)); } catch (_) {}
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', stopDragging);
+        window.removeEventListener('pointercancel', stopDragging);
+    };
+    handle.addEventListener('pointerdown', event => {
+        if (window.matchMedia('(max-width: 800px)').matches) return;
+        event.preventDefault();
+        pointerX = event.clientX;
+        startWidth = panel.getBoundingClientRect().width;
+        handle.classList.add('is-dragging');
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', stopDragging);
+        window.addEventListener('pointercancel', stopDragging);
+    });
+    handle.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        width = applyWidth(panel.getBoundingClientRect().width + (event.key === 'ArrowRight' ? 16 : -16));
+        try { localStorage.setItem(storageKey, String(width)); } catch (_) {}
+    });
+}
+
 function initializeExplorerNavigation() {
     const applyPage = (shouldRender = true) => {
         const requested = window.location.hash.slice(1);
@@ -266,6 +313,7 @@ function initializeDashboard() {
 
     initializeCategoricalExplorer();
     initializeExplorerNavigation();
+    initializeFilterPanelResize();
     lastFilterSnapshot = captureFilterSnapshot();
     updateFilterHistoryButtons();
     updateChart();
@@ -421,7 +469,6 @@ function populateEvolutionFormFilters() {
         { value: "mega", label: "Mega" },
         { value: "gigantamax", label: "Gigantamax" },
         { value: "special-evolution", label: "Special Evolution" },
-        { value: "no-evolution", label: "No Evolution" },
         { value: "unknown", label: "Unknown" }
     ];
     populateCheckboxGroup("evolution-form-filter", options);
@@ -742,7 +789,8 @@ function getFilteredPokemon() {
             return normalized.replace(/\\s+/g, "-");
         });
         if (pokemon.is_mega === true && !evolutionCategories.includes("mega")) evolutionCategories.push("mega");
-        const formName = String(pokemon.form || "").toLowerCase();
+        const formName = [pokemon.form, pokemon.name, pokemon.pokemon_id]
+            .filter(Boolean).join(" ").toLowerCase();
         if ((formName.includes("gmax") || formName.includes("gigantamax")) &&
             !evolutionCategories.includes("gigantamax")) evolutionCategories.push("gigantamax");
         const matchesEvolutionForm = evolutionForms.length === 0 ||
