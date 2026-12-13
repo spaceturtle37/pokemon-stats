@@ -777,7 +777,8 @@ function populateColorLegend(data, mode, primary, secondary) {
         makeGroup("Hidden Types", typeCategories.filter(x => hiddenPokemonTypes.has(x)), true)
     ];
 
-    root.replaceChildren(...typeGroups);
+    // The type-visibility legend is optional on pages/layouts that do not render it.
+    if (root) root.replaceChildren(...typeGroups);
     const categoryRoot = document.getElementById("color-category-legend");
     if (categoryRoot) {
         if (mode === "type") categoryRoot.replaceChildren();
