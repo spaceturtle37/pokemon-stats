@@ -2311,6 +2311,11 @@ function updateNoResultsOverlay(isEmpty) {
     if (!section) return;
     let host = null;
     if (activeExplorerPage === "pokemon-profile-explorer") {
+        updateCategoricalExplorer(pokemonData, activeExplorerPage);
+        suppressSelectionEvents = false;
+        return;
+    }
+    if (activeExplorerPage === "pokemon-profile-explorer") {
         host = section.querySelector(".profile-chart-grid");
     } else if (activeExplorerPage === "single-variable-explorer") {
         host = section.querySelector(".single-variable-charts");
