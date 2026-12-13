@@ -2394,10 +2394,18 @@ function updateChart() {
         drawMarginalHistogram("raw-y-histogram", analysisData, yStat, statistics, standardized, "h", ranges.yRange)
     ] : [];
 
-    const scatterPromise = drawScatter(
-        "raw-scatter", visualData, analysisData, statistics,
-        standardized, pca6, pca2, analysisMeans, ranges
-    );
+    // The quantitative explorer is switched from a hidden navigation panel.
+    // Defer Plotly until the browser has committed the visible panel dimensions;
+    // otherwise Plotly can initialize against a zero-width/zero-height container.
+    const scatterPromise = new Promise((resolve, reject) => {
+        requestAnimationFrame(() => {
+            if (generation !== renderGeneration) { resolve(); return; }
+            drawScatter(
+                "raw-scatter", visualData, analysisData, statistics,
+                standardized, pca6, pca2, analysisMeans, ranges
+            ).then(resolve, reject);
+        });
+    });
 
     Promise.all([...histogramPromises, scatterPromise])
         .then(() => {
