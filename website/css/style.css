@@ -1951,3 +1951,26 @@ footer {
 .marginal-chart .scatter-plot { width:100%; height:560px; }
 #quantitative-chart-panel { display:block; width:100%; min-width:0; overflow:visible; }
 #quantitative-chart { display:block; width:100%; height:550px; min-height:550px; }
+
+
+/* Keep the two-quantitative marginal layout in one consistent row order:
+   X histogram, scatter + Y histogram, then the X-axis label. */
+#quantitative-marginal-view.marginal-chart {
+    grid-template-columns: 115px minmax(0, 1fr);
+    grid-template-rows: 115px 560px 30px;
+    align-items: stretch;
+}
+#quantitative-marginal-view .x-histogram { grid-column: 2; grid-row: 1; }
+#quantitative-marginal-view .y-histogram { grid-column: 1; grid-row: 2; height: 560px; }
+#quantitative-marginal-view .scatter-container { grid-column: 2; grid-row: 2; height: 560px; min-height: 560px; }
+#quantitative-marginal-view .scatter-plot { width: 100%; height: 560px; min-height: 560px; }
+#quantitative-marginal-view .x-axis-label { grid-column: 2; grid-row: 3; }
+@media (max-width: 550px) {
+    #quantitative-marginal-view.marginal-chart {
+        grid-template-columns: 75px minmax(0, 1fr);
+        grid-template-rows: 90px 480px 30px;
+    }
+    #quantitative-marginal-view .y-histogram,
+    #quantitative-marginal-view .scatter-container,
+    #quantitative-marginal-view .scatter-plot { height: 480px; min-height: 480px; }
+}
