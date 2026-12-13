@@ -424,7 +424,7 @@ function populateCheckboxGroup(containerId, options) {
         } else {
             const categoryLabel = option.value === "none" ? "No regional variant" :
                 option.label.charAt(0).toUpperCase() + option.label.slice(1);
-            const color = regionalColors?.get(categoryLabel) || CATEGORY_COLORS[index % CATEGORY_COLORS.length];
+            const color = option.value === "none" ? "#0072B2" : (regionalColors?.get(categoryLabel) || CATEGORY_COLORS[index % CATEGORY_COLORS.length]);
             button.style.setProperty("--filter-choice-color", color);
             button.style.backgroundColor = color;
             button.style.borderColor = color;
@@ -2088,8 +2088,8 @@ function createScatterLayout(
             family: "Manrope, sans-serif"
         },
 
-        // Reserve space for the five statistical legend rows.
-        margin: { l: 55, r: 18, t: 12, b: 285, autoexpand: false },
+        // Compact legend rows leave more room for the actual scatter axes.
+        margin: { l: 55, r: 18, t: 12, b: 155, autoexpand: false },
 
         xaxis: {
             title: { text: "" },
@@ -2114,27 +2114,27 @@ function createScatterLayout(
 
         legend: {
             title: { text: "2×2 Subsystem · Means & Linear Fit" },
-            orientation: "h", x: 0, y: -0.06,
+            orientation: "h", x: 0, y: -0.04,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend2: {
             title: { text: "6×6 PCA Projections" },
-            orientation: "h", x: 0, y: -0.54,
+            orientation: "h", x: 0, y: -0.14,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend3: {
             title: { text: "6×6 Confidence Regions" },
-            orientation: "h", x: 0, y: -0.70,
+            orientation: "h", x: 0, y: -0.24,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend4: {
             title: { text: "2×2 PCA Components · Scaled to 3σ" },
-            orientation: "h", x: 0, y: -0.22,
+            orientation: "h", x: 0, y: -0.34,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend5: {
             title: { text: "2×2 Confidence Regions" },
-            orientation: "h", x: 0, y: -0.38,
+            orientation: "h", x: 0, y: -0.44,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
 
