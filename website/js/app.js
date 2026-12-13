@@ -388,6 +388,12 @@ function populateCheckboxGroup(containerId, options) {
         button.dataset.value = option.value;
         button.textContent = option.label;
         button.setAttribute("aria-pressed", "true");
+        if (containerId === "pokemon-type-filter") {
+            const color = palettes?.types?.[option.value] || "#64748b";
+            button.style.backgroundColor = color;
+            button.style.borderColor = color;
+            button.style.color = "#101827";
+        }
         button.addEventListener("click", () => {
             const active = button.getAttribute("aria-pressed") === "true";
             button.setAttribute("aria-pressed", String(!active));
