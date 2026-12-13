@@ -2310,11 +2310,6 @@ function updateNoResultsOverlay(isEmpty) {
     const section = document.getElementById(activeExplorerPage);
     if (!section) return;
     let host = null;
-    if (activeExplorerPage === "pokemon-profile-explorer") {
-        updateCategoricalExplorer(pokemonData, activeExplorerPage);
-        suppressSelectionEvents = false;
-        return;
-    }
     if (activeExplorerPage === "single-variable-explorer") {
         host = section.querySelector(".single-variable-charts");
     } else if (activeExplorerPage === "single-categorical-explorer") {
@@ -2358,6 +2353,11 @@ function updateChart() {
     trackFilterHistory();
     const generation = ++renderGeneration;
     suppressSelectionEvents = true;
+    if (activeExplorerPage === "pokemon-profile-explorer") {
+        updateCategoricalExplorer(pokemonData, activeExplorerPage);
+        suppressSelectionEvents = false;
+        return;
+    }
 
     const visualData = getFilteredPokemon();
     const analysisData = getAnalysisPokemon(visualData);
