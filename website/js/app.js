@@ -2269,10 +2269,28 @@ function drawScatter(
 
     const chartElement = document.getElementById(chartId);
     if (!chartElement) return Promise.resolve();
+    const chartContainer = chartElement.closest(".scatter-container");
+    if (chartContainer) {
+        chartContainer.style.display = "block";
+        chartContainer.style.width = "100%";
+        chartContainer.style.height = "560px";
+        chartContainer.style.minHeight = "560px";
+    }
     chartElement.style.display = "block";
+    chartElement.style.position = "relative";
     chartElement.style.width = "100%";
-    chartElement.style.height = "100%";
-    return Plotly.react(chartElement, traces, layout, {
+    chartElement.style.height = "560px";
+    chartElement.style.minHeight = "560px";
+    const measuredWidth = chartElement.getBoundingClientRect().width ||
+        chartContainer?.getBoundingClientRect().width ||
+        chartElement.parentElement?.getBoundingClientRect().width || 800;
+    Plotly.purge(chartElement);
+    return Plotly.newPlot(chartElement, traces, {
+        ...layout,
+        autosize: false,
+        width: Math.max(320, Math.floor(measuredWidth)),
+        height: 560
+    }, {
         responsive: true,
         displaylogo: false,
         modeBarButtonsToAdd: ["select2d", "lasso2d"]
@@ -2434,29 +2452,42 @@ function updateChart() {
         visualData, xStat, yStat, statistics, standardized, pca2, pca6
     );
 
-    const histogramPromises = quantitativeMode === "marginal" ? [
-        drawMarginalHistogram("raw-x-histogram", analysisData, xStat, statistics, standardized, "v", ranges.xRange),
-        drawMarginalHistogram("raw-y-histogram", analysisData, yStat, statistics, standardized, "h", ranges.yRange)
-    ] : [];
-
-    // The quantitative explorer is switched from a hidden navigation panel.
-    // Defer Plotly until the browser has committed the visible panel dimensions;
-    // otherwise Plotly can initialize against a zero-width/zero-height container.
+    // Wait until the explorer is visible before creating any Plotly surface.
+    // Rendering even the marginal histograms while their parent is hidden can
+    // leave Plotly with a zero-sized SVG that a later resize does not repair.
     const scatterPromise = new Promise((resolve, reject) => {
         requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (generation !== renderGeneration) { resolve(); return; }
+            if (generation !== renderGeneration || activeExplorerPage !== "quantitative-explorer") {
+                resolve();
+                return;
+            }
             const scatter=document.getElementById("raw-scatter");
             const container=scatter?.closest(".scatter-container");
-            if(container)container.style.display="block";
-            if(scatter){scatter.style.display="block";scatter.style.width="100%";scatter.style.height="100%";}
-            drawScatter(
-                "raw-scatter", visualData, analysisData, statistics,
-                standardized, pca6, pca2, analysisMeans, ranges
-            ).then(resolve,reject);
+            if(container) {
+                container.style.display="block";
+                container.style.width="100%";
+                container.style.height="560px";
+            }
+            if(scatter) {
+                scatter.style.display="block";
+                scatter.style.width="100%";
+                scatter.style.height="560px";
+            }
+            const histogramPromises = quantitativeMode === "marginal" ? [
+                drawMarginalHistogram("raw-x-histogram", analysisData, xStat, statistics, standardized, "v", ranges.xRange),
+                drawMarginalHistogram("raw-y-histogram", analysisData, yStat, statistics, standardized, "h", ranges.yRange)
+            ] : [];
+            Promise.all([
+                ...histogramPromises,
+                drawScatter(
+                    "raw-scatter", visualData, analysisData, statistics,
+                    standardized, pca6, pca2, analysisMeans, ranges
+                )
+            ]).then(resolve, reject);
         }));
     });
 
-    Promise.all([...histogramPromises, scatterPromise])
+    Promise.all([scatterPromise])
         .then(() => {
             if (generation !== renderGeneration) return;
             if (window.Plotly?.Plots) {
