@@ -1721,3 +1721,17 @@ footer {
 #evolution-stage-filter .stage-pyramid-buttons .filter-chip { width:100%; min-width:0; }
 #evolution-form-filter .filter-chip:nth-child(5) { --chip-hue:25; }
 @media (max-width:800px) { .stat-lab-layout { grid-template-columns:minmax(0,1fr); gap:12px; } .filter-resize-handle { display:none; } .stat-lab-layout > .control-panel { position:relative; top:auto; max-height:none; overflow:visible; } }
+
+
+/* Compact, color-coded global Pokémon type filters and per-stat ranges. */
+#pokemon-type-filter { display:grid; grid-template-columns:repeat(auto-fit,minmax(58px,1fr)); gap:6px; }
+#pokemon-type-filter .filter-chip { width:100%; padding:7px 4px; border-color:transparent; color:#101827; text-align:center; font-size:9px; font-weight:800; }
+#pokemon-type-filter .filter-chip[aria-pressed="false"] { background:#101a29 !important; border-color:#34475e !important; color:#718096 !important; opacity:.65; }
+#pokemon-type-filter .filter-chip:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+.stats-range-filters { display:flex; flex-direction:column; gap:11px; }
+.stat-range-row { padding:8px 9px; border:1px solid #263b52; border-radius:8px; background:rgba(8,18,31,.34); }
+.stat-range-heading { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:5px; color:#dce6f2; font-size:10px; font-weight:800; }
+.stat-range-heading output { color:var(--cyan); font:700 10px monospace; white-space:nowrap; }
+.stat-range-controls { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.stat-range-control { display:flex !important; flex-direction:column; gap:2px; margin:0 !important; color:var(--muted) !important; font-size:9px !important; }
+.stat-range-control input[type="range"] { width:100%; min-width:0; margin:3px 0; accent-color:var(--cyan); }
