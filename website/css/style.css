@@ -1974,3 +1974,18 @@ footer {
     #quantitative-marginal-view .scatter-container,
     #quantitative-marginal-view .scatter-plot { height: 480px; min-height: 480px; }
 }
+
+.profile-identity{display:flex;align-items:center;gap:18px;margin:18px 0;padding:14px 18px;background:rgba(8,18,31,.45);border:1px solid var(--line);border-radius:12px}
+.profile-identity img{width:112px;height:112px;object-fit:contain}
+.profile-identity h3{margin:0 0 6px;color:#f1f5fb}
+.profile-identity p{margin:0;display:flex;gap:6px;flex-wrap:wrap}
+.profile-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.profile-chart{width:100%;height:390px;min-width:0}
+.gaussian-toggle{display:flex;align-items:center;gap:7px;color:#c5d0de;font-size:.78rem;white-space:nowrap}
+.gaussian-toggle input{accent-color:#f5d66f}
+.stat-boxplot-whisker{position:absolute;top:50%;height:2px;background:#e2e8f0;transform:translateY(-50%);pointer-events:none;z-index:3}
+.stat-boxplot-box{position:absolute;top:50%;height:12px;min-width:2px;background:rgba(101,214,209,.55);border:1px solid #65d6d1;transform:translateY(-50%);pointer-events:none;z-index:4}
+.stat-reference-q1,.stat-reference-q3{background:#f1f5fb}
+.stat-reference-median{height:16px;width:3px;background:#f5d66f;z-index:5}
+.stat-reference-min,.stat-reference-max{height:9px;width:2px;background:#f1f5fb;z-index:5}
+@media(max-width:800px){.profile-chart-grid{grid-template-columns:1fr}.profile-chart{height:330px}}
