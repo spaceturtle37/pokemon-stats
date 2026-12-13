@@ -1376,7 +1376,7 @@ function getComponentProjection(
     if (stat === "Mean Stats") {
 
         const totalSD =
-            statistics["Mean Stats"].standardDeviation;
+            6 * statistics["Mean Stats"].standardDeviation;
 
         return PCA_FEATURES.reduce(
             (sum, feature, index) => {
@@ -1497,7 +1497,7 @@ function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistic
         if (stat === "Mean Stats") {
             return PCA_FEATURES.map(feature =>
                 statistics[feature].standardDeviation /
-                statistics["Mean Stats"].standardDeviation
+                6 * statistics["Mean Stats"].standardDeviation
             );
         }
         return Array(6).fill(0);
@@ -1623,7 +1623,7 @@ function getSixDimensionalProjectionRange(pca, stat, statistics) {
     if (!pca) return null;
     const vector = PCA_FEATURES.includes(stat)
         ? PCA_FEATURES.map(feature => feature === stat ? 1 : 0)
-        : stat === "Total"
+        : stat === "Mean Stats"
             ? PCA_FEATURES.map(feature => statistics[feature].standardDeviation / statistics["Mean Stats"].standardDeviation)
             : null;
     if (!vector) return null;
