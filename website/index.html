@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Explore Pokémon statistics through interactive data visualizations.">
-    <title>Pokémon Stats | Stat Lab</title>
+    <title>Interactive Pokédex</title>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -13,26 +13,20 @@
 </head>
 <body>
     <header class="topbar">
-        <a class="brand" href="index.html"><span class="brand-icon">P</span> POKÉMON <strong>STATS</strong></a>
+        <a class="brand" href="index.html"><span class="brand-icon">P</span> <strong>INTERACTIVE POKÉDEX</strong></a>
         <nav><a href="#single-variable-explorer">Single Quantitative</a><a href="#single-categorical-explorer">Single Categorical</a><a href="#quantitative-explorer">Two Quantitative</a><a href="#categorical-explorer">Two Categorical</a><a href="#mixed-explorer">Two Mixed</a><a href="#facetgrid">Facet Grid</a><a href="#pairplot">Pairplot</a></nav>
-        <span class="top-tag">DATA PLAYGROUND</span>
     </header>
     <main>
-        <section class="hero">
-            <p class="eyebrow">THE INTERACTIVE POKÉDEX</p>
-            <h1>Welcome to the <span>Stat Lab.</span></h1>
-            <p>Explore Pokémon statistics, discover patterns, and experiment with interactive visualizations.</p>
-        </section>
         <div class="stat-lab-layout">
             <aside class="control-panel">
                 <h2>Global Filters</h2>
-                <div class="control-group"><label>Pokémon Types</label><div id="pokemon-type-filter" class="checkbox-filter pokemon-type-filter" aria-label="Pokémon type filters"></div></div>
+                <div class="control-group pokemon-type-group"><div class="filter-group-heading"><label>Pokémon Types</label><button id="clear-pokemon-types" class="filter-clear-button" type="button">Clear all</button></div><div id="pokemon-type-filter" class="checkbox-filter pokemon-type-filter" aria-label="Pokémon type filters"></div></div>
                 <div class="control-group"><label>Number of Types</label><div id="type-count-filter" class="checkbox-filter type-count-filter" aria-label="Number of Pokémon types"></div></div>
                 <div class="control-group"><label>Evolution Stage</label><div id="evolution-stage-filter" class="checkbox-filter"></div></div>
                 <div class="control-group"><label>Legendary Status</label><div id="legendary-filter" class="checkbox-filter"></div></div>
-                <div class="control-group"><label>Regional Variant</label><div id="regional-form-filter" class="checkbox-filter"></div></div>
+                <div class="control-group"><label>Evolution Forms</label><div id="evolution-form-filter" class="checkbox-filter" aria-label="Non-Mega and Mega filters"></div></div>
+                <div class="control-group"><label>Regional Variant</label><div id="regional-form-filter" class="checkbox-filter regional-form-filter"></div></div>
                 <div class="control-group stats-filter-group"><label>Stats</label><div id="stats-range-filters" class="stats-range-filters" aria-label="Minimum and maximum base-stat filters"></div></div>
-                <div class="control-group"><label>Evolution Forms</label><div id="evolution-form-filter" class="checkbox-filter" aria-label="Mega and non-Mega filters"></div></div>
                 <div class="control-group"><label for="search">Find Pokémon</label><input id="search" type="search" placeholder="Search Pokémon..."></div>
                 <div class="filter-history-controls"><button id="undo-filter-button" type="button" disabled aria-label="Undo previous filter change">↶ Undo</button><button id="redo-filter-button" type="button" disabled aria-label="Redo filter change">↷ Redo</button></div>
                 <button id="reset-button" type="button">Reset Filters</button>
@@ -254,11 +248,7 @@
         </section>
             </div>
         </div>
-        <section id="about" class="about">
-            <h2>About This Project</h2>
-            <p>Pokémon Stats is a data science exploration combining statistical modeling, visualization, linear algebra, and Pokémon.</p>
-            <a href="https://github.com/spaceturtle37/pokemon-stats">View the GitHub Repository →</a>
-        </section>
+        <section id="about" class="about about-inline"><h2>About This Project</h2><p>Pokémon Stats is a data science exploration combining statistical modeling, visualization, linear algebra, and Pokémon.</p><a href="https://github.com/spaceturtle37/pokemon-stats">View the GitHub Repository →</a></section>
     </main>
     <footer><span>POKÉMON STATS · STAT LAB</span><span>Built for curious minds.</span></footer>
 </body>
