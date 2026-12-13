@@ -18,7 +18,7 @@ const CATEGORICAL_FIELDS = {
     number_of_types: { label: "Number of Types", kind: "ordinal", order: [1, 2], get: p => p.number_of_types }
 };
 
-const BASE_STAT_FIELDS = {"Total":"total","HP":"hp","Attack":"attack","Defense":"defense","Sp. Atk":"sp_atk","Sp. Def":"sp_def","Speed":"speed"};
+const BASE_STAT_FIELDS = {"Mean Stats":"mean_stats","HP":"hp","Attack":"attack","Defense":"defense","Sp. Atk":"sp_atk","Sp. Def":"sp_def","Speed":"speed"};
 const CALCULATED_STAT_GROUPS = {"Combined Attributes":[["Total Attack","calc_total_attack"],["Total Defense","calc_total_defense"],["Offensive Pressure","calc_offensive_pressure"],["Defensive Bulk","calc_defensive_bulk"],["Physical Stats","calc_physical_stats"],["Special Stats","calc_special_stats"],["Vitality–Speed","calc_vitality_speed"]],"Specialization Differences":[["Attack − Defense","calc_attack_defense_diff"],["Sp. Atk − Sp. Def","calc_special_attack_defense_diff"],["Physical–Special Offense Differential","calc_physical_special_offense_diff"],["Physical–Special Defense Differential","calc_physical_special_defense_diff"],["Total Attack − Total Defense","calc_total_attack_defense_diff"],["Offensive Pressure − Defensive Bulk","calc_offense_defense_balance"]],"Balance Measures":[["Stat Range","calc_stat_range"],["Stat Standard Deviation","calc_stat_sd"],["Top Stat Gap","calc_top_stat_gap"],["Stat Half-IQR","calc_stat_half_iqr"],["Stat MAD","calc_stat_mad"],["Bottom Stat Gap","calc_bottom_stat_gap"]]};
 const CALCULATED_STAT_FIELDS = {"Total Attack":"calc_total_attack","Total Defense":"calc_total_defense","Offensive Pressure":"calc_offensive_pressure","Defensive Bulk":"calc_defensive_bulk","Physical Stats":"calc_physical_stats","Special Stats":"calc_special_stats","Vitality–Speed":"calc_vitality_speed","Attack − Defense":"calc_attack_defense_diff","Sp. Atk − Sp. Def":"calc_special_attack_defense_diff","Physical–Special Offense Differential":"calc_physical_special_offense_diff","Physical–Special Defense Differential":"calc_physical_special_defense_diff","Total Attack − Total Defense":"calc_total_attack_defense_diff","Offensive Pressure − Defensive Bulk":"calc_offense_defense_balance","Stat Range":"calc_stat_range","Stat Standard Deviation":"calc_stat_sd","Top Stat Gap":"calc_top_stat_gap","Stat Half-IQR":"calc_stat_half_iqr","Stat MAD":"calc_stat_mad","Bottom Stat Gap":"calc_bottom_stat_gap"};
 const CATEGORICAL_STATS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS };
@@ -36,6 +36,7 @@ function calculatePokemonStatValues(pokemon) {
     const mad = median(values.map(value => Math.abs(value - median(values))).sort((a, b) => a - b));
     const descending = [...sorted].reverse();
     Object.assign(pokemon, {
+        mean_stats: mean,
         calc_total_attack: totalAttack, calc_total_defense: totalDefense,
         calc_offensive_pressure: offensivePressure, calc_defensive_bulk: defensiveBulk,
         calc_physical_stats: attack + defense, calc_special_stats: spAtk + spDef, calc_vitality_speed: hp + speed,
@@ -69,7 +70,7 @@ const CATEGORICAL_COLORS = [
 ];
 
 let categoricalPlotMode = "bubble";
-const categoricalStatLabel = stat => stat === "Total" ? "Total Stats" : stat;
+const categoricalStatLabel = stat => stat;
 function getExplorerStatValue(pokemon, stat) {
     const raw = Number(pokemon[CATEGORICAL_STATS[stat]]);
     if (!isStandardizedView) return raw;
@@ -352,7 +353,7 @@ function initializeSingleVariableExplorer() {
     const select = document.getElementById("single-variable-stat");
     if (!select) return;
     addQuantitativeStatOptions(select);
-    select.value = "Total";
+    select.value = "Mean Stats";
     document.getElementById("single-variable-color-by")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
     document.getElementById("single-gaussian-toggle")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
     document.getElementById("single-raw-view-button")?.addEventListener("click", () => setDisplayMode(false));
@@ -693,7 +694,7 @@ function syncCategoricalControls() {
     ySelect.replaceChildren();
     if (isNumericY) {
         addQuantitativeStatOptions(ySelect, "stat:");
-        ySelect.value = "stat:Total";
+        ySelect.value = "stat:Mean Stats";
         yGroup.querySelector("label").textContent = "Numeric Stat (Y)";
         metricGroup.hidden = true;
         note.textContent = categoricalPlotMode === "beeswarm"
@@ -853,7 +854,7 @@ function renderCategoricalExplorer(data) {
     let caption = "";
 
     if (mode === "beeswarm" || mode === "box") {
-        const statKey = yKey.startsWith("stat:") ? yKey.slice(5) : "Total";
+        const statKey = yKey.startsWith("stat:") ? yKey.slice(5) : "Mean Stats";
         const statField = CATEGORICAL_STATS[statKey];
         const xValues = categoricalSort(new Set(data.map(p => categoricalValue(p, xKey))), xKey, data);
         const colors = new Map(xValues.map((value, i) => [value, (xKey === "type_1" || xKey === "type_2") ? categoricalTypeBase(value) : CATEGORICAL_COLORS[i % CATEGORICAL_COLORS.length]]));
@@ -1050,7 +1051,7 @@ function initializeMixedExplorer() {
     Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => xSelect.add(new Option(field.label, key)));
     addQuantitativeStatOptions(ySelect, "stat:");
     xSelect.value = "type_1";
-    ySelect.value = "stat:Total";
+    ySelect.value = "stat:Mean Stats";
     [xSelect, ySelect, modeSelect, colorSelect].filter(Boolean).forEach(control => control.addEventListener("change", () => {
         renderMixedExplorer(getAnalysisPokemon(getFilteredPokemon()));
     }));
