@@ -291,7 +291,10 @@ function renderQuantitativeExplorer(data) {
             ...commonLayout,
             height: 390,
             yaxis: { ...commonLayout.yaxis, title: yName }
-        }, { responsive: true, displaylogo: false }).then(() => initializePokemonHoverForChart("residual-original-chart"));
+        }, { responsive: true, displaylogo: false }).then(() => {
+            if (window.Plotly?.Plots) Plotly.Plots.resize(document.getElementById("residual-original-chart"));
+            initializePokemonHoverForChart("residual-original-chart");
+        });
         Plotly.react("residual-vs-x-chart", bottomTraces, {
             ...commonLayout,
             height: 300,
@@ -299,7 +302,10 @@ function renderQuantitativeExplorer(data) {
             showlegend: false,
             xaxis: { ...commonLayout.xaxis, title: xName },
             yaxis: { ...commonLayout.yaxis, title: "Residual (" + yName + ")" },
-        }, { responsive: true, displaylogo: false }).then(() => initializePokemonHoverForChart("residual-vs-x-chart"));
+        }, { responsive: true, displaylogo: false }).then(() => {
+            if (window.Plotly?.Plots) Plotly.Plots.resize(document.getElementById("residual-vs-x-chart"));
+            initializePokemonHoverForChart("residual-vs-x-chart");
+        });
         title = "Regression + Residuals";
         xTitle = xName;
         yTitle = yName;
