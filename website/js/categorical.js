@@ -1275,8 +1275,9 @@ function renderPairplot(data) {
     const traces=[],layout={
         paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,0.25)",
         font:{family:"Manrope, sans-serif",color:"#c5d0de",size:9},
-        margin:{l:82,r:82,t:58,b:72},showlegend:false,dragmode:"select",
+        margin:{l:82,r:82,t:82,b:72},showlegend:false,dragmode:"select",
         hoverlabel:{bgcolor:"#152338",bordercolor:"#65d6d1",font:{color:"#f1f5fb"}},
+        annotations:[],
         grid:{rows:dimensionCount,columns:dimensionCount,pattern:"independent",roworder:"top to bottom"}
     };
     const axisId=(prefix,index)=>index===1?prefix:prefix+index;
@@ -1301,21 +1302,45 @@ function renderPairplot(data) {
                     marker:{color:"#65d6d1",line:{color:"#0c1422",width:.5}},opacity:.82,xaxis:xRef,yaxis:yRef,
                     hovertemplate:stats[col]+": [%{customdata[0]:"+(isStandardizedView?".2f":".0f")+"}, %{customdata[1]:"+(isStandardizedView?".2f":".0f")+"}]<br>Pokémon: %{customdata[2]}<extra></extra>"});
             }else{
-                traces.push({type:"scatter",mode:"markers",x:valid.map(p=>getExplorerStatValue(p,stats[col])),y:valid.map(p=>getExplorerStatValue(p,stats[row])),
+                const xValues=valid.map(p=>getExplorerStatValue(p,stats[col]));
+                const yValues=valid.map(p=>getExplorerStatValue(p,stats[row]));
+                const n=xValues.length;
+                const meanX=xValues.reduce((sum,value)=>sum+value,0)/n;
+                const meanY=yValues.reduce((sum,value)=>sum+value,0)/n;
+                const covariance=xValues.reduce((sum,value,i)=>sum+(value-meanX)*(yValues[i]-meanY),0);
+                const varianceX=xValues.reduce((sum,value)=>sum+(value-meanX)**2,0);
+                const varianceY=yValues.reduce((sum,value)=>sum+(value-meanY)**2,0);
+                const r=varianceX>0&&varianceY>0?covariance/Math.sqrt(varianceX*varianceY):NaN;
+                const slope=varianceX>0?covariance/varianceX:0;
+                const intercept=meanY-slope*meanX;
+                const xMin=Math.min(...xValues),xMax=Math.max(...xValues),yMin=Math.min(...yValues),yMax=Math.max(...yValues);
+                const lineX=xMin===xMax?[xMin-0.5,xMax+0.5]:[xMin,xMax];
+                traces.push({type:"scatter",mode:"markers",x:xValues,y:yValues,
                     text:valid.map(p=>p.name||"Pokémon"),
-                    customdata:valid.map(p=>[explorerStatAxisLabel(stats[col]),explorerStatAxisLabel(stats[row]),getExplorerStatValue(p,stats[col]),getExplorerStatValue(p,stats[row]),
+                    customdata:valid.map((p,i)=>[explorerStatAxisLabel(stats[col]),explorerStatAxisLabel(stats[row]),xValues[i],yValues[i],
                         p.type_1,p.type_2,p.total,p.hp,p.attack,p.defense,p.sp_atk,p.sp_def,p.speed,
                         p.image_url||(p.image_file_path?"../"+p.image_file_path:""),p.pokedex_number,pokemonRowIds?.get?.(p)??-1]),
                     marker:{...marker},xaxis:xRef,yaxis:yRef,hoverinfo:"none"});
+                traces.push({type:"scatter",mode:"lines",x:[meanX,meanX],y:[yMin,yMax],xaxis:xRef,yaxis:yRef,
+                    line:{color:"#F87171",width:1.2,dash:"dot"},hoverinfo:"skip",showlegend:false});
+                traces.push({type:"scatter",mode:"lines",x:[xMin,xMax],y:[meanY,meanY],xaxis:xRef,yaxis:yRef,
+                    line:{color:"#FB923C",width:1.2,dash:"dot"},hoverinfo:"skip",showlegend:false});
+                traces.push({type:"scatter",mode:"lines",x:lineX,y:lineX.map(x=>intercept+slope*x),xaxis:xRef,yaxis:yRef,
+                    line:{color:"#F5D66F",width:1.5},hoverinfo:"skip",showlegend:false});
+                layout.annotations.push({text:"r = "+(Number.isFinite(r)?r.toFixed(3):"—"),xref:xRef+" domain",yref:yRef+" domain",
+                    x:0.97,y:0.96,xanchor:"right",yanchor:"top",showarrow:false,
+                    bgcolor:"rgba(8,18,31,.82)",bordercolor:"#34475e",borderwidth:1,borderpad:3,font:{size:8,color:"#f1f5fb"}});
             }
             const xAxis={domain:xDomain,range:ranges[col].range,tickmode:"array",tickvals:ranges[col].tickvals,ticktext:ranges[col].ticktext,
-                showgrid:true,gridcolor:"#29394f",zeroline:false,showticklabels:true,tickfont:{size:8},automargin:false,side:row===0?"top":"bottom"};
+                showgrid:true,gridcolor:"#29394f",zeroline:false,showticklabels:true,tickfont:{size:8},automargin:false,side:"bottom"};
             const yAxis={domain:yDomain,...(diagonal?{}:{range:ranges[row].range}),showgrid:true,gridcolor:"#29394f",zeroline:false,
                 showticklabels:true,tickfont:{size:8},automargin:false};
             if(row>0)xAxis.matches=axisRef("x",col+1);
             if(col>0&&!diagonal)yAxis.matches=axisRef("y",row*dimensionCount+1);
             if(!diagonal){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;}
             if(row===dimensionCount-1)xAxis.title={text:explorerStatAxisLabel(stats[col]),font:{size:9},standoff:8};
+            if(row===0)layout.annotations.push({text:explorerStatAxisLabel(stats[col]),xref:"paper",yref:"paper",
+                x:(xDomain[0]+xDomain[1])/2,y:yDomain[1]+0.018,xanchor:"center",yanchor:"bottom",showarrow:false,font:{size:9,color:"#c5d0de"}});
 
             layout[xKey]=xAxis;layout[yKey]=yAxis;
         }
