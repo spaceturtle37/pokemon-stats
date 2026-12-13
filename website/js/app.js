@@ -167,7 +167,7 @@ const STAT_COLUMNS = Object.keys(STAT_FIELDS);
 const STAT_DISPLAY_LABELS = {};
 function statDisplayLabel(stat) { return STAT_DISPLAY_LABELS[stat] || stat; }
 
-// Total is derived from the six base stats.
+// Mean Stats is derived from the six base stats.
 // PCA itself uses only these six features.
 const PCA_FEATURES = Object.keys(BASE_STAT_FIELDS).filter(stat => stat !== "Mean Stats");
 
