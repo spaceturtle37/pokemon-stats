@@ -57,6 +57,23 @@ const EXPLORER_PAGE_IDS = new Set([
     "pairplot"
 ]);
 
+function initializeFilterTabs() {
+    const tabs = [...document.querySelectorAll("[data-filter-tab]")];
+    const activate = key => {
+        tabs.forEach(tab => {
+            const selected = tab.dataset.filterTab === key;
+            tab.classList.toggle("active", selected);
+            tab.setAttribute("aria-selected", String(selected));
+            const panel = document.querySelector('[data-filter-panel="' + tab.dataset.filterTab + '"]');
+            if (panel) { panel.hidden = !selected; panel.classList.toggle("active", selected); }
+        });
+        const panel = document.querySelector('[data-filter-panel="' + key + '"]');
+        panel?.querySelectorAll(".js-filter-placeholder").forEach(node => node.remove());
+    };
+    tabs.forEach(tab => tab.addEventListener("click", () => activate(tab.dataset.filterTab)));
+    activate("type");
+}
+
 function initializeFilterPanelResize() {
     const layout = document.querySelector('.stat-lab-layout');
     const panel = layout?.querySelector('.control-panel');
@@ -299,6 +316,7 @@ function initializeDashboard() {
 
     initializeCategoricalExplorer();
     initializeExplorerNavigation();
+    initializeFilterTabs();
     initializeFilterPanelResize();
     lastFilterSnapshot = captureFilterSnapshot();
     updateFilterHistoryButtons();
@@ -485,10 +503,24 @@ function populateEvolutionFormFilters() {
     const root = document.getElementById("evolution-form-filter");
     if (!root) return;
     const options = [
-        { value: "non-mega", label: "Non-Mega" },
-        { value: "mega", label: "Mega" }
+        { value: "non-mega", label: "Standard Form" },
+        { value: "mega", label: "Mega" },
+        { value: "primal", label: "Primal Reversion" }
     ];
     populateCheckboxGroup("evolution-form-filter", options);
+}
+
+function updateStatSubsetSummaries(data) {
+    const stats = ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"];
+    stats.forEach(key => {
+        const node = document.getElementById("stat-subset-summary-" + key);
+        if (!node) return;
+        const values = data.map(p => Number(p[key])).filter(Number.isFinite);
+        if (!values.length) { node.textContent = "Subset: no data"; return; }
+        const min = Math.min(...values), max = Math.max(...values);
+        const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+        node.textContent = "Subset min " + min + " · max " + max + " · mean " + mean.toFixed(1);
+    });
 }
 
 function populateStatsRangeFilters() {
@@ -514,7 +546,12 @@ function populateStatsRangeFilters() {
         const readout = document.createElement("output");
         readout.id = "stat-range-value-" + stat.key;
         readout.textContent = stat.min + " – " + stat.max;
+        const summary = document.createElement("div");
+        summary.className = "stat-subset-summary";
+        summary.id = "stat-subset-summary-" + stat.key;
+        summary.textContent = "Subset: —";
         heading.append(name, readout);
+        row.appendChild(heading);
         const slider = document.createElement("div");
         slider.className = "dual-range-slider";
         const track = document.createElement("div");
@@ -549,7 +586,7 @@ function populateStatsRangeFilters() {
         maxInput.addEventListener("input", () => sync(maxInput));
         track.appendChild(fill);
         slider.append(track, minInput, maxInput);
-        row.append(heading, slider);
+        row.append(summary, slider);
         root.appendChild(row);
         fill.style.left = "0%";
         fill.style.width = "100%";
@@ -874,8 +911,10 @@ function getFilteredPokemon() {
         const form=String(pokemon.regional_form||"").trim().toLowerCase();
         const matchesRegionalForm=regionalForms.length===0||regionalForms.includes(form||"none");
         const isMega = pokemon.is_mega === true;
+        const isPrimal = ["kyogre-primal", "groudon-primal"].includes(String(pokemon.pokemon_id || "").toLowerCase());
+        const evolutionFormCategory = isMega ? "mega" : isPrimal ? "primal" : "non-mega";
         const matchesEvolutionForm = evolutionForms.length === 0 ||
-            evolutionForms.includes(isMega ? "mega" : "non-mega");
+            evolutionForms.includes(evolutionFormCategory);
         const paradoxId = String(pokemon.pokemon_id || "").toLowerCase();
         const paradoxCategory = window.paradoxPokemonIds?.ancient.has(paradoxId)
             ? "ancient"
@@ -2255,6 +2294,7 @@ function updateChart() {
 
     const visualData = getFilteredPokemon();
     const analysisData = getAnalysisPokemon(visualData);
+    updateStatSubsetSummaries(analysisData);
     const fractionLabel = document.getElementById("population-fraction");
     if (fractionLabel) {
         fractionLabel.textContent = `${analysisData.length.toLocaleString()} / ${pokemonData.length.toLocaleString()} Pokémon`;
