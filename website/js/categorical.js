@@ -312,7 +312,7 @@ function renderQuantitativeExplorer(data) {
         traces.push({
             type: "scatter", mode: "markers", name: "Pokémon",
             x: xs, y: ys, text: points.map(p => p.name),
-            marker: { color: points.map(p => palettes?.types?.[p.pokemon.type_1] || "#65d6d1"), size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } },
+            marker: { color: points.map(p => palettes?.types?.[getDisplayType(p.pokemon)] || "#65d6d1"), size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } },
             hovertemplate: "%{text}<br>" + xName + ": %{x:.0f}<br>" + yName + ": %{y:.0f}<extra></extra>"
         });
         title = yName + " vs " + xName;
@@ -326,7 +326,10 @@ function renderQuantitativeExplorer(data) {
     document.getElementById("quantitative-chart-title").textContent = title;
     document.getElementById("quantitative-population").textContent = points.length.toLocaleString() + " Pokémon";
     document.getElementById("quantitative-chart-caption").textContent = caption;
-    Plotly.react(chart, traces, layout, { responsive: true, displaylogo: false });
+    Plotly.react(chart, traces, layout, { responsive: true, displaylogo: false })
+        .then(() => {
+            if (window.Plotly?.Plots) Plotly.Plots.resize(chart);
+        });
 }
 
 
