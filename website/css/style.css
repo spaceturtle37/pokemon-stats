@@ -1769,3 +1769,57 @@ footer {
 @media (max-width:430px) {
   #regional-form-filter { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+
+/* Center the explorer tabs independently of the brand at the left. */
+.topbar { position: relative; }
+.topbar nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: clamp(9px, 1.35vw, 18px);
+    white-space: nowrap;
+}
+.topbar nav a { font-size: clamp(9px, .82vw, 12px); }
+@media (max-width: 1050px) {
+    .topbar nav { gap: 8px; }
+    .topbar nav a { font-size: 9px; }
+}
+@media (max-width: 800px) {
+    .topbar { height: auto; min-height: 78px; flex-wrap: wrap; justify-content: center; padding: 10px 0; gap: 8px; }
+    .topbar .brand { margin-right: auto; }
+    .topbar nav {
+        position: static;
+        transform: none;
+        width: 100%;
+        height: auto;
+        justify-content: center;
+        flex-wrap: wrap;
+        white-space: normal;
+        gap: 5px 13px;
+    }
+    .topbar nav a { height: auto; padding: 5px 0; font-size: 10px; }
+}
+
+/* Dark no-results state with a single Pikachu overlay per active explorer. */
+.no-results-host { position: relative; isolation: isolate; background: #0c1422 !important; }
+.no-results-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 240px;
+    padding: 22px;
+    border: 1px solid #34475e;
+    border-radius: 10px;
+    background: rgba(12, 20, 34, .96);
+    text-align: center;
+}
+.no-results-overlay img { width: clamp(100px, 18%, 180px); max-height: 190px; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,.32)); }
+.no-results-message { display: flex; flex-direction: column; gap: 5px; }
+.no-results-message strong { color: #f5d66f; font-size: clamp(14px, 1.6vw, 19px); }
+.no-results-message span { color: #a9b8ca; font-size: 11px; }
