@@ -1881,3 +1881,23 @@ footer {
 #quantitative-chart-panel { width: 100%; min-width: 0; }
 #quantitative-chart { display: block; width: 100%; min-width: 0; height: 550px; min-height: 550px; }
 #residual-diagnostic-view { width: 100%; min-width: 0; }
+
+
+/* Filter tabs keep the global rail compact while preserving shared filter state. */
+.filter-utility-controls { margin: 10px 0 14px; }
+.filter-utility-controls > label { display:block; margin-bottom:6px; color:var(--muted); font-size:10px; font-weight:700; }
+.filter-utility-controls input { width:100%; }
+.filter-tab-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin:0 0 13px; padding:4px; border:1px solid #263b52; border-radius:9px; background:#0a1422; }
+.filter-tab { min-width:0; padding:8px 4px; border:1px solid transparent; border-radius:6px; background:transparent; color:#9eafc3; font:700 10px Manrope,sans-serif; cursor:pointer; }
+.filter-tab.active { background:#254052; border-color:#477487; color:#72ded8; }
+.filter-tab-panel[hidden] { display:none !important; }
+.filter-tab-panel > .control-group { margin-bottom:14px; }
+.stat-subset-summary { margin:0 0 6px; color:#8fa2b8; font:9px Manrope,sans-serif; font-variant-numeric:tabular-nums; }
+#facet-color-legend .type-legend-items,
+#pairplot-color-legend .type-legend-items { grid-template-columns:repeat(6,minmax(0,1fr)); }
+@media (max-width:900px) {
+ #facet-color-legend .type-legend-items,#pairplot-color-legend .type-legend-items { grid-template-columns:repeat(6,minmax(0,1fr)); }
+}
+@media (max-width:560px) {
+ #facet-color-legend .type-legend-items,#pairplot-color-legend .type-legend-items { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
