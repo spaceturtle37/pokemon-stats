@@ -2239,8 +2239,7 @@ function drawScatter(
     chartElement.style.display = "block";
     chartElement.style.width = "100%";
     chartElement.style.height = "100%";
-    Plotly.purge(chartElement);
-    return Plotly.newPlot(chartElement, traces, layout, {
+    return Plotly.react(chartElement, traces, layout, {
         responsive: true,
         displaylogo: false,
         modeBarButtonsToAdd: ["select2d", "lasso2d"]
