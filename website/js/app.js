@@ -226,15 +226,21 @@ function initializeDashboard() {
 
     populateCheckboxGroup("pokemon-type-filter", types.map(type => ({ value: type, label: type })));
     document.getElementById("clear-pokemon-types").addEventListener("click", () => {
-        document.querySelectorAll("#pokemon-type-filter .filter-chip").forEach(button => button.setAttribute("aria-pressed", "false"));
+        const buttons = [...document.querySelectorAll("#pokemon-type-filter .filter-chip")];
+        const allActive = buttons.every(button => button.getAttribute("aria-pressed") === "true");
+        buttons.forEach(button => button.setAttribute("aria-pressed", String(!allActive)));
+        syncPokemonTypeToggleButton();
         updateChart();
     });
+    syncPokemonTypeToggleButton();
     populateCheckboxFilters();
     populateCheckboxGroup("type-count-filter", [{ value: "1", label: "Single Type" }, { value: "2", label: "Dual Type" }]);
     populateEvolutionFormFilters();
     populateParadoxFilter();
+    populateUltraBeastFilter();
+    populateNumberOfFormsFilter();
     populateStatsRangeFilters();
-    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "paradox-filter", "regional-form-filter", "evolution-form-filter"].forEach(id => {
+    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "evolution-form-filter"].forEach(id => {
         document.getElementById(id).addEventListener("change", updateChart);
     });
     document.getElementById("color-by").addEventListener("change", updateChart);
@@ -383,6 +389,7 @@ function getDisplayType(pokemon) {
 function populateCheckboxGroup(containerId, options) {
     const root = document.getElementById(containerId);
     root.replaceChildren();
+    root.style.setProperty("--filter-option-count", String(options.length));
     options.forEach(option => {
         const button = document.createElement("button");
         button.type = "button";
@@ -399,15 +406,23 @@ function populateCheckboxGroup(containerId, options) {
         button.addEventListener("click", () => {
             const active = button.getAttribute("aria-pressed") === "true";
             button.setAttribute("aria-pressed", String(!active));
+            if (containerId === "pokemon-type-filter") syncPokemonTypeToggleButton();
             updateChart();
         });
         root.appendChild(button);
     });
 }
 function syncFilterChipGroup(root) {
-    // The absence of a selection means every option is enabled; no "All" chip is needed.
     const choices = [...root.querySelectorAll(".filter-chip")];
     root.dataset.activeCount = String(choices.filter(button => button.getAttribute("aria-pressed") === "true").length);
+}
+function syncPokemonTypeToggleButton() {
+    const button = document.getElementById("clear-pokemon-types");
+    const choices = [...document.querySelectorAll("#pokemon-type-filter .filter-chip")];
+    if (!button || !choices.length) return;
+    const allActive = choices.every(choice => choice.getAttribute("aria-pressed") === "true");
+    button.textContent = allActive ? "Clear all" : "Select all";
+    button.setAttribute("aria-label", allActive ? "Clear all Pokémon types" : "Select all Pokémon types");
 }
 function getCheckedFilterValues(id) {
     const root = document.getElementById(id);
@@ -436,6 +451,33 @@ function populateParadoxFilter() {
         { value: "non-paradox", label: "Non-paradox" },
         { value: "ancient", label: "Ancient Paradox" },
         { value: "future", label: "Future Paradox" }
+    ]);
+}
+
+function populateUltraBeastFilter() {
+    const ultraBeastIds = new Set([
+        "nihilego", "buzzwole", "pheromosa", "xurkitree", "celesteela",
+        "kartana", "guzzlord", "poipole", "naganadel", "stakataka", "blacephalon"
+    ]);
+    window.ultraBeastPokemonIds = ultraBeastIds;
+    populateCheckboxGroup("ultra-beast-filter", [
+        { value: "pokemon", label: "Pokémon" },
+        { value: "ultra-beast", label: "Ultra Beast" }
+    ]);
+}
+
+function populateNumberOfFormsFilter() {
+    const formCounts = new Map();
+    pokemonData.forEach(pokemon => {
+        if (pokemon.is_mega === true || String(pokemon.regional_form || "").trim()) return;
+        const speciesId = String(pokemon.species_id ?? pokemon.species ?? pokemon.pokemon_id);
+        if (!formCounts.has(speciesId)) formCounts.set(speciesId, new Set());
+        formCounts.get(speciesId).add(String(pokemon.pokemon_id));
+    });
+    window.pokemonNonRegionalFormCounts = formCounts;
+    populateCheckboxGroup("number-of-forms-filter", [
+        { value: "one", label: "1 Form" },
+        { value: "multiple", label: "Multiple Forms" }
     ]);
 }
 
@@ -698,7 +740,7 @@ function populateColorLegend(data, mode, primary, secondary) {
 
 function captureFilterSnapshot() {
     const chipGroups = {};
-    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "paradox-filter", "regional-form-filter", "evolution-form-filter"]
+    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "evolution-form-filter"]
         .forEach(id => {
             chipGroups[id] = [...document.querySelectorAll("#" + id + " .filter-chip")]
                 .map(button => [button.dataset.value, button.getAttribute("aria-pressed") === "true"]);
@@ -807,6 +849,8 @@ function getFilteredPokemon() {
     const regionalForms=getCheckedFilterValues("regional-form-filter");
     const evolutionForms = getCheckedFilterValues("evolution-form-filter");
     const paradoxModes = getCheckedFilterValues("paradox-filter");
+    const ultraBeastModes = getCheckedFilterValues("ultra-beast-filter");
+    const numberOfFormsModes = getCheckedFilterValues("number-of-forms-filter");
 
     return pokemonData.filter(pokemon => {
 
@@ -836,11 +880,19 @@ function getFilteredPokemon() {
             ? "ancient"
             : window.paradoxPokemonIds?.future.has(paradoxId) ? "future" : "non-paradox";
         const matchesParadox = paradoxModes.length === 0 || paradoxModes.includes(paradoxCategory);
+        const isUltraBeast = window.ultraBeastPokemonIds?.has(paradoxId) === true;
+        const matchesUltraBeast = ultraBeastModes.length === 0 ||
+            ultraBeastModes.includes(isUltraBeast ? "ultra-beast" : "pokemon");
+        const speciesId = String(pokemon.species_id ?? pokemon.species ?? pokemon.pokemon_id);
+        const nonRegionalFormCount = window.pokemonNonRegionalFormCounts?.get(speciesId)?.size || 1;
+        const matchesNumberOfForms = numberOfFormsModes.length === 0 ||
+            numberOfFormsModes.includes(nonRegionalFormCount > 1 ? "multiple" : "one");
         const matchesType = selectedTypes.length === 0 ||
             selectedTypes.some(type => types.includes(type));
 
         return matchesType && matchesTypeCount && matchesStats && matchesSearch &&
-            matchesStage && matchesLegendary && matchesParadox && matchesRegionalForm && matchesEvolutionForm;
+            matchesStage && matchesLegendary && matchesParadox && matchesUltraBeast &&
+            matchesNumberOfForms && matchesRegionalForm && matchesEvolutionForm;
     });
 }
 
@@ -2268,8 +2320,13 @@ function updateChart() {
     marginalView.classList.toggle("scatter-only", scatterOnly);
     alternateView.style.display = useScatter ? "none" : "";
     if (!useScatter) {
-        renderQuantitativeExplorer(analysisData);
-        suppressSelectionEvents = false;
+        requestAnimationFrame(() => {
+            if (generation !== renderGeneration || activeExplorerPage !== "quantitative-explorer") return;
+            renderQuantitativeExplorer(analysisData);
+            const chart = document.getElementById("quantitative-chart");
+            if (chart && window.Plotly?.Plots) Plotly.Plots.resize(chart);
+            suppressSelectionEvents = false;
+        });
         return;
     }
 
@@ -2522,11 +2579,12 @@ function initializePokemonHoverForChart(chartId) {
 
 function resetFilters() {
 
-    ["pokemon-type-filter","type-count-filter","evolution-stage-filter","evolution-form-filter","legendary-filter","paradox-filter","regional-form-filter"].forEach(id=>{
+    ["pokemon-type-filter","type-count-filter","evolution-stage-filter","evolution-form-filter","legendary-filter","paradox-filter","ultra-beast-filter","number-of-forms-filter","regional-form-filter"].forEach(id=>{
         const root=document.getElementById(id);
         root.querySelectorAll(".filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
         syncFilterChipGroup(root);
     });
+    syncPokemonTypeToggleButton();
     document.getElementById("color-by").value="type";
     scatterLayerMode = "points";
     [["points", "points-layer-button"], ["centroids", "centroids-layer-button"]]
