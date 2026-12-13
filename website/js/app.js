@@ -1624,7 +1624,7 @@ function getSixDimensionalProjectionRange(pca, stat, statistics) {
     const vector = PCA_FEATURES.includes(stat)
         ? PCA_FEATURES.map(feature => feature === stat ? 1 : 0)
         : stat === "Mean Stats"
-            ? PCA_FEATURES.map(feature => statistics[feature].standardDeviation / statistics["Mean Stats"].standardDeviation)
+            ? PCA_FEATURES.map(feature => statistics[feature].standardDeviation / (6 * statistics["Mean Stats"].standardDeviation))
             : null;
     if (!vector) return null;
     const variance = vector.reduce((sum, ai, i) =>
