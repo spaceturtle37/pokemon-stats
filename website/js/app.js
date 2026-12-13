@@ -164,12 +164,12 @@ let standardizationReferenceInfo = {
 const STAT_FIELDS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS };
 
 const STAT_COLUMNS = Object.keys(STAT_FIELDS);
-const STAT_DISPLAY_LABELS = { Total: "Total Stats" };
+const STAT_DISPLAY_LABELS = {};
 function statDisplayLabel(stat) { return STAT_DISPLAY_LABELS[stat] || stat; }
 
 // Total is derived from the six base stats.
 // PCA itself uses only these six features.
-const PCA_FEATURES = Object.keys(BASE_STAT_FIELDS).filter(stat => stat !== "Total");
+const PCA_FEATURES = Object.keys(BASE_STAT_FIELDS).filter(stat => stat !== "Mean Stats");
 
 const PC_COLORS = [
     "#F59E0B",
@@ -416,7 +416,7 @@ function populateCheckboxGroup(containerId, options) {
         if(ai>=0||bi>=0)return (ai<0?99:ai)-(bi<0?99:bi);
         return a.localeCompare(b);
     });
-    const regionalPalette=["#0072B2","#F0E442","#009E73","#E69F00","#CC79A7","#D55E00","#56B4E9","#332288","#AA4499","#44AA99","#999933","#882255"];
+    const regionalPalette=["hsl(205 34% 31%)","hsl(48 34% 31%)","hsl(135 34% 31%)","hsl(35 34% 31%)","hsl(330 34% 31%)","hsl(285 34% 31%)","hsl(190 34% 31%)","hsl(25 34% 31%)"];
     const regionalColors=containerId==="regional-form-filter"
         ? new Map([["No regional variant",regionalPalette[0]],...orderedRegionalForms.map((form,index)=>[form,regionalPalette[(index+1)%regionalPalette.length]])])
         : null;
@@ -531,12 +531,12 @@ function populateEvolutionFormFilters() {
 }
 
 function updateStatSubsetSummaries(data) {
-    const stats = [["hp",1,255],["attack",1,255],["defense",1,255],["sp_atk",1,255],["sp_def",1,255],["speed",1,255],["average_stats",1,255]];
+    const stats = [["hp",1,255],["attack",1,255],["defense",1,255],["sp_atk",1,255],["sp_def",1,255],["speed",1,255],["mean_stats",1,255]];
     stats.forEach(([key, sliderMin, sliderMax]) => {
         const track = document.querySelector("#stat-" + key + "-min")?.parentElement?.querySelector(".dual-range-track");
         if (!track) return;
         track.querySelectorAll(".stat-reference-marker,.stat-boxplot-whisker,.stat-boxplot-box").forEach(marker=>marker.remove());
-        const values=data.map(p=>key==="average_stats"?["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,field)=>sum+Number(p[field]||0),0)/6:Number(p[key])).filter(Number.isFinite);
+        const values=data.map(p=>key==="mean_stats"?["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,field)=>sum+Number(p[field]||0),0)/6:Number(p[key])).filter(Number.isFinite);
         if(!values.length)return;
         const sorted=[...values].sort((a,b)=>a-b);
         const quantile=p=>{const position=(sorted.length-1)*p,lo=Math.floor(position),hi=Math.ceil(position);return sorted[lo]+(sorted[hi]-sorted[lo])*(position-lo);};
@@ -559,7 +559,7 @@ function populateStatsRangeFilters() {
         {key:"sp_atk",label:"Sp. Atk",min:1,max:255,color:"#0D7F9D"},
         {key:"sp_def",label:"Sp. Def",min:1,max:255,color:"#304591"},
         {key:"speed",label:"Speed",min:1,max:255,color:"#8B1370"},
-        {key:"average_stats",label:"Average Stats",min:1,max:255,color:"#34475E"}
+        {key:"mean_stats",label:"Mean Base Stats",min:1,max:255,color:"#34475E"}
     ];
     root.replaceChildren();
     stats.forEach(stat => {
@@ -815,7 +815,7 @@ function captureFilterSnapshot() {
         });
     return {
         chipGroups,
-        statRanges: Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "average_stats"].map(stat => [
+        statRanges: Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "mean_stats"].map(stat => [
             stat,
             [document.getElementById("stat-" + stat + "-min")?.value ?? "0",
              document.getElementById("stat-" + stat + "-max")?.value ?? "0"]
@@ -907,7 +907,7 @@ function getFilteredPokemon() {
 
     const selectedTypes = getSelectedPokemonTypes();
     const selectedTypeCounts = getCheckedFilterValues("type-count-filter");
-    const selectedStatRanges = Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "average_stats"].map(stat => {
+    const selectedStatRanges = Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "mean_stats"].map(stat => {
         const minInput = document.getElementById("stat-" + stat + "-min");
         const maxInput = document.getElementById("stat-" + stat + "-max");
         // A missing slider should not prevent the dashboard from initializing.
@@ -933,7 +933,7 @@ function getFilteredPokemon() {
             selectedTypeCounts.includes(String(pokemon.number_of_types));
 
         const matchesStats = Object.entries(selectedStatRanges).every(([stat, bounds]) => {
-            const value = stat === "average_stats"
+            const value = stat === "mean_stats"
                 ? ["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,key)=>sum+Number(pokemon[key]||0),0)/6
                 : Number(pokemon[stat]);
             return Number.isFinite(value) && value >= bounds[0] && value <= bounds[1];
@@ -1018,7 +1018,7 @@ function getAnalysisPokemon(visualData) {
 // Calculate means and population standard deviations
 // using the active analysis population.
 //
-// We include Total for plotting, but PCA itself uses
+// Mean Stats is derived from the six base stats; PCA itself uses
 // only the six individual base stats.
 
 function calculateStandardization(data) {
@@ -1359,10 +1359,8 @@ function calculateGlobalPCA(data, statistics) {
 // For ordinary stats, projection is the corresponding
 // coordinate of the six-dimensional eigenvector.
 //
-// Total is a derived coordinate. Since Total is the sum
-// of the six raw stats, its standardized projection is:
-//
-// sum(sigma_j * v_j) / sigma_Total
+// Mean Stats is the average of the six raw stats. Its standardized
+// projection is unchanged by the common 1/6 scaling factor.
 
 function getComponentProjection(
     stat,
@@ -1375,10 +1373,10 @@ function getComponentProjection(
         return eigenvector[PCA_FEATURES.indexOf(stat)];
     }
 
-    if (stat === "Total") {
+    if (stat === "Mean Stats") {
 
         const totalSD =
-            statistics.Total.standardDeviation;
+            statistics["Mean Stats"].standardDeviation;
 
         return PCA_FEATURES.reduce(
             (sum, feature, index) => {
@@ -1403,7 +1401,7 @@ function createPCAOverlayTraces(
     statistics
 ) {
 
-    if (!pca || !["Total", ...PCA_FEATURES].includes(xStat) || !["Total", ...PCA_FEATURES].includes(yStat)) return [];
+    if (!pca || !["Mean Stats", ...PCA_FEATURES].includes(xStat) || !["Mean Stats", ...PCA_FEATURES].includes(yStat)) return [];
 
     const traces = [];
 
@@ -1488,7 +1486,7 @@ function createPCAOverlayTraces(
 // coordinate plane. This is computed from the 6x6 covariance matrix,
 // independently of the selected 2x2 subsystem.
 function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistics) {
-    if (!pca || !["Total", ...PCA_FEATURES].includes(xStat) || !["Total", ...PCA_FEATURES].includes(yStat)) return [];
+    if (!pca || !["Mean Stats", ...PCA_FEATURES].includes(xStat) || !["Mean Stats", ...PCA_FEATURES].includes(yStat)) return [];
 
     const projection = stat => {
         if (PCA_FEATURES.includes(stat)) {
@@ -1496,10 +1494,10 @@ function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistic
             v[PCA_FEATURES.indexOf(stat)] = 1;
             return v;
         }
-        if (stat === "Total") {
+        if (stat === "Mean Stats") {
             return PCA_FEATURES.map(feature =>
                 statistics[feature].standardDeviation /
-                statistics.Total.standardDeviation
+                statistics["Mean Stats"].standardDeviation
             );
         }
         return Array(6).fill(0);
@@ -1626,7 +1624,7 @@ function getSixDimensionalProjectionRange(pca, stat, statistics) {
     const vector = PCA_FEATURES.includes(stat)
         ? PCA_FEATURES.map(feature => feature === stat ? 1 : 0)
         : stat === "Total"
-            ? PCA_FEATURES.map(feature => statistics[feature].standardDeviation / statistics.Total.standardDeviation)
+            ? PCA_FEATURES.map(feature => statistics[feature].standardDeviation / statistics["Mean Stats"].standardDeviation)
             : null;
     if (!vector) return null;
     const variance = vector.reduce((sum, ai, i) =>
@@ -2270,6 +2268,15 @@ function drawScatter(
     const layout = createScatterLayout(
         xStat, yStat, xRange, yRange, standardized, statistics, analysisMeans
     );
+    const pearsonR = regression?.r;
+    layout.annotations = [{
+        text: "r = " + (Number.isFinite(pearsonR) ? pearsonR.toFixed(3) : "—"),
+        xref: "paper", yref: "paper", x: 0.97, y: 0.97,
+        xanchor: "right", yanchor: "top", showarrow: false,
+        bgcolor: "rgba(8,18,31,.82)", bordercolor: "#34475e",
+        borderwidth: 1, borderpad: 4,
+        font: { size: 10, color: "#f1f5fb" }
+    }];
 
     const chartElement = document.getElementById(chartId);
     if (!chartElement) return Promise.resolve();
@@ -2740,7 +2747,7 @@ function resetFilters() {
             button.setAttribute("aria-pressed", String(active));
         });
 
-    ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "average_stats"].forEach(stat => {
+    ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "mean_stats"].forEach(stat => {
         const minInput = document.getElementById("stat-" + stat + "-min");
         const maxInput = document.getElementById("stat-" + stat + "-max");
         if (!minInput || !maxInput) return;
