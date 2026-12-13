@@ -1452,13 +1452,13 @@ footer {
 #legendary-filter .filter-chip:nth-child(1) { --chip-hue: 195; }
 #legendary-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
 #legendary-filter .filter-chip:nth-child(3) { --chip-hue: 285; }
-#regional-form-filter .filter-chip:nth-child(1) { --chip-hue: 215; }
-#regional-form-filter .filter-chip:nth-child(2) { --chip-hue: 330; }
-#regional-form-filter .filter-chip:nth-child(3) { --chip-hue: 145; }
+#regional-form-filter .filter-chip:nth-child(1) { --chip-hue: 205; }
+#regional-form-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
+#regional-form-filter .filter-chip:nth-child(3) { --chip-hue: 135; }
 #regional-form-filter .filter-chip:nth-child(4) { --chip-hue: 35; }
-#regional-form-filter .filter-chip:nth-child(5) { --chip-hue: 265; }
-#regional-form-filter .filter-chip:nth-child(6) { --chip-hue: 185; }
-#regional-form-filter .filter-chip:nth-child(7) { --chip-hue: 5; }
+#regional-form-filter .filter-chip:nth-child(5) { --chip-hue: 330; }
+#regional-form-filter .filter-chip:nth-child(6) { --chip-hue: 285; }
+#regional-form-filter .filter-chip:nth-child(7) { --chip-hue: 190; }
 
 
 /* Each global filter family has its own distinct, multi-color button palette. */
@@ -1470,13 +1470,13 @@ footer {
 #legendary-filter .filter-chip:nth-child(1) { --chip-hue: 180; }
 #legendary-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
 #legendary-filter .filter-chip:nth-child(3) { --chip-hue: 285; }
-#regional-form-filter .filter-chip:nth-child(1) { --chip-hue: 215; }
-#regional-form-filter .filter-chip:nth-child(2) { --chip-hue: 330; }
-#regional-form-filter .filter-chip:nth-child(3) { --chip-hue: 145; }
+#regional-form-filter .filter-chip:nth-child(1) { --chip-hue: 205; }
+#regional-form-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
+#regional-form-filter .filter-chip:nth-child(3) { --chip-hue: 135; }
 #regional-form-filter .filter-chip:nth-child(4) { --chip-hue: 35; }
-#regional-form-filter .filter-chip:nth-child(5) { --chip-hue: 265; }
-#regional-form-filter .filter-chip:nth-child(6) { --chip-hue: 185; }
-#regional-form-filter .filter-chip:nth-child(7) { --chip-hue: 5; }
+#regional-form-filter .filter-chip:nth-child(5) { --chip-hue: 330; }
+#regional-form-filter .filter-chip:nth-child(6) { --chip-hue: 285; }
+#regional-form-filter .filter-chip:nth-child(7) { --chip-hue: 190; }
 #mega-filter .filter-chip:nth-child(1) { --chip-hue: 205; }
 #mega-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
 #type-count-filter .filter-chip[aria-pressed="true"],
@@ -1979,8 +1979,10 @@ footer {
 .profile-identity img{width:112px;height:112px;object-fit:contain}
 .profile-identity h3{margin:0 0 6px;color:#f1f5fb}
 .profile-identity p{margin:0;display:flex;gap:6px;flex-wrap:wrap}
-.profile-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.profile-chart{width:100%;height:390px;min-width:0}
+.profile-chart-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.profile-chart-grid .categorical-chart-panel{min-width:0;padding:10px}
+.profile-chart-grid .categorical-chart-heading{margin-bottom:2px}
+.profile-chart{display:block;width:100%;height:340px;min-width:0}
 .gaussian-toggle{display:flex;align-items:center;gap:7px;color:#c5d0de;font-size:.78rem;white-space:nowrap}
 .gaussian-toggle input{accent-color:#f5d66f}
 .stat-boxplot-whisker{position:absolute;top:50%;height:2px;background:#e2e8f0;transform:translateY(-50%);pointer-events:none;z-index:3}
@@ -1988,4 +1990,4 @@ footer {
 .stat-reference-q1,.stat-reference-q3{background:#f1f5fb}
 .stat-reference-median{height:16px;width:3px;background:#f5d66f;z-index:5}
 .stat-reference-min,.stat-reference-max{height:9px;width:2px;background:#f1f5fb;z-index:5}
-@media(max-width:800px){.profile-chart-grid{grid-template-columns:1fr}.profile-chart{height:330px}}
+@media(max-width:1100px){.profile-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-chart{height:330px}}@media(max-width:620px){.profile-chart-grid{grid-template-columns:1fr}.profile-chart{height:320px}}
