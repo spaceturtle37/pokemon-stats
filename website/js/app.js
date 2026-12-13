@@ -790,6 +790,7 @@ function restoreFilterSnapshot(snapshot) {
         });
         syncFilterChipGroup(root);
     });
+    syncPokemonTypeToggleButton();
     Object.entries(snapshot.statRanges || {}).forEach(([stat, bounds]) => {
         const minInput = document.getElementById("stat-" + stat + "-min");
         const maxInput = document.getElementById("stat-" + stat + "-max");
