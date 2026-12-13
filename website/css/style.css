@@ -1930,3 +1930,14 @@ footer {
 #residual-diagnostic-view:not([hidden]) { display:flex; }
 
 .stat-reference-marker { pointer-events:none; }
+
+.stat-range-row { background:var(--stat-color,#34475E); border-color:rgba(255,255,255,.18); color:#fff; padding:10px 10px 8px; }
+.stat-range-heading { color:#fff; margin-bottom:16px; font-size:11px; }
+.stat-range-heading output { display:none; }
+.stat-range-row .dual-range-track { background:rgba(0,0,0,.28); }
+.stat-range-row .dual-range-fill { background:rgba(255,255,255,.72); }
+.stat-range-row .dual-range-input::-webkit-slider-thumb { background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.35); }
+.stat-range-row .dual-range-input::-moz-range-thumb { background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.35); }
+.stat-reference-marker { background:#080808 !important; width:3px; height:15px; top:-5px; border:1px solid rgba(255,255,255,.85); }
+.stat-handle-label { position:absolute; top:-18px; transform:translateX(-50%); color:#fff; background:rgba(0,0,0,.72); border:1px solid rgba(255,255,255,.25); border-radius:4px; padding:1px 4px; min-width:20px; text-align:center; font:700 9px monospace; line-height:13px; white-space:nowrap; z-index:8; pointer-events:none; }
+.stat-range-row .dual-range-slider { margin-top:5px; }
