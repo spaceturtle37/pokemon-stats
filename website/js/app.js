@@ -520,24 +520,25 @@ function populateEvolutionFormFilters() {
 }
 
 function updateStatSubsetSummaries(data) {
-    const stats = [["hp",1,255],["attack",1,255],["defense",1,255],["sp_atk",1,255],["sp_def",1,255],["speed",1,255],["total",6,1530]];
+    const stats = [["hp",1,255],["attack",1,255],["defense",1,255],["sp_atk",1,255],["sp_def",1,255],["speed",1,255],["average_stats",1,255]];
     stats.forEach(([key, sliderMin, sliderMax]) => {
         const track = document.querySelector("#stat-" + key + "-min")?.parentElement?.querySelector(".dual-range-track");
         if (!track) return;
         track.querySelectorAll(".stat-reference-marker").forEach(marker => marker.remove());
-        const values = data.map(p => Number(p[key])).filter(Number.isFinite);
+        const values = data.map(p => key === "average_stats"
+            ? ["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,field)=>sum+Number(p[field]||0),0)/6
+            : Number(p[key])).filter(Number.isFinite);
         if (!values.length) return;
         const min = Math.min(...values), max = Math.max(...values);
         const mean = values.reduce((sum,value)=>sum+value,0)/values.length;
         [
-            {label:"Subset minimum",value:min,color:"#F87171",kind:"min"},
-            {label:"Subset maximum",value:max,color:"#3B82F6",kind:"max"},
-            {label:"Subset mean",value:mean,color:"#A855F7",kind:"mean"}
+            {label:"Subset minimum",value:min,kind:"min"},
+            {label:"Subset maximum",value:max,kind:"max"},
+            {label:"Subset mean",value:mean,kind:"mean"}
         ].forEach(item => {
             const marker=document.createElement("span");
             marker.className="stat-reference-marker stat-reference-"+item.kind;
             marker.style.left=Math.max(0,Math.min(100,(item.value-sliderMin)/(sliderMax-sliderMin)*100))+"%";
-            marker.style.backgroundColor=item.color;
             marker.title=item.label+": "+item.value.toFixed(1);
             marker.setAttribute("aria-label",marker.title);
             track.appendChild(marker);
@@ -549,13 +550,13 @@ function populateStatsRangeFilters() {
     const root = document.getElementById("stats-range-filters");
     if (!root) return;
     const stats = [
-        { key: "hp", label: "HP", min: 1, max: 255 },
-        { key: "attack", label: "Attack", min: 1, max: 255 },
-        { key: "defense", label: "Defense", min: 1, max: 255 },
-        { key: "sp_atk", label: "Sp. Atk", min: 1, max: 255 },
-        { key: "sp_def", label: "Sp. Def", min: 1, max: 255 },
-        { key: "speed", label: "Speed", min: 1, max: 255 },
-        { key: "total", label: "Total Stats", min: 6, max: 1530 }
+        {key:"hp",label:"HP",min:1,max:255,color:"#448F0C"},
+        {key:"attack",label:"Attack",min:1,max:255,color:"#9B8510"},
+        {key:"defense",label:"Defense",min:1,max:255,color:"#97410C"},
+        {key:"sp_atk",label:"Sp. Atk",min:1,max:255,color:"#0D7F9D"},
+        {key:"sp_def",label:"Sp. Def",min:1,max:255,color:"#304591"},
+        {key:"speed",label:"Speed",min:1,max:255,color:"#8B1370"},
+        {key:"average_stats",label:"Average Stats",min:1,max:255,color:"#34475E"}
     ];
     root.replaceChildren();
     stats.forEach(stat => {
@@ -565,10 +566,8 @@ function populateStatsRangeFilters() {
         heading.className = "stat-range-heading";
         const name = document.createElement("span");
         name.textContent = stat.label;
-        const readout = document.createElement("output");
-        readout.id = "stat-range-value-" + stat.key;
-        readout.textContent = stat.min + " – " + stat.max;
-        heading.append(name, readout);
+        row.style.setProperty("--stat-color",stat.color);
+        heading.append(name);
         row.appendChild(heading);
         const slider = document.createElement("div");
         slider.className = "dual-range-slider";
@@ -576,6 +575,8 @@ function populateStatsRangeFilters() {
         track.className = "dual-range-track";
         const fill = document.createElement("div");
         fill.className = "dual-range-fill";
+        const minLabel=document.createElement("output");minLabel.className="stat-handle-label stat-min-label";
+        const maxLabel=document.createElement("output");maxLabel.className="stat-handle-label stat-max-label";
         const minInput = document.createElement("input");
         minInput.type = "range";
         minInput.id = "stat-" + stat.key + "-min";
@@ -597,17 +598,21 @@ function populateStatsRangeFilters() {
             const span = stat.max - stat.min;
             fill.style.left = (span ? (low - stat.min) / span * 100 : 0) + "%";
             fill.style.width = (span ? (high - low) / span * 100 : 100) + "%";
-            readout.textContent = low + " – " + high;
+            minLabel.textContent=low;maxLabel.textContent=high;
+            minLabel.style.left=(span?(low-stat.min)/span*100:0)+"%";
+            maxLabel.style.left=(span?(high-stat.min)/span*100:100)+"%";
             updateChart();
         };
         minInput.addEventListener("input", () => sync(minInput));
         maxInput.addEventListener("input", () => sync(maxInput));
-        track.appendChild(fill);
+        track.append(fill,minLabel,maxLabel);
         slider.append(track, minInput, maxInput);
         row.append(slider);
         root.appendChild(row);
         fill.style.left = "0%";
         fill.style.width = "100%";
+        minLabel.textContent=stat.min;maxLabel.textContent=stat.max;
+        minLabel.style.left="0%";maxLabel.style.left="100%";
     });
 }
 function populateStagePyramid() {
@@ -806,7 +811,7 @@ function captureFilterSnapshot() {
         });
     return {
         chipGroups,
-        statRanges: Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].map(stat => [
+        statRanges: Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "average_stats"].map(stat => [
             stat,
             [document.getElementById("stat-" + stat + "-min")?.value ?? "0",
              document.getElementById("stat-" + stat + "-max")?.value ?? "0"]
@@ -856,8 +861,10 @@ function restoreFilterSnapshot(snapshot) {
         if (!minInput || !maxInput) return;
         minInput.value = bounds[0];
         maxInput.value = bounds[1];
-        document.getElementById("stat-range-value-" + stat).textContent = bounds[0] + " – " + bounds[1];
         const fill = minInput.parentElement.querySelector(".dual-range-fill");
+        const minLabel=minInput.parentElement.querySelector(".stat-min-label"),maxLabel=minInput.parentElement.querySelector(".stat-max-label");
+        if(minLabel){minLabel.textContent=bounds[0];minLabel.style.left=((Number(bounds[0])-Number(minInput.min))/(Number(minInput.max)-Number(minInput.min))*100)+"%";}
+        if(maxLabel){maxLabel.textContent=bounds[1];maxLabel.style.left=((Number(bounds[1])-Number(maxInput.min))/(Number(maxInput.max)-Number(maxInput.min))*100)+"%";}
         const minimum = Number(minInput.min) || 0;
         const span = Number(maxInput.max) - minimum;
         fill.style.left = ((Number(minInput.value) - minimum) / span * 100) + "%";
@@ -920,7 +927,9 @@ function getFilteredPokemon() {
             selectedTypeCounts.includes(String(pokemon.number_of_types));
 
         const matchesStats = Object.entries(selectedStatRanges).every(([stat, bounds]) => {
-            const value = Number(pokemon[stat]);
+            const value = stat === "average_stats"
+                ? ["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,key)=>sum+Number(pokemon[key]||0),0)/6
+                : Number(pokemon[stat]);
             return Number.isFinite(value) && value >= bounds[0] && value <= bounds[1];
         });
 
@@ -2690,14 +2699,16 @@ function resetFilters() {
             button.setAttribute("aria-pressed", String(active));
         });
 
-    ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].forEach(stat => {
+    ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "average_stats"].forEach(stat => {
         const minInput = document.getElementById("stat-" + stat + "-min");
         const maxInput = document.getElementById("stat-" + stat + "-max");
         if (!minInput || !maxInput) return;
         minInput.value = minInput.min;
         maxInput.value = maxInput.max;
-        document.getElementById("stat-range-value-" + stat).textContent = minInput.value + " – " + maxInput.value;
         const fill = minInput.parentElement.querySelector(".dual-range-fill");
+        const minLabel=minInput.parentElement.querySelector(".stat-min-label"),maxLabel=minInput.parentElement.querySelector(".stat-max-label");
+        if(minLabel){minLabel.textContent=minInput.value;minLabel.style.left="0%";}
+        if(maxLabel){maxLabel.textContent=maxInput.value;maxLabel.style.left="100%";}
         const minimum = Number(minInput.min) || 0;
         const span = (Number(maxInput.max) || 1) - minimum;
         fill.style.left = ((Number(minInput.value) - minimum) / span * 100) + "%";
