@@ -1704,3 +1704,20 @@ footer {
     justify-content:center;
     width:100%;
 }
+
+
+/* User-resizable global filter rail. */
+.stat-lab-layout { --filter-panel-width: 280px; grid-template-columns: minmax(220px, var(--filter-panel-width)) 8px minmax(0, 1fr); gap: 0 10px; }
+.stat-lab-layout > .control-panel { width:100%; min-width:0; max-height:none; overflow:visible; }
+.filter-resize-handle { position:relative; align-self:stretch; min-height:100%; cursor:col-resize; touch-action:none; border-radius:5px; outline:none; }
+.filter-resize-handle::before { content:""; position:absolute; top:0; bottom:0; left:3px; width:2px; border-radius:2px; background:#34475e; transition:background .15s,width .15s,left .15s; }
+.filter-resize-handle:hover::before,.filter-resize-handle:focus-visible::before,.filter-resize-handle.is-dragging::before { left:2px; width:4px; background:var(--cyan); }
+#type-count-filter,#evolution-stage-filter,#legendary-filter,#regional-form-filter,#evolution-form-filter { width:100%; }
+#type-count-filter,#legendary-filter,#regional-form-filter,#evolution-form-filter { display:grid; grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); align-items:stretch; gap:6px; }
+#type-count-filter .filter-chip,#legendary-filter .filter-chip,#regional-form-filter .filter-chip,#evolution-form-filter .filter-chip { width:100%; min-width:0; text-align:center; }
+#evolution-stage-filter { max-height:none !important; overflow:visible !important; padding:10px; }
+#evolution-stage-filter .stage-pyramid-row { flex:0 0 auto; }
+#evolution-stage-filter .stage-pyramid-buttons { width:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(66px,1fr)); }
+#evolution-stage-filter .stage-pyramid-buttons .filter-chip { width:100%; min-width:0; }
+#evolution-form-filter .filter-chip:nth-child(5) { --chip-hue:25; }
+@media (max-width:800px) { .stat-lab-layout { grid-template-columns:minmax(0,1fr); gap:12px; } .filter-resize-handle { display:none; } .stat-lab-layout > .control-panel { position:relative; top:auto; max-height:none; overflow:visible; } }
