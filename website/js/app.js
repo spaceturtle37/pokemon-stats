@@ -367,19 +367,16 @@ function getSelectedPokemonTypes() {
 // POKEMON DISPLAY TYPE
 // =========================================
 
-function getDisplayType(pokemon, selectedPrimary = "all", selectedSecondary = "all") {
+function getDisplayType(pokemon) {
     const type1 = pokemon.type_1;
     const type2 = pokemon.type_2;
+    const selectedTypes = getSelectedPokemonTypes();
 
-    // With both filters active, every included Pokémon has both types.
-    // Use the first selected type as its stable display category.
-    if (selectedPrimary !== "all" && selectedSecondary !== "all") {
-        return selectedPrimary;
-    }
-    const selected = selectedPrimary !== "all" ? selectedPrimary : selectedSecondary;
-    if (selected !== "all") {
-        if (type1 === selected) return type2 || type1;
-        if (type2 === selected) return type1;
+    // When exactly one type is actively selected, use the other type for
+    // dual-type Pokémon. Otherwise retain the primary type as the default.
+    if (selectedTypes.length === 1 && type2) {
+        if (type1 === selectedTypes[0]) return type2;
+        if (type2 === selectedTypes[0]) return type1;
     }
     return type1 || type2 || "Unknown";
 }
@@ -2299,6 +2296,13 @@ function updateChart() {
     Promise.all([...histogramPromises, scatterPromise])
         .then(() => {
             if (generation !== renderGeneration) return;
+            if (window.Plotly?.Plots) {
+                Plotly.Plots.resize(document.getElementById("raw-scatter"));
+                if (quantitativeMode === "marginal") {
+                    Plotly.Plots.resize(document.getElementById("raw-x-histogram"));
+                    Plotly.Plots.resize(document.getElementById("raw-y-histogram"));
+                }
+            }
             initializePokemonHover();
             initializeChartInteractions("raw-scatter");
             suppressSelectionEvents = false;
