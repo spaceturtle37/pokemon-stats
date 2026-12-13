@@ -2169,7 +2169,8 @@ function updateNoResultsOverlay(isEmpty) {
             ? section.querySelector(".marginal-chart")
             : section.querySelector(".quantitative-chart-panel");
     } else {
-        host = section.querySelector(".categorical-chart-panel") ||
+        host = section.querySelector("#facet-grid-panels") ||
+            section.querySelector(".categorical-chart-panel") ||
             section.querySelector(".categorical-workspace") ||
             section.querySelector(".facetgrid-chart") ||
             section.querySelector(".pairplot-chart");
