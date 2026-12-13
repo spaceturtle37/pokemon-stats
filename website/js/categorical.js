@@ -164,22 +164,19 @@ function renderQuantitativeExplorer(data) {
         document.getElementById("quantitative-population").textContent = "0 Pokémon";
         document.getElementById("quantitative-chart-caption").textContent = "No Pokémon match the current filters and selection.";
         if (mode === "residuals") {
-            const empty = (message, xTitle, yTitle) => ({
-                ...categoricalBaseLayout(xTitle, yTitle),
-                annotations: [{ text: message, showarrow: false, x: 0.5, y: 0.5, xref: "paper", yref: "paper", font: { color: "#c5d0de" } }]
+            const emptyLayout = (xTitle,yTitle,message,height) => ({
+                ...categoricalBaseLayout(xTitle,yTitle),height,
+                annotations:[{text:message,showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper",font:{color:"#c5d0de"}}]
             });
-            Plotly.react(document.getElementById("residual-original-chart"), [], empty("No Pokémon match the current filters", xName, yName), { responsive: true, displaylogo: false });
-            Plotly.react(document.getElementById("residual-vs-x-chart"), [], empty("No residuals to display", xName, "Residual (" + yName + ")"), { responsive: true, displaylogo: false });
-        } else {
-            return Plotly.react(chart, [], {
-                ...categoricalBaseLayout(xName,yName),autosize:true,height:550,
-                annotations:[{text:"No Pokémon match the current filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper",font:{color:"#c5d0de"}}]
-            },{responsive:true,displaylogo:false});
+            return Promise.all([
+                Plotly.react(document.getElementById("residual-original-chart"),[],emptyLayout(xName,yName,"No Pokémon match the current filters",390),{responsive:true,displaylogo:false}),
+                Plotly.react(document.getElementById("residual-vs-x-chart"),[],emptyLayout(xName,"Residual ("+yName+")","No residuals to display",300),{responsive:true,displaylogo:false})
+            ]);
         }
-        return Promise.all([
-            Plotly.react(document.getElementById("residual-original-chart"),[],{...categoricalBaseLayout(xName,yName),height:390},{responsive:true,displaylogo:false}),
-            Plotly.react(document.getElementById("residual-vs-x-chart"),[],{...categoricalBaseLayout(xName,"Residual ("+yName+")"),height:300},{responsive:true,displaylogo:false})
-        ]);
+        return Plotly.react(chart,[],{
+            ...categoricalBaseLayout(xName,yName),autosize:true,height:550,
+            annotations:[{text:"No Pokémon match the current filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper",font:{color:"#c5d0de"}}]
+        },{responsive:true,displaylogo:false});
     }
     let title = xName + " vs " + yName;
     let caption = "";
