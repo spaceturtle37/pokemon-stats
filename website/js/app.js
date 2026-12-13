@@ -1497,7 +1497,7 @@ function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistic
         if (stat === "Mean Stats") {
             return PCA_FEATURES.map(feature =>
                 statistics[feature].standardDeviation /
-                6 * statistics["Mean Stats"].standardDeviation
+                (6 * statistics["Mean Stats"].standardDeviation)
             );
         }
         return Array(6).fill(0);
