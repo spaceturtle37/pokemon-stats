@@ -1853,3 +1853,31 @@ footer {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
+
+
+/* Filter-button groups use a consistent equal-width grid based on option count. */
+.control-panel .checkbox-filter:not(#pokemon-type-filter):not(#evolution-stage-filter) {
+    display: grid;
+    grid-template-columns: repeat(var(--filter-option-count, 2), minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+}
+.control-panel .checkbox-filter:not(#pokemon-type-filter):not(#evolution-stage-filter) .filter-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    padding: 7px 5px;
+    text-align: center;
+    line-height: 1.25;
+    white-space: normal;
+}
+#regional-form-filter { grid-template-columns: repeat(var(--filter-option-count, 3), minmax(0, 1fr)) !important; }
+#ultra-beast-filter .filter-chip, #number-of-forms-filter .filter-chip { min-height: 36px; }
+
+#quantitative-chart-panel { width: 100%; min-width: 0; }
+#quantitative-chart { display: block; width: 100%; min-width: 0; height: 550px; min-height: 550px; }
+#residual-diagnostic-view { width: 100%; min-width: 0; }
