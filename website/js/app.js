@@ -487,7 +487,7 @@ function populateUltraBeastFilter() {
 function populateNumberOfFormsFilter() {
     const formCounts = new Map();
     pokemonData.forEach(pokemon => {
-        if (pokemon.is_mega === true || String(pokemon.regional_form || "").trim()) return;
+        if (pokemon.is_mega === true || ["kyogre-primal", "groudon-primal"].includes(String(pokemon.pokemon_id || "").toLowerCase()) || String(pokemon.regional_form || "").trim()) return;
         const speciesId = String(pokemon.species_id ?? pokemon.species ?? pokemon.pokemon_id);
         if (!formCounts.has(speciesId)) formCounts.set(speciesId, new Set());
         formCounts.get(speciesId).add(String(pokemon.pokemon_id));
@@ -2234,11 +2234,20 @@ function drawScatter(
         xStat, yStat, xRange, yRange, standardized, statistics, analysisMeans
     );
 
-    return Plotly.react(chartId, traces, layout, {
+    const chartElement = document.getElementById(chartId);
+    if (!chartElement) return Promise.resolve();
+    chartElement.style.display = "block";
+    chartElement.style.width = "100%";
+    chartElement.style.height = "100%";
+    Plotly.purge(chartElement);
+    return Plotly.newPlot(chartElement, traces, layout, {
         responsive: true,
         displaylogo: false,
         modeBarButtonsToAdd: ["select2d", "lasso2d"]
-    });
+    }).then(() => new Promise(resolve => requestAnimationFrame(() => {
+        if (window.Plotly?.Plots) Plotly.Plots.resize(chartElement);
+        resolve();
+    })));
 }
 
 function updateNoResultsOverlay(isEmpty) {
