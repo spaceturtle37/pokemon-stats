@@ -225,6 +225,10 @@ function initializeDashboard() {
         .sort();
 
     populateCheckboxGroup("pokemon-type-filter", types.map(type => ({ value: type, label: type })));
+    document.getElementById("clear-pokemon-types").addEventListener("click", () => {
+        document.querySelectorAll("#pokemon-type-filter .filter-chip").forEach(button => button.setAttribute("aria-pressed", "false"));
+        updateChart();
+    });
     populateCheckboxFilters();
     populateCheckboxGroup("type-count-filter", [{ value: "1", label: "Single Type" }, { value: "2", label: "Dual Type" }]);
     populateEvolutionFormFilters();
@@ -424,8 +428,8 @@ function populateEvolutionFormFilters() {
     const root = document.getElementById("evolution-form-filter");
     if (!root) return;
     const options = [
-        { value: "mega", label: "Mega" },
-        { value: "non-mega", label: "Non-Mega" }
+        { value: "non-mega", label: "Non-Mega" },
+        { value: "mega", label: "Mega" }
     ];
     populateCheckboxGroup("evolution-form-filter", options);
 }
@@ -452,34 +456,47 @@ function populateStatsRangeFilters() {
         readout.id = "stat-range-value-" + stat.key;
         readout.textContent = "0 – " + maximum;
         heading.append(name, readout);
-        const controls = document.createElement("div");
-        controls.className = "stat-range-controls";
-        [["min", 0], ["max", maximum]].forEach(([bound, initial]) => {
-            const wrap = document.createElement("label");
-            wrap.className = "stat-range-control";
-            const caption = document.createElement("span");
-            caption.textContent = bound === "min" ? "Min" : "Max";
-            const input = document.createElement("input");
-            input.type = "range";
-            input.id = "stat-" + stat.key + "-" + bound;
-            input.min = "0"; input.max = String(maximum); input.step = "1";
-            input.value = String(initial);
-            input.addEventListener("input", () => {
-                const minInput = document.getElementById("stat-" + stat.key + "-min");
-                const maxInput = document.getElementById("stat-" + stat.key + "-max");
-                if (bound === "min" && Number(minInput.value) > Number(maxInput.value)) maxInput.value = minInput.value;
-                if (bound === "max" && Number(maxInput.value) < Number(minInput.value)) minInput.value = maxInput.value;
-                readout.textContent = minInput.value + " – " + maxInput.value;
-                updateChart();
-            });
-            wrap.append(caption, input);
-            controls.appendChild(wrap);
-        });
-        row.append(heading, controls);
+
+        const slider = document.createElement("div");
+        slider.className = "dual-range-slider";
+        const track = document.createElement("div");
+        track.className = "dual-range-track";
+        const fill = document.createElement("div");
+        fill.className = "dual-range-fill";
+        const minInput = document.createElement("input");
+        minInput.type = "range";
+        minInput.id = "stat-" + stat.key + "-min";
+        minInput.className = "dual-range-input dual-range-min";
+        minInput.min = "0"; minInput.max = String(maximum); minInput.step = "1"; minInput.value = "0";
+        minInput.setAttribute("aria-label", stat.label + " minimum");
+        const maxInput = document.createElement("input");
+        maxInput.type = "range";
+        maxInput.id = "stat-" + stat.key + "-max";
+        maxInput.className = "dual-range-input dual-range-max";
+        maxInput.min = "0"; maxInput.max = String(maximum); maxInput.step = "1"; maxInput.value = String(maximum);
+        maxInput.setAttribute("aria-label", stat.label + " maximum");
+
+        const sync = changed => {
+            if (Number(minInput.value) > Number(maxInput.value)) {
+                if (changed === minInput) maxInput.value = minInput.value;
+                else minInput.value = maxInput.value;
+            }
+            const low = Number(minInput.value), high = Number(maxInput.value);
+            const left = maximum ? low / maximum * 100 : 0;
+            const right = maximum ? high / maximum * 100 : 100;
+            fill.style.left = left + "%";
+            fill.style.width = (right - left) + "%";
+            readout.textContent = low + " – " + high;
+            updateChart();
+        };
+        minInput.addEventListener("input", () => sync(minInput));
+        maxInput.addEventListener("input", () => sync(maxInput));
+        track.appendChild(fill);
+        slider.append(track, minInput, maxInput);
+        row.append(heading, slider);
         root.appendChild(row);
     });
 }
-
 function populateStagePyramid() {
     const root = document.getElementById("evolution-stage-filter");
     if (!root) return;
