@@ -232,8 +232,9 @@ function initializeDashboard() {
     populateCheckboxFilters();
     populateCheckboxGroup("type-count-filter", [{ value: "1", label: "Single Type" }, { value: "2", label: "Dual Type" }]);
     populateEvolutionFormFilters();
+    populateParadoxFilter();
     populateStatsRangeFilters();
-    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "regional-form-filter", "evolution-form-filter"].forEach(id => {
+    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "paradox-filter", "regional-form-filter", "evolution-form-filter"].forEach(id => {
         document.getElementById(id).addEventListener("change", updateChart);
     });
     document.getElementById("color-by").addEventListener("change", updateChart);
@@ -424,6 +425,23 @@ function populateCheckboxFilters(){
     const forms=[...new Set(pokemonData.map(p=>String(p.regional_form||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
     populateCheckboxGroup("regional-form-filter",[{value:"none",label:"No regional variant"},...forms.map(form=>({value:form.toLowerCase(),label:form}))]);
 }
+function populateParadoxFilter() {
+    const ancient = new Set([
+        "great-tusk", "scream-tail", "brute-bonnet", "flutter-mane", "slither-wing",
+        "sandy-shocks", "roaring-moon", "walking-wake", "gouging-fire", "raging-bolt"
+    ]);
+    const future = new Set([
+        "iron-treads", "iron-bundle", "iron-hands", "iron-jugulis", "iron-moth",
+        "iron-thorns", "iron-valiant", "iron-leaves", "iron-boulder", "iron-crown"
+    ]);
+    window.paradoxPokemonIds = { ancient, future };
+    populateCheckboxGroup("paradox-filter", [
+        { value: "non-paradox", label: "Non-paradox" },
+        { value: "ancient", label: "Ancient Paradox" },
+        { value: "future", label: "Future Paradox" }
+    ]);
+}
+
 function populateEvolutionFormFilters() {
     const root = document.getElementById("evolution-form-filter");
     if (!root) return;
@@ -438,14 +456,16 @@ function populateStatsRangeFilters() {
     const root = document.getElementById("stats-range-filters");
     if (!root) return;
     const stats = [
-        { key: "hp", label: "HP" }, { key: "attack", label: "Attack" },
-        { key: "defense", label: "Defense" }, { key: "sp_atk", label: "Sp. Atk" },
-        { key: "sp_def", label: "Sp. Def" }, { key: "speed", label: "Speed" }
+        { key: "hp", label: "HP", min: 1, max: 255 },
+        { key: "attack", label: "Attack", min: 1, max: 255 },
+        { key: "defense", label: "Defense", min: 1, max: 255 },
+        { key: "sp_atk", label: "Sp. Atk", min: 1, max: 255 },
+        { key: "sp_def", label: "Sp. Def", min: 1, max: 255 },
+        { key: "speed", label: "Speed", min: 1, max: 255 },
+        { key: "total", label: "Total Stats", min: 6, max: 1530 }
     ];
     root.replaceChildren();
     stats.forEach(stat => {
-        const values = pokemonData.map(p => Number(p[stat.key])).filter(Number.isFinite);
-        const maximum = Math.max(1, ...values);
         const row = document.createElement("div");
         row.className = "stat-range-row";
         const heading = document.createElement("div");
@@ -454,9 +474,8 @@ function populateStatsRangeFilters() {
         name.textContent = stat.label;
         const readout = document.createElement("output");
         readout.id = "stat-range-value-" + stat.key;
-        readout.textContent = "0 – " + maximum;
+        readout.textContent = stat.min + " – " + stat.max;
         heading.append(name, readout);
-
         const slider = document.createElement("div");
         slider.className = "dual-range-slider";
         const track = document.createElement("div");
@@ -467,25 +486,23 @@ function populateStatsRangeFilters() {
         minInput.type = "range";
         minInput.id = "stat-" + stat.key + "-min";
         minInput.className = "dual-range-input dual-range-min";
-        minInput.min = "0"; minInput.max = String(maximum); minInput.step = "1"; minInput.value = "0";
+        minInput.min = String(stat.min); minInput.max = String(stat.max); minInput.step = "1"; minInput.value = String(stat.min);
         minInput.setAttribute("aria-label", stat.label + " minimum");
         const maxInput = document.createElement("input");
         maxInput.type = "range";
         maxInput.id = "stat-" + stat.key + "-max";
         maxInput.className = "dual-range-input dual-range-max";
-        maxInput.min = "0"; maxInput.max = String(maximum); maxInput.step = "1"; maxInput.value = String(maximum);
+        maxInput.min = String(stat.min); maxInput.max = String(stat.max); maxInput.step = "1"; maxInput.value = String(stat.max);
         maxInput.setAttribute("aria-label", stat.label + " maximum");
-
         const sync = changed => {
             if (Number(minInput.value) > Number(maxInput.value)) {
                 if (changed === minInput) maxInput.value = minInput.value;
                 else minInput.value = maxInput.value;
             }
             const low = Number(minInput.value), high = Number(maxInput.value);
-            const left = maximum ? low / maximum * 100 : 0;
-            const right = maximum ? high / maximum * 100 : 100;
-            fill.style.left = left + "%";
-            fill.style.width = (right - left) + "%";
+            const span = stat.max - stat.min;
+            fill.style.left = (span ? (low - stat.min) / span * 100 : 0) + "%";
+            fill.style.width = (span ? (high - low) / span * 100 : 100) + "%";
             readout.textContent = low + " – " + high;
             updateChart();
         };
@@ -495,6 +512,8 @@ function populateStatsRangeFilters() {
         slider.append(track, minInput, maxInput);
         row.append(heading, slider);
         root.appendChild(row);
+        fill.style.left = "0%";
+        fill.style.width = "100%";
     });
 }
 function populateStagePyramid() {
@@ -682,14 +701,14 @@ function populateColorLegend(data, mode, primary, secondary) {
 
 function captureFilterSnapshot() {
     const chipGroups = {};
-    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "regional-form-filter", "evolution-form-filter"]
+    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "paradox-filter", "regional-form-filter", "evolution-form-filter"]
         .forEach(id => {
             chipGroups[id] = [...document.querySelectorAll("#" + id + " .filter-chip")]
                 .map(button => [button.dataset.value, button.getAttribute("aria-pressed") === "true"]);
         });
     return {
         chipGroups,
-        statRanges: Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed"].map(stat => [
+        statRanges: Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].map(stat => [
             stat,
             [document.getElementById("stat-" + stat + "-min")?.value ?? "0",
              document.getElementById("stat-" + stat + "-max")?.value ?? "0"]
@@ -739,6 +758,11 @@ function restoreFilterSnapshot(snapshot) {
         minInput.value = bounds[0];
         maxInput.value = bounds[1];
         document.getElementById("stat-range-value-" + stat).textContent = bounds[0] + " – " + bounds[1];
+        const fill = minInput.parentElement.querySelector(".dual-range-fill");
+        const minimum = Number(minInput.min) || 0;
+        const span = Number(maxInput.max) - minimum;
+        fill.style.left = ((Number(minInput.value) - minimum) / span * 100) + "%";
+        fill.style.width = ((Number(maxInput.value) - Number(minInput.value)) / span * 100) + "%";
     });
     document.getElementById("search").value = snapshot.search;
     hiddenPokemonTypes.clear();
@@ -773,7 +797,7 @@ function getFilteredPokemon() {
 
     const selectedTypes = getSelectedPokemonTypes();
     const selectedTypeCounts = getCheckedFilterValues("type-count-filter");
-    const selectedStatRanges = Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed"].map(stat => [
+    const selectedStatRanges = Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].map(stat => [
         stat,
         [Number(document.getElementById("stat-" + stat + "-min").value),
          Number(document.getElementById("stat-" + stat + "-max").value)]
@@ -785,6 +809,7 @@ function getFilteredPokemon() {
     const legendaryModes=getCheckedFilterValues("legendary-filter");
     const regionalForms=getCheckedFilterValues("regional-form-filter");
     const evolutionForms = getCheckedFilterValues("evolution-form-filter");
+    const paradoxModes = getCheckedFilterValues("paradox-filter");
 
     return pokemonData.filter(pokemon => {
 
@@ -809,11 +834,16 @@ function getFilteredPokemon() {
         const isMega = pokemon.is_mega === true;
         const matchesEvolutionForm = evolutionForms.length === 0 ||
             evolutionForms.includes(isMega ? "mega" : "non-mega");
+        const paradoxId = String(pokemon.pokemon_id || "").toLowerCase();
+        const paradoxCategory = window.paradoxPokemonIds?.ancient.has(paradoxId)
+            ? "ancient"
+            : window.paradoxPokemonIds?.future.has(paradoxId) ? "future" : "non-paradox";
+        const matchesParadox = paradoxModes.length === 0 || paradoxModes.includes(paradoxCategory);
         const matchesType = selectedTypes.length === 0 ||
             selectedTypes.some(type => types.includes(type));
 
         return matchesType && matchesTypeCount && matchesStats && matchesSearch &&
-            matchesStage && matchesLegendary && matchesRegionalForm && matchesEvolutionForm;
+            matchesStage && matchesLegendary && matchesParadox && matchesRegionalForm && matchesEvolutionForm;
     });
 }
 
@@ -2122,6 +2152,47 @@ function drawScatter(
     });
 }
 
+function updateNoResultsOverlay(isEmpty) {
+    document.querySelectorAll(".no-results-overlay").forEach(overlay => overlay.remove());
+    document.querySelectorAll(".no-results-host").forEach(host => host.classList.remove("no-results-host"));
+    if (!isEmpty) return;
+    const section = document.getElementById(activeExplorerPage);
+    if (!section) return;
+    let host = null;
+    if (activeExplorerPage === "single-variable-explorer") {
+        host = section.querySelector(".single-variable-charts");
+    } else if (activeExplorerPage === "single-categorical-explorer") {
+        host = section.querySelector(".categorical-chart-panel");
+    } else if (activeExplorerPage === "quantitative-explorer") {
+        const mode = document.getElementById("quantitative-plot-type")?.value || "marginal";
+        host = mode === "marginal" || mode === "scatter"
+            ? section.querySelector(".marginal-chart")
+            : section.querySelector(".quantitative-chart-panel");
+    } else {
+        host = section.querySelector(".categorical-chart-panel") ||
+            section.querySelector(".categorical-workspace") ||
+            section.querySelector(".facetgrid-chart") ||
+            section.querySelector(".pairplot-chart");
+    }
+    if (!host) return;
+    host.classList.add("no-results-host");
+    const overlay = document.createElement("div");
+    overlay.className = "no-results-overlay";
+    overlay.setAttribute("role", "status");
+    const image = document.createElement("img");
+    image.src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png";
+    image.alt = "Pikachu";
+    const message = document.createElement("div");
+    message.className = "no-results-message";
+    const heading = document.createElement("strong");
+    heading.textContent = "No Pokémon match these filters";
+    const detail = document.createElement("span");
+    detail.textContent = "Try adjusting or clearing one or more filters.";
+    message.append(heading, detail);
+    overlay.append(image, message);
+    host.appendChild(overlay);
+}
+
 // =========================================
 // UPDATE DASHBOARD
 // =========================================
@@ -2137,6 +2208,11 @@ function updateChart() {
     if (fractionLabel) {
         fractionLabel.textContent = `${analysisData.length.toLocaleString()} / ${pokemonData.length.toLocaleString()} Pokémon`;
         fractionLabel.title = "Pokémon in the active analysis subset / total Pokémon in the dataset";
+    }
+    updateNoResultsOverlay(analysisData.length === 0);
+    if (analysisData.length === 0) {
+        suppressSelectionEvents = false;
+        return;
     }
 
     const xStat = document.getElementById("x-axis").value;
@@ -2441,7 +2517,7 @@ function initializePokemonHoverForChart(chartId) {
 
 function resetFilters() {
 
-    ["pokemon-type-filter","type-count-filter","evolution-stage-filter","evolution-form-filter","legendary-filter","regional-form-filter"].forEach(id=>{
+    ["pokemon-type-filter","type-count-filter","evolution-stage-filter","evolution-form-filter","legendary-filter","paradox-filter","regional-form-filter"].forEach(id=>{
         const root=document.getElementById(id);
         root.querySelectorAll(".filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
         syncFilterChipGroup(root);
@@ -2456,7 +2532,7 @@ function resetFilters() {
             button.setAttribute("aria-pressed", String(active));
         });
 
-    ["hp", "attack", "defense", "sp_atk", "sp_def", "speed"].forEach(stat => {
+    ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].forEach(stat => {
         const minInput = document.getElementById("stat-" + stat + "-min");
         const maxInput = document.getElementById("stat-" + stat + "-max");
         if (!minInput || !maxInput) return;
@@ -2464,9 +2540,10 @@ function resetFilters() {
         maxInput.value = maxInput.max;
         document.getElementById("stat-range-value-" + stat).textContent = minInput.value + " – " + maxInput.value;
         const fill = minInput.parentElement.querySelector(".dual-range-fill");
-        const maximum = Number(minInput.max) || 1;
-        fill.style.left = (Number(minInput.value) / maximum * 100) + "%";
-        fill.style.width = ((Number(maxInput.value) - Number(minInput.value)) / maximum * 100) + "%";
+        const minimum = Number(minInput.min) || 0;
+        const span = (Number(maxInput.max) || 1) - minimum;
+        fill.style.left = ((Number(minInput.value) - minimum) / span * 100) + "%";
+        fill.style.width = ((Number(maxInput.value) - Number(minInput.value)) / span * 100) + "%";
     });
 
     document.getElementById("search").value = "";
