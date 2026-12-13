@@ -2463,6 +2463,10 @@ function resetFilters() {
         minInput.value = minInput.min;
         maxInput.value = maxInput.max;
         document.getElementById("stat-range-value-" + stat).textContent = minInput.value + " – " + maxInput.value;
+        const fill = minInput.parentElement.querySelector(".dual-range-fill");
+        const maximum = Number(minInput.max) || 1;
+        fill.style.left = (Number(minInput.value) / maximum * 100) + "%";
+        fill.style.width = ((Number(maxInput.value) - Number(minInput.value)) / maximum * 100) + "%";
     });
 
     document.getElementById("search").value = "";
