@@ -181,8 +181,6 @@ def main():
                 categories = ["Gigantamax"]
             pokemon["evolution_categories"] = sorted(set(categories or ["Unknown"]))
             pokemon["evolution_triggers"] = evolution.get("evolution_triggers", [])
-            if not evolution:
-                pokemon["evolution_categories"] = ["Unknown"]
             pokemon_data.append(pokemon)
 
     OUTPUT_FILE.parent.mkdir(
