@@ -1901,3 +1901,30 @@ footer {
 @media (max-width:560px) {
  #facet-color-legend .type-legend-items,#pairplot-color-legend .type-legend-items { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+
+
+/* Search field, shared filter palette, and subset reference marks on stat sliders. */
+.filter-utility-controls input[type="search"] {
+    height:42px; min-height:42px; padding:0 12px;
+    border:1px solid #2d4663; border-radius:8px;
+    background:#10243a; color:#f1f5fb; color-scheme:dark;
+    font:500 12px Manrope,sans-serif;
+}
+.filter-utility-controls input[type="search"]::placeholder { color:#8295ac; opacity:1; }
+.filter-utility-controls input[type="search"]:focus { outline:2px solid #65d6d1; outline-offset:1px; border-color:#65d6d1; }
+.filter-categories-label { margin-top:10px; padding-top:9px; border-top:1px solid #29394f; color:#a9b9cb; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+#pokemon-type-filter .filter-chip { color:#fff !important; text-shadow:0 1px 2px rgba(0,0,0,.65); }
+#pokemon-type-filter .filter-chip[aria-pressed="false"] { color:#8293a7 !important; text-shadow:none; }
+.filter-tab-panel .filter-chip[aria-pressed="true"] { color:#fff; background:var(--filter-choice-color,#0072B2); border-color:var(--filter-choice-color,#0072B2); text-shadow:0 1px 2px rgba(0,0,0,.45); }
+.filter-tab-panel .filter-chip[aria-pressed="false"] { background:#101a29 !important; border-color:#34475e !important; color:#8293a7 !important; text-shadow:none; }
+.stat-range-row .stat-subset-summary { display:none; }
+.dual-range-track { z-index:1; }
+.stat-reference-marker { position:absolute; top:-5px; width:3px; height:15px; border:1px solid rgba(255,255,255,.75); border-radius:1px; transform:translateX(-50%); z-index:6; pointer-events:auto; box-shadow:0 0 3px rgba(0,0,0,.85); }
+.stat-reference-min,.stat-reference-max { height:13px; top:-4px; }
+.stat-reference-mean { height:17px; top:-6px; width:4px; }
+.dual-range-input { z-index:2; }
+.dual-range-min { z-index:5; }
+.dual-range-max { z-index:4; }
+#quantitative-chart-panel { display:block; width:100%; min-width:0; }
+#quantitative-chart { width:100%; min-width:0; min-height:550px; height:550px; }
+#residual-diagnostic-view:not([hidden]) { display:flex; }
