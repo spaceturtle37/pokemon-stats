@@ -903,11 +903,13 @@ function getFilteredPokemon() {
 
     const selectedTypes = getSelectedPokemonTypes();
     const selectedTypeCounts = getCheckedFilterValues("type-count-filter");
-    const selectedStatRanges = Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].map(stat => [
-        stat,
-        [Number(document.getElementById("stat-" + stat + "-min").value),
-         Number(document.getElementById("stat-" + stat + "-max").value)]
-    ]));
+    const selectedStatRanges = Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "average_stats"].map(stat => {
+        const minInput = document.getElementById("stat-" + stat + "-min");
+        const maxInput = document.getElementById("stat-" + stat + "-max");
+        // A missing slider should not prevent the dashboard from initializing.
+        if (!minInput || !maxInput) return [stat, [1, 255]];
+        return [stat, [Number(minInput.value), Number(maxInput.value)]];
+    }));
 
     const search = document.getElementById("search")
         .value.trim().toLowerCase();
