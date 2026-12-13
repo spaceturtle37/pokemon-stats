@@ -26,27 +26,15 @@
         <div class="stat-lab-layout">
             <aside class="control-panel">
                 <h2>Global Filters</h2>
+                <div class="control-group"><label>Pokémon Types</label><div id="pokemon-type-filter" class="checkbox-filter pokemon-type-filter" aria-label="Pokémon type filters"></div></div>
                 <div class="control-group"><label>Number of Types</label><div id="type-count-filter" class="checkbox-filter type-count-filter" aria-label="Number of Pokémon types"></div></div>
                 <div class="control-group"><label>Evolution Stage</label><div id="evolution-stage-filter" class="checkbox-filter"></div></div>
+                <div class="control-group"><label>Evolution Forms</label><div id="evolution-form-filter" class="checkbox-filter" aria-label="Mega and non-Mega filters"></div></div>
                 <div class="control-group"><label>Legendary Status</label><div id="legendary-filter" class="checkbox-filter"></div></div>
                 <div class="control-group"><label>Regional Variant</label><div id="regional-form-filter" class="checkbox-filter"></div></div>
-                <div class="control-group"><label>Evolution Forms</label><div id="evolution-form-filter" class="checkbox-filter" aria-label="Evolution form filter"></div></div>
-                <div class="control-group">
-                    <label>Pokémon Type Visibility</label>
-                    <div id="pokemon-type-legend" class="pokemon-type-legend" aria-label="Pokémon type visibility"></div>
-                </div>
-                <div class="control-group type-selector-group"><label for="type-filter">Pokémon Type Filter 1 (either slot)</label><select id="type-filter"><option value="all">Any Type</option></select></div>
-                <div class="control-group type-selector-group"><label for="secondary-type-filter">Pokémon Type Filter 2 (either slot)</label><select id="secondary-type-filter"><option value="all">Any Type</option></select><p class="filter-hint">When both are selected, Pokémon must have both types (in either slot).</p></div>
-                <div class="control-group">
-                    <label for="min-total">Minimum Total Stats</label>
-                    <input id="min-total" type="range" min="0" max="800" value="0" step="10">
-                    <output id="min-total-value">0</output>
-                </div>
+                <div class="control-group stats-filter-group"><label>Stats</label><div id="stats-range-filters" class="stats-range-filters" aria-label="Minimum and maximum base-stat filters"></div></div>
                 <div class="control-group"><label for="search">Find Pokémon</label><input id="search" type="search" placeholder="Search Pokémon..."></div>
-                <div class="filter-history-controls">
-                    <button id="undo-filter-button" type="button" disabled aria-label="Undo previous filter change">↶ Undo</button>
-                    <button id="redo-filter-button" type="button" disabled aria-label="Redo filter change">↷ Redo</button>
-                </div>
+                <div class="filter-history-controls"><button id="undo-filter-button" type="button" disabled aria-label="Undo previous filter change">↶ Undo</button><button id="redo-filter-button" type="button" disabled aria-label="Redo filter change">↷ Redo</button></div>
                 <button id="reset-button" type="button">Reset Filters</button>
             </aside>
             <div class="filter-resize-handle" role="separator" aria-orientation="vertical" aria-label="Resize global filter panel" aria-valuemin="220" aria-valuemax="480" aria-valuenow="280" tabindex="0"></div>
