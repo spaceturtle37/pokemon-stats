@@ -731,7 +731,7 @@ function populateColorLegend(data, mode, primary, secondary) {
                 item.className = "pokemon-type-badge color-category-badge";
             }
 
-            item.textContent = interactive ? value.toUpperCase() : value;
+            item.textContent = interactive ? value.toUpperCase() : (String(value).toLowerCase().charAt(0).toUpperCase() + String(value).toLowerCase().slice(1));
             // Type-filter badges always use the canonical Pokémon type palette.
             item.style.backgroundColor = interactive
                 ? (palettes.types[value] || "#777777")
@@ -2073,22 +2073,22 @@ function createScatterLayout(
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend2: {
-            title: { text: "2×2 PCA Components · Scaled to 3σ" },
+            title: { text: "2×2 PCA Components" },
             orientation: "h", x: 0, y: -0.14,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend3: {
-            title: { text: "6×6 PCA Projections" },
+            title: { text: "6×6 PCA Projection Components" },
             orientation: "h", x: 0, y: -0.34,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend4: {
-            title: { text: "6×6 PCA Confidence Regions" },
+            title: { text: "6×6 PCA Projection Confidence Regions" },
             orientation: "h", x: 0, y: -0.44,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend5: {
-            title: { text: "2×2 PCA Confidence Regions · 1σ, 2σ, 3σ" },
+            title: { text: "2×2 PCA Confidence Regions" },
             orientation: "h", x: 0, y: -0.24,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
