@@ -72,7 +72,7 @@
                 </div>
             </section>
             <section id="pokemon-profile-explorer" class="categorical-section pokemon-profile-section">
-                <div class="categorical-intro"><p class="eyebrow">INDIVIDUAL POKÉMON ANALYSIS</p><h2>Two Pokémon</h2><p>Compare two Pokémon across their six base stats and their normalized principal-component magnitudes.</p></div>
+                <div class="categorical-intro"><p class="eyebrow">INDIVIDUAL POKÉMON ANALYSIS</p><h2>Two Pokémon</h2><p>Compare two Pokémon across their six base stats and signed principal-component scores.</p></div>
                 <div class="single-variable-controls profile-controls">
                     <div class="control-group"><label for="profile-pokemon-select">Pokémon 1</label><select id="profile-pokemon-select"></select></div>
                     <div class="control-group"><label for="profile-pokemon-select-2">Pokémon 2</label><select id="profile-pokemon-select-2"></select></div>
@@ -96,7 +96,7 @@
                     <div class="control-group"><label for="single-variable-stat">X Variable (Explanatory)</label><select id="single-variable-stat"></select></div>
                     <div class="control-group"><label for="single-variable-color-by">Color By</label><select id="single-variable-color-by"><optgroup label="Categorical"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></optgroup><optgroup label="Base Stats"><option value="stat:Mean Stats">Mean Stats</option><option value="stat:HP">HP</option><option value="stat:Attack">Attack</option><option value="stat:Defense">Defense</option><option value="stat:Sp. Atk">Sp. Atk</option><option value="stat:Sp. Def">Sp. Def</option><option value="stat:Speed">Speed</option></optgroup><optgroup label="Combined Attributes"><option value="stat:Total Attack">Total Attack</option><option value="stat:Total Defense">Total Defense</option><option value="stat:Offensive Pressure">Offensive Pressure</option><option value="stat:Defensive Bulk">Defensive Bulk</option><option value="stat:Physical Stats">Physical Stats</option><option value="stat:Special Stats">Special Stats</option><option value="stat:Vitality–Speed">Vitality–Speed</option></optgroup><optgroup label="Specialization Differences"><option value="stat:Attack − Defense">Attack − Defense</option><option value="stat:Sp. Atk − Sp. Def">Sp. Atk − Sp. Def</option><option value="stat:Physical–Special Offense Differential">Physical–Special Offense Differential</option><option value="stat:Physical–Special Defense Differential">Physical–Special Defense Differential</option><option value="stat:Total Attack − Total Defense">Total Attack − Total Defense</option><option value="stat:Offensive Pressure − Defensive Bulk">Offensive Pressure − Defensive Bulk</option></optgroup><optgroup label="Balance Measures"><option value="stat:Stat Range">Stat Range</option><option value="stat:Stat Standard Deviation">Stat Standard Deviation</option><option value="stat:Top Stat Gap">Top Stat Gap</option><option value="stat:Stat Half-IQR">Stat Half-IQR</option><option value="stat:Stat MAD">Stat MAD</option><option value="stat:Bottom Stat Gap">Bottom Stat Gap</option></optgroup></select></div>
                     <div class="control-group"><label>Display Scale</label><div class="view-toggle display-scale-toggle" role="group" aria-label="Single quantitative display scale"><button id="single-raw-view-button" type="button" class="active" aria-pressed="true">Raw Data</button><button id="single-z-view-button" type="button" aria-pressed="false">Z-Scores (Sample)</button><button id="single-raw-view-button-population" type="button" aria-pressed="false">Z-Scores (Population)</button></div></div>
-                    <div class="reference-population-controls" aria-label="Single-variable reference population"><span>Reference population</span><div class="view-toggle"><button type="button" data-reference-population="full">Full population</button><button type="button" data-reference-population="subset">Current subset</button></div></div>
+                    
                     <span id="single-variable-population" class="population-fraction">— Pokémon</span>
                 </div>
                 <div class="single-variable-charts">
@@ -141,31 +141,9 @@
                             <h3>Statistical View</h3>
                             <p id="view-description">Original Pokémon base-stat values</p>
                         </div>
-                        <div class="standardization-controls">
-                            <div class="layer-display-control">
-                                <span>Show</span>
-                                <div class="view-toggle" role="group" aria-label="Scatter data layers">
-                                    <button id="points-layer-button" type="button" class="active" aria-pressed="true">Pokémon</button>
-                                    <button id="centroids-layer-button" type="button" aria-pressed="false">Centroids</button>
-                                </div>
+                        
                             </div>
-                            <div class="reference-population-controls" aria-label="Statistical reference population">
-                                <span>Reference population</span>
-                                <div class="view-toggle">
-                                    <button id="full-reference-button" type="button" class="active" aria-pressed="true" data-reference-population="full">Full population</button>
-                                    <button id="subset-reference-button" type="button" aria-pressed="false" data-reference-population="subset">Current subset</button>
-                                </div>
-                                <span id="standardization-status">Reference: Full population</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="quantitative-marginal-view" class="marginal-chart">
-                        <div id="raw-y-histogram" class="marginal-plot y-histogram"></div>
-                        <div id="raw-x-histogram" class="marginal-plot x-histogram"></div>
-                        <div id="x-axis-label" class="x-axis-label">Attack</div>
-                        <div class="scatter-container">
-                            <div id="raw-scatter" class="scatter-plot"></div>
-                            <div id="pokemon-hover-card" class="pokemon-hover-card"><img id="hover-pokemon-image" src="" alt="Pokémon artwork"><div class="hover-pokemon-info"><h3 id="hover-pokemon-name"></h3><p id="hover-pokemon-number"></p><p id="hover-pokemon-types"></p><p id="hover-pokemon-total"></p></div></div>
+                            
                         </div>
                     </div>
                     <div id="quantitative-chart-panel" class="categorical-chart-panel quantitative-alternate-view">
