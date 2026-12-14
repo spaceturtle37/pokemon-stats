@@ -2236,3 +2236,95 @@ footer {
 /* Group sizes are summarized once in Global Filters, not repeated in chart headings. */
 .population-fraction:not(#profile-pokemon-number) { display: none !important; }
 #profile-pokemon-number { display: inline-flex; }
+
+
+/* Display Scale is a single, synchronized reference-dataset selector. */
+.display-scale-select {
+    width: 100%;
+    min-width: 190px;
+    background: #111e30;
+    color: #e8eef7;
+    border: 1px solid #34475e;
+    border-radius: 8px;
+    padding: 9px 32px 9px 11px;
+    font: 600 11px Manrope, sans-serif;
+}
+
+/* Evolution relatives use compact artwork cards beside the Pokédex facts. */
+.evolution-chain-section {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #29394f;
+}
+.evolution-chain-section h4 {
+    margin: 0 0 10px;
+    color: #c5d0de;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.evolution-chain-group + .evolution-chain-group { margin-top: 12px; }
+.evolution-chain-group h5 {
+    margin: 0 0 7px;
+    color: #8fa2b8;
+    font-size: 10px;
+    font-weight: 700;
+}
+.evolution-chain-card-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+.evolution-chain-card {
+    display: flex;
+    flex: 0 1 112px;
+    min-width: 90px;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 7px;
+    background: rgba(17,30,48,.72);
+    border: 1px solid #29394f;
+    border-radius: 9px;
+    text-align: center;
+}
+.evolution-chain-card img {
+    width: 66px;
+    height: 66px;
+    object-fit: contain;
+}
+.evolution-chain-card strong {
+    color: #f1f5fb;
+    font-size: 10px;
+    line-height: 1.2;
+}
+.evolution-chain-types {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+.evolution-chain-types .pokemon-type-badge {
+    padding: 3px 5px;
+    font-size: 8px;
+}
+.evolution-chain-empty {
+    margin: 0;
+    color: #8293a7;
+    font-size: 10px;
+}
+
+/* Category/type legends use an even grid rather than Plotly's uneven text wrapping. */
+.type-legend-items {
+    width: 100%;
+    align-items: stretch;
+}
+.type-legend-items .pokemon-type-badge {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+#single-dotplot-color-legend { margin-top: 8px; }
+#single-dotplot-color-legend:empty { display: none; }
