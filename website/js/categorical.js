@@ -355,10 +355,7 @@ function initializeSingleVariableExplorer() {
     addQuantitativeStatOptions(select);
     select.value = "Mean Stats";
     document.getElementById("single-variable-color-by")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
-        document.getElementById("single-raw-view-button")?.addEventListener("click", () => setDisplayMode(false));
-    document.getElementById("single-z-view-button")?.addEventListener("click", () => setDisplayMode(true));
-    document.getElementById("single-raw-view-button-population")?.addEventListener("click", () => setDisplayMode("population"));
-    select.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
+        select.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
     document.getElementById("single-variable-plot-type")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
 }
 
@@ -1433,7 +1430,6 @@ function renderPokemonProfile(data){
     const model={reference,pca:calculateGlobalPCA(referenceData,reference)};
     const stat1=keys.map(k=>Number(pokemon1[k])||0),stat2=keys.map(k=>Number(pokemon2[k])||0);
     const p1Color="#3B82F6",p2Color="#EF4444",pca1Color="#D4AF37",pca2Color="#C0C0C0";
-    const statColors=["#448F0C","#9B8510","#97410C","#0D7F9D","#304591","#8B1370"],pcaColors=PC_COLORS;
     const setIdentity=(pokemon,imageId,nameId,typeId)=>{
         const image=document.getElementById(imageId),url=pokemon.image_url||(pokemon.image_file_path?"../"+pokemon.image_file_path:"");
         if(image){image.src=url;image.alt=(pokemon.name||"Pokémon")+" official artwork";}
@@ -1492,9 +1488,6 @@ function initializeSinglePokemonProfile(){
     const defaultIndex=sorted.findIndex(p=>String(p.name||"").toLowerCase()==="rayquaza");
     select.value=String(Math.max(0,defaultIndex));
     select.addEventListener("change",()=>renderSinglePokemonProfile(getAnalysisPokemon(getFilteredPokemon())));
-    document.getElementById("single-profile-raw-view-button")?.addEventListener("click",()=>setDisplayMode(false));
-    document.getElementById("single-profile-z-view-button")?.addEventListener("click",()=>setDisplayMode(true));
-    document.getElementById("single-profile-raw-view-button-population")?.addEventListener("click", () => setDisplayMode("population"));
 }
 function renderEvolutionChain(pokemon){
     const root=document.getElementById("single-profile-evolution-chain");
@@ -1568,7 +1561,7 @@ function renderSinglePokemonProfile(data){
     const pcaStats=standardizationReference||calculateStandardization(activeReferenceData.length?activeReferenceData:pokemonData);
     const stats=pcaStats;
     const pca=activeReferenceData.length>=2?calculateGlobalPCA(activeReferenceData,pcaStats):null;
-    if(!referenceData.length){
+    if(!activeReferenceData.length){
     
         const emptyLayout={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",annotations:[{text:"No Pokémon in the current subset",showarrow:false,x:0.5,y:0.5,xref:"paper",yref:"paper",font:{color:"#c5d0de"}}]};
         ["single-profile-stats-radar","single-profile-stats-bar","single-profile-pca-radar","single-profile-pca-bar"].forEach(id=>Plotly.react(id,[],emptyLayout,{responsive:true,displaylogo:false}));
