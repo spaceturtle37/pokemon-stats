@@ -15,8 +15,8 @@
     <header class="topbar">
         <a class="brand" href="index.html"><span class="brand-icon">P</span> <strong>INTERACTIVE POKÉDEX</strong></a>
         <nav aria-label="Analysis tabs">
-            <a class="nav-tab nav-tab-profile" href="#single-pokemon-explorer">One Pokémon</a>
-            <a class="nav-tab nav-tab-profile" href="#pokemon-profile-explorer">Two Pokémon</a>
+            <a class="nav-tab nav-tab-profile" href="#single-pokemon-explorer"><span class="nav-tab-title">One Pokémon</span></a>
+            <a class="nav-tab nav-tab-profile" href="#pokemon-profile-explorer"><span class="nav-tab-title">Two Pokémon</span></a>
             <a class="nav-tab nav-tab-single" href="#single-variable-explorer"><span>Single Quantitative</span><span class="nav-tab-subtitle">Variable</span></a>
             <a class="nav-tab nav-tab-single" href="#single-categorical-explorer"><span>Single Categorical</span><span class="nav-tab-subtitle">Variable</span></a>
             <a class="nav-tab nav-tab-pair" href="#quantitative-explorer"><span>Two Quantitative</span><span class="nav-tab-subtitle">Variables</span></a>
@@ -65,7 +65,7 @@
             <div class="filter-resize-handle" role="separator" aria-orientation="vertical" aria-label="Resize global filter panel" aria-valuemin="220" aria-valuemax="480" aria-valuenow="280" tabindex="0"></div>
             <div class="analysis-content">
             <section id="single-pokemon-explorer" class="categorical-section pokemon-profile-section">
-                <div class="categorical-intro"><p class="eyebrow">INDIVIDUAL POKÉMON ANALYSIS</p><h2>One Pokémon</h2><p>Explore a Pokémon’s base stats, Pokédex details, and principal-component scores.</p><div class="starter-portrait-row" aria-label="Bulbasaur"><span class="starter-portrait"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png" alt="Bulbasaur portrait"></span></div></div>
+                <div class="categorical-intro"><p class="eyebrow">INDIVIDUAL POKÉMON ANALYSIS</p><h2>One Pokémon</h2><p>Explore a Pokémon’s base stats, Pokédex details, and principal-component scores.</p></div>
                 <div class="single-variable-controls profile-controls single-profile-controls">
                     <div class="control-group"><label for="single-profile-pokemon-select">Pokémon</label><select id="single-profile-pokemon-select"></select></div>
                     <div class="control-group"><label for="display-scale-select-1">Display Scale</label><select id="display-scale-select-1" class="display-scale-select" data-display-scale-select aria-label="One Pokémon display scale"><option value="raw" selected>Raw Data</option><option value="subset">Z-Scores (Current Subset)</option><option value="full">Z-Scores (Full Pokédex)</option></select></div>
@@ -82,7 +82,7 @@
                 </div>
             </section>
             <section id="pokemon-profile-explorer" class="categorical-section pokemon-profile-section">
-                <div class="categorical-intro"><p class="eyebrow">INDIVIDUAL POKÉMON ANALYSIS</p><h2>Two Pokémon</h2><p>Compare two Pokémon across their six base stats and signed principal-component scores.</p><div class="starter-portrait-row" aria-label="Squirtle and Charmander"><span class="starter-portrait"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png" alt="Squirtle portrait"></span><span class="starter-portrait"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png" alt="Charmander portrait"></span></div></div>
+                <div class="categorical-intro"><p class="eyebrow">INDIVIDUAL POKÉMON ANALYSIS</p><h2>Two Pokémon</h2><p>Compare two Pokémon across their six base stats and signed principal-component scores.</p></div>
                 <div class="single-variable-controls profile-controls">
                     <div class="control-group"><label for="profile-pokemon-select">Pokémon 1</label><select id="profile-pokemon-select"></select></div>
                     <div class="control-group"><label for="profile-pokemon-select-2">Pokémon 2</label><select id="profile-pokemon-select-2"></select></div>
@@ -125,15 +125,12 @@
             </section>
         <section id="quantitative-explorer" class="categorical-section">
             <div class="categorical-intro">
-                <p class="eyebrow">QUANTITATIVE DATA ANALYSIS</p>
+                <p class="eyebrow">TWO-DIMENSIONAL ANALYSIS</p>
                 <h2>Two Quantitative Variables</h2>
                 <p>Explore relationships between two numerical statistics. Switch between scatter plots, marginal histograms, density views, and regression diagnostics while keeping the advanced scatter tools in one place.</p>
             </div>
             <section id="stat-lab" class="categorical-section quantitative-legacy-section">
-                <div class="chart-heading">
-                    <div><p class="eyebrow">EXPLORE THE DATA</p><h2>Stat Relationships</h2></div>
-                    <div class="chart-heading-meta"><span id="population-fraction" class="population-fraction">— / — Pokémon</span><span class="live-tag">● LIVE DATA</span></div>
-                </div>
+                <div class="chart-heading chart-heading-meta"><span id="population-fraction" class="population-fraction">— / — Pokémon</span><span class="live-tag">● LIVE DATA</span></div>
                 <div class="scatter-axis-controls">
                     <div class="control-group"><label for="quantitative-plot-type">Visualization</label><select id="quantitative-plot-type"><option value="marginal">Scatter with Marginal Histograms</option><option value="residuals">Regression + Residuals</option><option value="density">2D Density Contours</option><option value="histogram2d">2D Histogram</option></select></div>
                     <div class="control-group"><label for="x-axis">X-Variable (Explanatory)</label><select id="x-axis"></select></div>
@@ -186,7 +183,7 @@
         </section>
         <section id="categorical-explorer" class="categorical-section">
             <div class="categorical-intro">
-                <p class="eyebrow">DISCRETE DATA ANALYSIS</p>
+                <p class="eyebrow">TWO-DIMENSIONAL ANALYSIS</p>
                 <h2>Two Categorical Variables</h2>
                 <p>Explore relationships between two discrete variables using bubble matrices, heatmaps, and stacked bars. This section uses the same global filters and Pokémon selection as the other explorers.</p>
             </div>
@@ -232,7 +229,7 @@
         </section>
         <section id="mixed-explorer" class="categorical-section">
             <div class="categorical-intro">
-                <p class="eyebrow">CATEGORICAL + QUANTITATIVE DATA</p>
+                <p class="eyebrow">TWO-DIMENSIONAL ANALYSIS</p>
                 <h2>Two Mixed Variable Types</h2>
                 <p>Compare a quantitative Pokémon stat across discrete categories. Beeswarm plots show individual Pokémon; box plots summarize each group's distribution.</p>
             </div>
@@ -274,7 +271,7 @@
             </div>
         </section>
         <section id="facetgrid" class="categorical-section advanced-plot-section">
-            <div class="categorical-intro"><p class="eyebrow">SMALL MULTIPLES</p><h2>Facet Grid</h2><p>Compare the same pair of quantitative variables across categories. Each panel uses the active global filters.</p></div>
+            <div class="categorical-intro"><p class="eyebrow">THREE-DIMENSIONAL ANALYSIS</p><h2>Facet Grid</h2><p>Compare the same pair of quantitative variables across categories. Each panel uses the active global filters.</p></div>
             <div class="advanced-plot-controls">
                 <div class="control-group"><label for="facet-x">X-Variable (Explanatory)</label><select id="facet-x"></select></div>
                 <div class="control-group"><label for="facet-y">Y-Variable (Response)</label><select id="facet-y"></select></div>
