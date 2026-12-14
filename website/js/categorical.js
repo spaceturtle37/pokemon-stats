@@ -1519,18 +1519,21 @@ function renderSinglePokemonProfile(data){
     document.getElementById("single-profile-pokemon-name").textContent=pokemon.name||"Pokémon";
     document.getElementById("single-profile-pokemon-types").innerHTML=[pokemon.type_1,pokemon.type_2].filter(Boolean).map(t=>'<span class="pokemon-type-badge" style="background-color:'+(palettes?.types?.[t]||"#64748b")+'">'+String(t).toUpperCase()+'</span>').join(" ");
     const setDetail=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value==null||value===""?"—":String(value);};
-    const height=Number(pokemon.height_m)>0?Number(pokemon.height_m).toFixed(1)+" m":Number(pokemon.height)>0?(Number(pokemon.height)/10).toFixed(1)+" m":"—";
-    const weight=Number(pokemon.weight_kg)>0?Number(pokemon.weight_kg).toFixed(1)+" kg":Number(pokemon.weight)>0?(Number(pokemon.weight)/10).toFixed(1)+" kg":"—";
-    const abilities=Array.isArray(pokemon.abilities)?pokemon.abilities.join(", "):(pokemon.abilities||[pokemon.ability_1,pokemon.ability_2,pokemon.hidden_ability].filter(Boolean).join(", "));
-    const statuses=[pokemon.is_legendary?"Legendary":"",pokemon.is_mythical?"Mythical":"",pokemon.is_mega?"Mega Evolution":"",pokemon.is_gigantamax?"Gigantamax":"",pokemon.is_paradox?"Paradox":"",pokemon.is_ultra_beast?"Ultra Beast":""].filter(Boolean).join(" · ");
+    const generationNumber=Number(pokemon.generation_introduced);
+    const generationLabel=generationNumber?("Generation "+(["","I","II","III","IV","V","VI","VII","VIII","IX"][generationNumber]||generationNumber)):(pokemon.generation||"—");
+    const statuses=[pokemon.is_legendary?"Legendary":"",pokemon.is_mythical?"Mythical":"",pokemon.is_baby?"Baby":"",pokemon.is_mega?"Mega Evolution":"",pokemon.regional_form?String(pokemon.regional_form)+" Form":"",pokemon.is_alternate?"Alternate Form":""].filter(Boolean).join(" · ");
+    const listText=value=>Array.isArray(value)?value.map(v=>String(v).replace(/[-_]/g," ")).join(", "):value;
+    const speciesName=String(pokemon.species||pokemon.name||"—").replace(/[-_]/g," ").replace(/\\b\\w/g,ch=>ch.toUpperCase());
+    setDetail("single-profile-species",speciesName);
+    setDetail("single-profile-generation",generationLabel);
+    setDetail("single-profile-stage",pokemon.stage?("Stage "+pokemon.stage+" of "+(pokemon.number_of_stages||"—")):"—");
+    setDetail("single-profile-region",pokemon.region);
+    setDetail("single-profile-form",pokemon.form||pokemon.regional_form||"Standard");
+    setDetail("single-profile-line-length",pokemon.number_of_stages?pokemon.number_of_stages+" stages":"—");
+    setDetail("single-profile-triggers",listText(pokemon.evolution_triggers));
+    setDetail("single-profile-status",statuses||"Standard");
     setDetail("single-profile-dex-number",pokemon.pokedex_number??pokemon.pokemon_id);
     setDetail("single-profile-species",pokemon.species_name||pokemon.species||pokemon.name);
-    setDetail("single-profile-height",height);
-    setDetail("single-profile-weight",weight);
-    setDetail("single-profile-abilities",abilities);
-    setDetail("single-profile-generation",pokemon.generation||pokemon.generation_introduced||pokemon.generation_name);
-    setDetail("single-profile-stage",pokemon.stage||pokemon.evolution_stage);
-    setDetail("single-profile-status",statuses||"Standard");
 
 
     const components=(pca?.eigenpairs||[]).slice().sort((a,b)=>b.value-a.value).slice(0,6);
