@@ -44,7 +44,6 @@ let suppressSelectionEvents = false;
 let renderGeneration = 0;
 let isStandardizedView = false;
 let scatterLayerMode = "points";
-let referencePopulationMode = "subset";
 let standardizationMethod = "sample";
 let activeExplorerPage = "single-variable-explorer";
 
@@ -282,9 +281,6 @@ function initializeDashboard() {
     document.getElementById("undo-filter-button").addEventListener("click", undoFilterChange);
     document.getElementById("redo-filter-button").addEventListener("click", redoFilterChange);
 
-    document.querySelectorAll("[data-reference-population]").forEach(button => {
-        button.addEventListener("click", () => setReferencePopulationMode(button.dataset.displayScale));
-    });
     document.querySelectorAll("[data-display-scale]").forEach(button => {
         button.addEventListener("click", () => setDisplayMode(button.dataset.displayScale === "raw" ? false : true, button.dataset.displayScale));
     });
@@ -1048,21 +1044,6 @@ function calculateStandardization(data, useSample = standardizationMethod === "s
     return statistics;
 }
 
-
-
-function setReferencePopulationMode(mode) {
-    if (mode !== "sample" && mode !== "population") return;
-    standardizationMethod = mode;
-    document.querySelectorAll(".display-scale-toggle").forEach(group => {
-        const raw = group.querySelector("button[id$=\"raw-view-button\"]");
-        const sample = group.querySelector("button[id$=\"z-view-button\"]");
-        const population = group.querySelector("button[id$=\"raw-view-button-population\"]");
-        [[raw, !isStandardizedView], [sample, isStandardizedView && standardizationMethod === "sample"], [population, isStandardizedView && standardizationMethod === "population"]].forEach(([button, active]) => {
-            if (button) { button.classList.toggle("active", active); button.setAttribute("aria-pressed", String(active)); }
-        });
-    });
-    updateChart();
-}
 
 
 function getStandardizedValue(pokemon, stat, statistics) {
@@ -2751,7 +2732,6 @@ function resetFilters() {
     selectedPokemonIds = null;
 
     // Reset the statistical reference population to the complete Pokédex.
-    referencePopulationMode = "subset";
     standardizationMethod = "sample";
     standardizationReference = calculateStandardization(pokemonData, true);
     standardizationReferenceInfo = {
