@@ -2360,3 +2360,9 @@ footer {
     border-left: 0;
     padding-left: 0;
 }
+
+/* Separate Q-Q and P-P views remain square and align to the left edge. */
+.normality-single-panel { width: min(100%, 760px); margin-left: 0; margin-right: auto; }
+.normality-single-panel .categorical-chart { width: min(100%, 680px); max-width: 680px; aspect-ratio: 1 / 1; height: auto; min-height: 0; }
+.single-categorical-visualization-control,
+.single-categorical-field-control { flex: 0 1 auto; margin-left: 0; }
