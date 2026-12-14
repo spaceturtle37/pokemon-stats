@@ -743,16 +743,7 @@ function populateColorLegend(data, mode, primary, secondary) {
         return group;
     };
 
-    const typeCategories = [...new Set(
-        data.map(p => getDisplayType(p, primary, secondary))
-    )].sort((a, b) => a.localeCompare(b));
-    const typeGroups = [
-        makeGroup("Visible Types", typeCategories.filter(x => !hiddenPokemonTypes.has(x)), true),
-        makeGroup("Hidden Types", typeCategories.filter(x => hiddenPokemonTypes.has(x)), true)
-    ];
-
-    // The type-visibility legend is optional on pages/layouts that do not render it.
-    if (root) root.replaceChildren(...typeGroups);
+    // Type categories are already represented by the Point Categories legend.
     const categoryRoot = document.getElementById("color-category-legend");
     if (categoryRoot) {
         if (mode === "type") categoryRoot.replaceChildren();
@@ -2044,7 +2035,7 @@ function createScatterLayout(
         },
 
         // Compact legend rows leave more room for the actual scatter axes.
-        margin: { l: 55, r: 18, t: 12, b: 155, autoexpand: false },
+        margin: { l: 55, r: 18, t: 12, b: 265, autoexpand: false },
 
         xaxis: {
             title: { text: "" },
