@@ -566,7 +566,7 @@ function renderSingleVariableExplorer(data) {
     const histTrace={type:"bar",name:"Pokémon",showlegend:false,x:centers,y:counts,width:binSize*0.96,
         customdata:counts.map((value,i)=>[binStart+i*binSize,binStart+(i+1)*binSize,value]),
         marker:{color:"#65d6d1",line:{color:"#0c1422",width:0.7}},
-        hoverinfo:"skip"};
+        hovertemplate:statLabel+": [%{customdata[0]:"+(isStandardizedView?".2f":".0f")+"}, %{customdata[1]:"+(isStandardizedView?".2f":".0f")+"}]<br>Pokémon: %{customdata[2]}<extra></extra>"};
     const histMax=Math.max(1,...counts);
     const gaussianTrace=[];
     if(document.getElementById("single-gaussian-toggle")?.checked && sd>0){
@@ -575,7 +575,7 @@ function renderSingleVariableExplorer(data) {
         gaussianTrace.push({type:"scatter",mode:"lines",name:"Gaussian fit",x:curveX,y:curveY,line:{color:"#f5d66f",width:2,dash:"dot"},hovertemplate:"Gaussian fit: %{y:.1f}<extra></extra>"});
     }
     const histPromise=Plotly.react(histogram,[histTrace,...gaussianTrace,...referenceLines(histMax)],{
-        ...base,barmode:"stack",xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"linear",dtick:isStandardizedView?0.5:20,tickformat:isStandardizedView?".2f":"d"},
+        ...base,barmode:"stack",xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:isStandardizedView?".2f":"d"},
         yaxis:{title:"Pokémon count",gridcolor:"#29394f",rangemode:"tozero"},
         showlegend:true,legend:{orientation:"h",y:-0.28,font:{size:9}}
     },config);
@@ -587,9 +587,9 @@ function renderSingleVariableExplorer(data) {
     const qqNorm=qqRawStep/qqPower,qqStep=(qqNorm<=1?1:qqNorm<=2?2:qqNorm<=2.5?2.5:qqNorm<=5?5:10)*qqPower;
     const qqStart=Math.floor(qqMin/qqStep)*qqStep,qqEnd=Math.ceil(qqMax/qqStep)*qqStep;
     const qqTicks=Array.from({length:Math.round((qqEnd-qqStart)/qqStep)+1},(_,i)=>Number((qqStart+i*qqStep).toPrecision(8)));
-    const qqAxisTicks={range:[qqStart,qqEnd],tickmode:"array",tickvals:qqTicks,ticktext:qqTicks.map(v=>Number(v.toFixed(2)).toString()),gridcolor:"#29394f",zeroline:false,constrain:"domain"};
+    const qqAxisTicks={range:[qqStart,qqEnd],tickmode:"array",tickvals:qqTicks,ticktext:qqTicks.map(v=>Number(v.toFixed(2)).toString()),gridcolor:"#29394f",zeroline:false};
     Plotly.react(qq,[
-        {type:"scatter",mode:"markers",name:"Sample quantiles",x:theoretical,y:observed,marker:{color:"#65d6d1",size:6,opacity:0.78},hoverinfo:"skip"},
+        {type:"scatter",mode:"markers",name:"Sample quantiles",x:theoretical,y:observed,marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal quantile: %{x:.2f}<br>Observed standardized quantile: %{y:.2f}<extra></extra>"},
         {type:"scatter",mode:"lines",name:"Normal reference",x:[qqStart,qqEnd],y:[qqStart,qqEnd],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
     ],{...base,xaxis:{...qqAxisTicks,title:"Theoretical standard-normal quantiles"},yaxis:{...qqAxisTicks,title:"Observed standardized quantiles"},showlegend:false},config);
 
@@ -627,7 +627,7 @@ function renderSingleVariableExplorer(data) {
         showlegend:true,hoverinfo:"skip"
     }));
     const dotPromise=Plotly.react(dot,[...dotTraces,...dotLegendTraces],{
-        ...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:isStandardizedView?".2f":"d"},
+        ...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"linear",dtick:isStandardizedView?0.5:20,tickformat:isStandardizedView?".2f":"d"},
         yaxis:{
             title:"Pokémon count",visible:true,showgrid:true,gridcolor:"#29394f",zeroline:false,
             range:[0,Math.max(5.5,maxStack+0.8)],tickmode:"array",
@@ -636,12 +636,14 @@ function renderSingleVariableExplorer(data) {
         },
         showlegend:!isQuantitativeColorMode(colorMode),legend:{orientation:"h",y:-0.28,font:{size:9}}
     },config);
-    Promise.all([histPromise,dotPromise]);
+    Promise.all([histPromise,dotPromise]).then(()=>{
+        initializePokemonHoverForChart("single-dotplot-chart");
+    });
 
     const ppPoints=values.map((value,i)=>({theoretical:standardNormalCdf((value-mean)/sd),empirical:(i+0.5)/count})).sort((a,b)=>a.theoretical-b.theoretical);
-    const ppTicks=[0,0.2,0.4,0.6,0.8,1],ppAxisTicks={range:[0,1],tickmode:"array",tickvals:ppTicks,ticktext:ppTicks.map(v=>v.toFixed(1)),gridcolor:"#29394f",zeroline:false,constrain:"domain"};
+    const ppTicks=[0,0.2,0.4,0.6,0.8,1],ppAxisTicks={range:[0,1],tickmode:"array",tickvals:ppTicks,ticktext:ppTicks.map(v=>v.toFixed(1)),gridcolor:"#29394f",zeroline:false};
     Plotly.react(pp,[
-        {type:"scatter",mode:"markers",name:"Observed CDF",x:ppPoints.map(p=>p.theoretical),y:ppPoints.map(p=>p.empirical),marker:{color:"#65d6d1",size:6,opacity:0.78},hoverinfo:"skip"},
+        {type:"scatter",mode:"markers",name:"Observed CDF",x:ppPoints.map(p=>p.theoretical),y:ppPoints.map(p=>p.empirical),marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal CDF: %{x:.3f}<br>Empirical CDF: %{y:.3f}<extra></extra>"},
         {type:"scatter",mode:"lines",name:"Perfect agreement",x:[0,1],y:[0,1],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
     ],{...base,xaxis:{...ppAxisTicks,title:"Theoretical normal CDF"},yaxis:{...ppAxisTicks,title:"Empirical CDF"},showlegend:false},config);
 }
