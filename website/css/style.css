@@ -2350,19 +2350,11 @@ footer {
 #stat-lab #quantitative-marginal-view.marginal-chart { grid-template-columns:115px minmax(0,1fr); }
 #stat-lab .marginal-chart .scatter-container, #stat-lab .marginal-chart .scatter-plot { width:100%; min-width:0; }
 
-/* Normality diagnostics are displayed together as square plots. */
-.normality-test-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; min-width:0; }
-.normality-test-grid .categorical-chart { aspect-ratio:1 / 1; height:auto; min-height:0; }
-@media (max-width:700px) { .normality-test-grid { grid-template-columns:minmax(0,1fr); } }
+/* Normality plots remain square, retain their full previous size, and align left. */
 .evolution-chain-section { margin-top:0; padding-top:0; border-top:0; }
 
 .single-profile-information .evolution-chain-section {
     border-left: 0;
     padding-left: 0;
 }
-
-/* Separate Q-Q and P-P views remain square and align to the left edge. */
-.normality-single-panel { width: min(100%, 760px); margin-left: 0; margin-right: auto; }
-.normality-single-panel .categorical-chart { width: min(100%, 680px); max-width: 680px; aspect-ratio: 1 / 1; height: auto; min-height: 0; }
-.single-categorical-visualization-control,
-.single-categorical-field-control { flex: 0 1 auto; margin-left: 0; }
+.single-categorical-controls { justify-content: flex-start; }
