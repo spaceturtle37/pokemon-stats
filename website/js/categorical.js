@@ -384,13 +384,13 @@ function initializeSingleVariableExplorer() {
 function applySingleVariablePlotVisibility() {
     const selected = document.getElementById("single-variable-plot-type")?.value || "histogram";
     document.querySelectorAll("[data-single-plot]").forEach(panel => {
-        panel.style.display = panel.dataset.singlePlot === selected ? (selected === "normality" ? "grid" : "block") : "none";
+        panel.style.display = panel.dataset.singlePlot === selected ? "block" : "none";
     });
-    const chartIds = selected === "normality" ? ["single-qq-chart","single-pp-chart"] : [{histogram:"single-histogram-chart",dotplot:"single-dotplot-chart"}[selected]].filter(Boolean);
-    requestAnimationFrame(() => chartIds.forEach(id => {
-        const chart = document.getElementById(id);
+    const chartId = {histogram:"single-histogram-chart",dotplot:"single-dotplot-chart",qq:"single-qq-chart",pp:"single-pp-chart"}[selected];
+    requestAnimationFrame(() => {
+        const chart = chartId ? document.getElementById(chartId) : null;
         if (chart && chart._fullLayout) Plotly.Plots.resize(chart);
-    }));
+    });
 }
 
 function categoricalTypeBadgeHTML(value) {
