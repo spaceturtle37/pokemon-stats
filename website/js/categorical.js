@@ -530,10 +530,6 @@ function renderSingleVariableExplorer(data) {
     const statLabel = categoricalStatLabel(stat);
     const displayStatLabel = isStandardizedView ? statLabel + " (z-score)" : statLabel;
     document.getElementById("single-histogram-title").textContent = statLabel + " Histogram" + (isStandardizedView ? " · Z-scores" : "");
-    document.getElementById("single-raw-view-button")?.classList.toggle("active", !isStandardizedView);
-    document.getElementById("single-raw-view-button")?.setAttribute("aria-pressed", String(!isStandardizedView));
-    document.getElementById("single-z-view-button")?.classList.toggle("active", isStandardizedView);
-    document.getElementById("single-z-view-button")?.setAttribute("aria-pressed", String(isStandardizedView));
     document.getElementById("single-variable-population").textContent = count.toLocaleString() + " Pokémon";
     const base = {
         paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,0.25)",
@@ -633,11 +629,30 @@ function renderSingleVariableExplorer(data) {
         }else trace.marker.color=getCategoryColor(category,colorMode,colorMap);
         dotTraces.push(trace);
     }
-    const dotLegendTraces = isQuantitativeColorMode(colorMode) ? [] : [...dotGroups.keys()].map(category => ({
-        type:"scatter",mode:"markers",name:category,x:[0],y:[0],visible:"legendonly",
-        marker:{color:getCategoryColor(category,colorMode,colorMap),size:8,symbol:"circle"},
-        showlegend:true,hoverinfo:"skip"
-    }));
+    const dotLegendTraces = [];
+    const dotLegendRoot=document.getElementById("single-dotplot-color-legend");
+    if(dotLegendRoot){
+        dotLegendRoot.replaceChildren();
+        if(!isQuantitativeColorMode(colorMode)){
+            const heading=document.createElement("div");
+            heading.className="type-legend-heading";
+            heading.textContent="Point categories";
+            const items=document.createElement("div");
+            items.className="type-legend-items";
+            const categories=[...dotGroups.keys()].sort((a,b)=>a.localeCompare(b));
+            const legendRows=categories.length>12?3:2;
+            items.style.display="grid";
+            items.style.gridTemplateColumns=`repeat(${Math.max(1,Math.ceil(categories.length/legendRows))},minmax(0,1fr))`;
+            categories.forEach(category=>{
+                const badge=document.createElement("span");
+                badge.className="pokemon-type-badge color-category-badge";
+                badge.textContent=category;
+                badge.style.backgroundColor=getCategoryColor(category,colorMode,colorMap);
+                items.appendChild(badge);
+            });
+            dotLegendRoot.append(heading,items);
+        }
+    }
     const dotPromise=Plotly.react(dot,[...dotTraces,...dotLegendTraces],{
         ...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"linear",dtick:isStandardizedView?0.5:20,tickformat:isStandardizedView?".2f":"d"},
         yaxis:{
@@ -646,7 +661,7 @@ function renderSingleVariableExplorer(data) {
             tickvals:Array.from({length:Math.floor(maxStack/5)+1},(_,i)=>i*5),
             ticktext:Array.from({length:Math.floor(maxStack/5)+1},(_,i)=>i*5).map(v=>v%10===0?String(v):"")
         },
-        showlegend:!isQuantitativeColorMode(colorMode),legend:{orientation:"h",y:-0.28,font:{size:9}}
+        showlegend:false
     },config);
     Promise.all([histPromise,dotPromise]).then(()=>{
         initializePokemonHoverForChart("single-dotplot-chart");
