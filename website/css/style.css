@@ -2331,7 +2331,7 @@ footer {
 
 
 /* Keep the Pokédex fact sheet and evolutionary data side by side. */
-.single-profile-information { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(180px,1fr); gap:18px; align-items:start; flex:1 1 auto; min-width:0; text-align:left; }
+.profile-identity-right.single-profile-information { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(180px,1fr); gap:18px; align-items:start; flex:1 1 auto; min-width:0; text-align:left; flex-direction:initial; }
 .single-profile-information > section { min-width:0; }
 .single-profile-information .evolution-chain-section { margin:0; padding:0 0 0 16px; border-left:1px solid #29394f; }
 .single-profile-information .evolution-chain-section h3 { margin:0 0 10px; }
@@ -2342,10 +2342,10 @@ footer {
 
 /* Q-Q and P-P panels use a square plotting region while occupying the full row. */
 .single-variable-chart-panel[data-single-plot="qq"], .single-variable-chart-panel[data-single-plot="pp"] { width:100%; min-width:0; }
-#single-qq-chart, #single-pp-chart { width:100%; height:min(78vw,760px); min-height:560px; margin:0; }
+#single-qq-chart, #single-pp-chart { width:100%; max-width:840px; height:min(78vw,840px); min-height:600px; margin:0; }
 @media(max-width:700px) { #single-qq-chart, #single-pp-chart { height:88vw; min-height:340px; } }
 
 /* Give the two-quantitative scatter and its marginal histograms the full page column. */
 #stat-lab .chart-view, #stat-lab #quantitative-marginal-view { width:100%; max-width:none; }
-#stat-lab #quantitative-marginal-view.marginal-chart { grid-template-columns:minmax(90px,0.18fr) minmax(0,1fr); }
+#stat-lab #quantitative-marginal-view.marginal-chart { grid-template-columns:115px minmax(0,1fr); }
 #stat-lab .marginal-chart .scatter-container, #stat-lab .marginal-chart .scatter-plot { width:100%; min-width:0; }
