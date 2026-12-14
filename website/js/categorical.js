@@ -607,7 +607,7 @@ function renderSingleVariableExplorer(data) {
     const qqPromise = Plotly.react(qq,[
         {type:"scatter",mode:"markers",name:"Sample quantiles",x:theoretical,y:observed,marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal quantile: %{x:.2f}<br>Observed standardized quantile: %{y:.2f}<extra></extra>"},
         {type:"scatter",mode:"lines",name:"Normal reference",x:[qqStart,qqEnd],y:[qqStart,qqEnd],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
-    ],{...base,xaxis:{...qqAxisTicks,title:"Theoretical standard-normal quantiles"},yaxis:{...qqAxisTicks,title:"Observed standardized quantiles"},showlegend:false},config);
+    ],{...base,xaxis:{...qqAxisTicks,title:"Theoretical standard-normal quantiles",constrain:"domain"},yaxis:{...qqAxisTicks,title:"Observed standardized quantiles",scaleanchor:"x",scaleratio:1,constrain:"domain"},showlegend:false},config);
 
     const dotStacks=new Map(),dotGroups=new Map();
     observations.forEach(item=>{
@@ -661,7 +661,7 @@ function renderSingleVariableExplorer(data) {
     const ppPromise = Plotly.react(pp,[
         {type:"scatter",mode:"markers",name:"Observed CDF",x:ppPoints.map(p=>p.theoretical),y:ppPoints.map(p=>p.empirical),marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal CDF: %{x:.3f}<br>Empirical CDF: %{y:.3f}<extra></extra>"},
         {type:"scatter",mode:"lines",name:"Perfect agreement",x:[0,1],y:[0,1],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
-    ],{...base,xaxis:{...ppAxisTicks,title:"Theoretical normal CDF"},yaxis:{...ppAxisTicks,title:"Empirical CDF"},showlegend:false},config);
+    ],{...base,xaxis:{...ppAxisTicks,title:"Theoretical normal CDF",constrain:"domain"},yaxis:{...ppAxisTicks,title:"Empirical CDF",scaleanchor:"x",scaleratio:1,constrain:"domain"},showlegend:false},config);
     Promise.all([histPromise,dotPromise,qqPromise,ppPromise]).then(applySingleVariablePlotVisibility);
 }
 
