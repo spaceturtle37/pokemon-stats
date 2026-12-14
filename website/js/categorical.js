@@ -21,7 +21,8 @@ const CATEGORICAL_FIELDS = {
 const BASE_STAT_FIELDS = {"Mean Stats":"mean_stats","HP":"hp","Attack":"attack","Defense":"defense","Sp. Atk":"sp_atk","Sp. Def":"sp_def","Speed":"speed"};
 const CALCULATED_STAT_GROUPS = {"Combined Attributes":[["Total Attack","calc_total_attack"],["Total Defense","calc_total_defense"],["Offensive Pressure","calc_offensive_pressure"],["Defensive Bulk","calc_defensive_bulk"],["Physical Stats","calc_physical_stats"],["Special Stats","calc_special_stats"],["Vitality–Speed","calc_vitality_speed"]],"Specialization Differences":[["Attack − Defense","calc_attack_defense_diff"],["Sp. Atk − Sp. Def","calc_special_attack_defense_diff"],["Physical–Special Offense Differential","calc_physical_special_offense_diff"],["Physical–Special Defense Differential","calc_physical_special_defense_diff"],["Total Attack − Total Defense","calc_total_attack_defense_diff"],["Offensive Pressure − Defensive Bulk","calc_offense_defense_balance"]],"Balance Measures":[["Stat Range","calc_stat_range"],["Stat Standard Deviation","calc_stat_sd"],["Top Stat Gap","calc_top_stat_gap"],["Stat Half-IQR","calc_stat_half_iqr"],["Stat MAD","calc_stat_mad"],["Bottom Stat Gap","calc_bottom_stat_gap"]]};
 const CALCULATED_STAT_FIELDS = {"Total Attack":"calc_total_attack","Total Defense":"calc_total_defense","Offensive Pressure":"calc_offensive_pressure","Defensive Bulk":"calc_defensive_bulk","Physical Stats":"calc_physical_stats","Special Stats":"calc_special_stats","Vitality–Speed":"calc_vitality_speed","Attack − Defense":"calc_attack_defense_diff","Sp. Atk − Sp. Def":"calc_special_attack_defense_diff","Physical–Special Offense Differential":"calc_physical_special_offense_diff","Physical–Special Defense Differential":"calc_physical_special_defense_diff","Total Attack − Total Defense":"calc_total_attack_defense_diff","Offensive Pressure − Defensive Bulk":"calc_offense_defense_balance","Stat Range":"calc_stat_range","Stat Standard Deviation":"calc_stat_sd","Top Stat Gap":"calc_top_stat_gap","Stat Half-IQR":"calc_stat_half_iqr","Stat MAD":"calc_stat_mad","Bottom Stat Gap":"calc_bottom_stat_gap"};
-const CATEGORICAL_STATS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS };
+const PCA_6X6_STAT_FIELDS = Object.fromEntries(Array.from({length:6}, (_,i)=>["PC"+(i+1),"calc_pca_pc"+(i+1)]));
+const CATEGORICAL_STATS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS, ...PCA_6X6_STAT_FIELDS };
 
 function calculatePokemonStatValues(pokemon) {
     const values = [pokemon.hp, pokemon.attack, pokemon.defense, pokemon.sp_atk, pokemon.sp_def, pokemon.speed].map(Number);
@@ -52,6 +53,20 @@ function calculatePokemonStatValues(pokemon) {
     });
 }
 function populateCalculatedPokemonStats(data) { data.forEach(calculatePokemonStatValues); }
+function ensurePca6x6Scores(data) {
+    if (typeof calculateGlobalPCA !== "function" || !Array.isArray(pokemonData) || pokemonData.length < 2) return;
+    const referenceData = standardizationMethod === "full" ? pokemonData : (data?.length >= 2 ? data : pokemonData);
+    const statistics = standardizationReference || calculateStandardization(referenceData);
+    const model = calculateGlobalPCA(referenceData, statistics);
+    if (!model?.eigenpairs?.length) return;
+    const components = model.eigenpairs.slice().sort((a,b)=>b.value-a.value).slice(0,6);
+    pokemonData.forEach(pokemon => {
+        const vector = PCA_FEATURES.map(stat => getStandardizedValue(pokemon, stat, statistics) - (model.coordinateMeans?.[stat] || 0));
+        components.forEach((component,index) => {
+            pokemon[PCA_6X6_STAT_FIELDS["PC"+(index+1)]] = vector.reduce((sum,value,i)=>sum+value*component.vector[i],0);
+        });
+    });
+}
 function addQuantitativeStatOptions(select, prefix = "") {
     if (!select) return;
     const appendGroup = (label, entries) => {
@@ -61,6 +76,7 @@ function addQuantitativeStatOptions(select, prefix = "") {
     };
     appendGroup("Base Stats", Object.keys(BASE_STAT_FIELDS).map(name => [name]));
     Object.entries(CALCULATED_STAT_GROUPS).forEach(([label, entries]) => appendGroup(label, entries));
+    appendGroup("PCA 6x6 Stats", Object.keys(PCA_6X6_STAT_FIELDS).map(name => [name]));
 }
 
 const CATEGORICAL_COLORS = [
@@ -72,6 +88,7 @@ const CATEGORICAL_COLORS = [
 let categoricalPlotMode = "bubble";
 const categoricalStatLabel = stat => stat;
 function getExplorerStatValue(pokemon, stat) {
+    if (String(stat).startsWith("PC")) ensurePca6x6Scores(getAnalysisPokemon(getFilteredPokemon()));
     const raw = Number(pokemon[CATEGORICAL_STATS[stat]]);
     if (!isStandardizedView) return raw;
     const reference = standardizationReference?.[stat];
@@ -1213,6 +1230,7 @@ function initializeAdvancedPlotSections() {
 }
 
 function renderFacetGrid(data) {
+    ensurePca6x6Scores(data);
     const root = document.getElementById("facet-grid-panels");
     if (!root || !window.Plotly || !data) return;
     const facetKey = document.getElementById("facet-by").value;
@@ -1287,6 +1305,7 @@ function renderFacetGrid(data) {
 }
 
 function renderPairplot(data) {
+    ensurePca6x6Scores(data);
     const chart = document.getElementById("pairplot-chart");
     if (!chart || !window.Plotly || !data) return;
     const colorMode = document.getElementById("pairplot-color-by").value;
