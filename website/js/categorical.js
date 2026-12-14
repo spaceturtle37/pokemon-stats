@@ -1428,8 +1428,8 @@ function initializePokemonProfile(){
     const indexOfName=name=>sorted.findIndex(p=>String(p.name||"").toLowerCase()===name.toLowerCase());
     first.value=String(Math.max(0,indexOfName("Kyogre")));
     second.value=String(Math.max(0,indexOfName("Groudon")));
-    first.addEventListener("change",renderPokemonProfile);
-    second.addEventListener("change",renderPokemonProfile);
+    first.addEventListener("change",()=>renderPokemonProfile(getAnalysisPokemon(getFilteredPokemon())));
+    second.addEventListener("change",()=>renderPokemonProfile(getAnalysisPokemon(getFilteredPokemon())));
     renderPokemonProfile();
 }
 function renderPokemonProfile(data){
