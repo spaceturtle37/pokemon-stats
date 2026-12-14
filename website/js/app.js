@@ -2026,7 +2026,7 @@ function drawMarginalHistogram(
     trace.marker = { color, line: { color: "#152338", width: 1 } };
     trace.opacity = 0.88;
 
-    const sharedMargins = { l: 55, r: 18, t: 12, b: 285 };
+    const sharedMargins = { l: 5, r: 5, t: 12, b: 155 };
     const layout = {
         autosize: true,
         paper_bgcolor: "transparent",
@@ -2108,17 +2108,17 @@ function createScatterLayout(
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend2: {
-            title: { text: "6×6 PCA Projections" },
+            title: { text: "2×2 PCA Components · Scaled to 3σ" },
             orientation: "h", x: 0, y: -0.14,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend3: {
-            title: { text: "6×6 Confidence Regions" },
+            title: { text: "6×6 PCA Projections" },
             orientation: "h", x: 0, y: -0.24,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend4: {
-            title: { text: "2×2 PCA Components · Scaled to 3σ" },
+            title: { text: "6×6 Confidence Regions" },
             orientation: "h", x: 0, y: -0.34,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
