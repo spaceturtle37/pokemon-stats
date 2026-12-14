@@ -88,7 +88,6 @@ const CATEGORICAL_COLORS = [
 let categoricalPlotMode = "bubble";
 const categoricalStatLabel = stat => stat;
 function getExplorerStatValue(pokemon, stat) {
-    if (String(stat).startsWith("PC")) ensurePca6x6Scores(getAnalysisPokemon(getFilteredPokemon()));
     const raw = Number(pokemon[CATEGORICAL_STATS[stat]]);
     if (!isStandardizedView) return raw;
     const reference = standardizationReference?.[stat];
@@ -519,6 +518,7 @@ function standardNormalCdf(value) {
 }
 
 function renderSingleVariableExplorer(data) {
+    ensurePca6x6Scores(data);
     const select = document.getElementById("single-variable-stat");
     const histogram = document.getElementById("single-histogram-chart");
     const qq = document.getElementById("single-qq-chart");
@@ -599,7 +599,7 @@ function renderSingleVariableExplorer(data) {
         const curveY=curveX.map(x=>count*binSize/(sd*Math.sqrt(2*Math.PI))*Math.exp(-.5*((x-mean)/sd)**2));
         gaussianTrace.push({type:"scatter",mode:"lines",name:"Gaussian fit",x:curveX,y:curveY,line:{color:"#f5d66f",width:2,dash:"dot"},hovertemplate:"Gaussian fit: %{y:.1f}<extra></extra>"});
     }
-    const histPromise=Plotly.react(histogram,[histTrace,...gaussianTrace,...referenceLines(histMax)],{
+    const histPromise=Plotly.react(histogram,[histTrace,...referenceLines(histMax),...gaussianTrace],{
         ...base,barmode:"stack",xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:isStandardizedView?".2f":"d"},
         yaxis:{title:"Pokémon count",gridcolor:"#29394f",rangemode:"tozero"},
         showlegend:true,legend:{orientation:"h",y:-0.28,font:{size:9}}
@@ -750,7 +750,7 @@ function syncCategoricalControls() {
             : "Each box summarizes the distribution of the selected numeric stat within a category.";
     } else {
         Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => ySelect.add(new Option(field.label, key)));
-        yGroup.querySelector("label").textContent = "Y Variable (Response)";
+        yGroup.querySelector("label").textContent = "Y Variable - (Response)";
         if ([...ySelect.options].some(option => option.value === previousY)) ySelect.value = previousY;
         else if (ySelect.querySelector('option[value="stage"]')) ySelect.value = "stage";
         metricGroup.hidden = false;
@@ -885,6 +885,7 @@ function categoricalPairColor(xValue, yValue, xKey, yKey, xValues, yValues) {
 }
 
 function renderCategoricalExplorer(data) {
+    ensurePca6x6Scores(data);
     const chart = document.getElementById("categorical-chart");
     if (!chart || !window.Plotly || !data) return;
 
@@ -1106,6 +1107,7 @@ function initializeMixedExplorer() {
 }
 
 function renderMixedExplorer(data) {
+    ensurePca6x6Scores(data);
     const chart=document.getElementById("mixed-chart");if(!chart||!window.Plotly||!data)return;
     const xKey=document.getElementById("mixed-x").value,statKey=document.getElementById("mixed-y").value.replace("stat:","");
     const statField=CATEGORICAL_STATS[statKey],mode=document.getElementById("mixed-plot-type").value;
@@ -1316,7 +1318,9 @@ function renderPairplot(data) {
     const variableSet = document.getElementById("pairplot-variable-set")?.value || "base";
     const stats = variableSet === "base"
         ? ["HP","Attack","Defense","Sp. Atk","Sp. Def","Speed"]
-        : (CALCULATED_STAT_GROUPS[variableSet] || []).map(([label]) => label);
+        : variableSet === "PCA 6x6 Stats"
+            ? Object.keys(PCA_6X6_STAT_FIELDS)
+            : (CALCULATED_STAT_GROUPS[variableSet] || []).map(([label]) => label);
     const fields = stats.map(label=>CATEGORICAL_STATS[label]);
     const dimensionCount = stats.length;
     const valid = data.filter(p=>fields.every(field=>Number.isFinite(Number(p[field]))));
