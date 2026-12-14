@@ -1493,6 +1493,66 @@ function initializeSinglePokemonProfile(){
     document.getElementById("single-profile-z-view-button")?.addEventListener("click",()=>setDisplayMode(true));
     document.getElementById("single-profile-raw-view-button-population")?.addEventListener("click", () => setDisplayMode("population"));
 }
+function renderEvolutionChain(pokemon){
+    const root=document.getElementById("single-profile-evolution-chain");
+    if(!root)return;
+    const chainId=pokemon.evolution_chain_id;
+    const currentSpecies=String(pokemon.species_id??pokemon.species??pokemon.pokemon_id);
+    const related=chainId==null?[]:pokemonData.filter(p=>
+        p.evolution_chain_id===chainId &&
+        String(p.species_id??p.species??p.pokemon_id)!==currentSpecies &&
+        p.is_mega!==true && p.is_alternate!==true && p.is_default_variety!==false
+    );
+    const unique=new Map();
+    related.forEach(p=>{
+        const key=String(p.species_id??p.species??p.pokemon_id);
+        if(!unique.has(key))unique.set(key,p);
+    });
+    const entries=[...unique.values()].sort((a,b)=>(Number(a.stage)||0)-(Number(b.stage)||0)||(Number(a.pokedex_number)||0)-(Number(b.pokedex_number)||0));
+    root.replaceChildren();
+    if(!entries.length){
+        const empty=document.createElement("p");
+        empty.className="evolution-chain-empty";
+        empty.textContent="No pre-evolutions or evolutions.";
+        root.appendChild(empty);
+        return;
+    }
+    const previous=entries.filter(p=>(Number(p.stage)||0)<(Number(pokemon.stage)||0));
+    const next=entries.filter(p=>(Number(p.stage)||0)>(Number(pokemon.stage)||0));
+    const groups=[["Pre-Evolutions",previous],["Evolutions",next]];
+    groups.forEach(([label,items])=>{
+        if(!items.length)return;
+        const group=document.createElement("div");
+        group.className="evolution-chain-group";
+        const heading=document.createElement("h5");
+        heading.textContent=label;
+        const cards=document.createElement("div");
+        cards.className="evolution-chain-card-row";
+        items.forEach(p=>{
+            const card=document.createElement("div");
+            card.className="evolution-chain-card";
+            const image=document.createElement("img");
+            image.src=p.image_url||(p.image_file_path?"../"+p.image_file_path:"");
+            image.alt=(p.name||"Pokémon")+" official artwork";
+            image.loading="lazy";
+            const name=document.createElement("strong");
+            name.textContent=p.name||p.pokemon_id||"Pokémon";
+            const types=document.createElement("div");
+            types.className="evolution-chain-types";
+            [p.type_1,p.type_2].filter(Boolean).forEach(type=>{
+                const badge=document.createElement("span");
+                badge.className="pokemon-type-badge";
+                badge.textContent=String(type).toUpperCase();
+                badge.style.backgroundColor=palettes?.types?.[type]||"#64748b";
+                types.appendChild(badge);
+            });
+            card.append(image,name,types);
+            cards.appendChild(card);
+        });
+        group.append(heading,cards);
+        root.appendChild(group);
+    });
+}
 function renderSinglePokemonProfile(data){
     const select=document.getElementById("single-profile-pokemon-select");
     if(!select||!window.Plotly||!pokemonData.length)return;
@@ -1534,6 +1594,7 @@ function renderSinglePokemonProfile(data){
     setDetail("single-profile-triggers",listText(pokemon.evolution_triggers));
     setDetail("single-profile-status",statuses||"Standard");
     setDetail("single-profile-dex-number",pokemon.pokedex_number??pokemon.pokemon_id);
+    renderEvolutionChain(pokemon);
 
 
     const components=(pca?.eigenpairs||[]).slice().sort((a,b)=>b.value-a.value).slice(0,6);
