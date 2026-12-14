@@ -2636,3 +2636,72 @@ footer {
 .profile-controls .control-group label {
     color: #c5d0de !important;
 }
+
+
+/* Remove the leftover gap between the two-quantitative introduction and controls. */
+#quantitative-explorer > .categorical-intro { margin-bottom: 0; }
+#quantitative-explorer > #stat-lab { margin-top: 0; }
+
+/* Starter portraits sit directly beneath their profile-tab titles. */
+.topbar nav a.nav-tab-profile { gap: 5px; }
+.nav-tab-portrait {
+    display: block;
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 1px solid rgba(242,200,121,.48);
+}
+.nav-tab-portrait-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+.nav-tab-portrait-pair .nav-tab-portrait {
+    width: 38px;
+    height: 38px;
+}
+
+/* Stack the selected Pokémon's name and types beneath a larger portrait. */
+.single-profile-identity {
+    grid-template-columns: minmax(190px, .82fr) minmax(235px, 1fr) minmax(0, 1.8fr);
+}
+.single-profile-identity .profile-identity-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    gap: 7px;
+}
+.single-profile-identity .profile-identity-left img {
+    width: 158px;
+    height: 158px;
+    flex: 0 0 158px;
+    object-fit: contain;
+}
+.single-profile-identity .profile-identity-left > div {
+    width: 100%;
+}
+.single-profile-identity .profile-identity-left h3 {
+    margin: 0;
+    text-align: center;
+}
+.single-profile-identity .profile-identity-left p {
+    justify-content: center;
+    margin: 4px 0 0;
+}
+
+/* Evolution cards show each related Pokémon's National Pokédex number. */
+.evolution-chain-dex-number {
+    color: #8fa2b8;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .04em;
+}
+@media (max-width: 900px) {
+    .single-profile-identity {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
