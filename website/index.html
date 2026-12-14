@@ -14,7 +14,17 @@
 <body>
     <header class="topbar">
         <a class="brand" href="index.html"><span class="brand-icon">P</span> <strong>INTERACTIVE POKÉDEX</strong></a>
-        <nav><a href="#single-pokemon-explorer">One Pokémon</a><a href="#pokemon-profile-explorer">Two Pokémon</a><a href="#single-variable-explorer">Single Quantitative</a><a href="#single-categorical-explorer">Single Categorical</a><a href="#quantitative-explorer">Two Quantitative</a><a href="#categorical-explorer">Two Categorical</a><a href="#mixed-explorer">Two Mixed</a><a href="#facetgrid">Facet Grid</a><a href="#pairplot">Pairplot</a></nav>
+        <nav aria-label="Analysis tabs">
+            <a class="nav-tab nav-tab-profile" href="#single-pokemon-explorer">One Pokémon</a>
+            <a class="nav-tab nav-tab-profile" href="#pokemon-profile-explorer">Two Pokémon</a>
+            <a class="nav-tab nav-tab-single" href="#single-variable-explorer"><span>Single Quantitative</span><span class="nav-tab-subtitle">Variable</span></a>
+            <a class="nav-tab nav-tab-single" href="#single-categorical-explorer"><span>Single Categorical</span><span class="nav-tab-subtitle">Variable</span></a>
+            <a class="nav-tab nav-tab-pair" href="#quantitative-explorer"><span>Two Quantitative</span><span class="nav-tab-subtitle">Variables</span></a>
+            <a class="nav-tab nav-tab-pair" href="#categorical-explorer"><span>Two Categorical</span><span class="nav-tab-subtitle">Variables</span></a>
+            <a class="nav-tab nav-tab-pair" href="#mixed-explorer"><span>Two Mixed</span><span class="nav-tab-subtitle">Variables</span></a>
+            <a class="nav-tab nav-tab-advanced" href="#facetgrid">Facet Grid</a>
+            <a class="nav-tab nav-tab-advanced" href="#pairplot">Pairplot</a>
+        </nav>
     </header>
     <main>
         <div class="stat-lab-layout">
