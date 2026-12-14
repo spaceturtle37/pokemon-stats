@@ -359,6 +359,19 @@ function initializeSingleVariableExplorer() {
     document.getElementById("single-raw-view-button")?.addEventListener("click", () => setDisplayMode(false));
     document.getElementById("single-z-view-button")?.addEventListener("click", () => setDisplayMode(true));
     select.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
+    document.getElementById("single-variable-plot-type")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
+}
+
+function applySingleVariablePlotVisibility() {
+    const selected = document.getElementById("single-variable-plot-type")?.value || "histogram";
+    document.querySelectorAll("[data-single-plot]").forEach(panel => {
+        panel.style.display = panel.dataset.singlePlot === selected ? "block" : "none";
+    });
+    const chartId = {histogram:"single-histogram-chart",dotplot:"single-dotplot-chart",qq:"single-qq-chart",pp:"single-pp-chart"}[selected];
+    requestAnimationFrame(() => {
+        const chart = document.getElementById(chartId);
+        if (chart && chart._fullLayout) Plotly.Plots.resize(chart);
+    });
 }
 
 function categoricalTypeBadgeHTML(value) {
@@ -534,10 +547,12 @@ function renderSingleVariableExplorer(data) {
     const config = { responsive: true, displaylogo: false };
     const emptyLayout = label => ({ ...base, annotations: [{ text: label, showarrow: false, x: 0.5, y: 0.5, xref: "paper", yref: "paper" }] });
     if (!count) {
-        Plotly.react(histogram, [], { ...emptyLayout("No Pokémon match the active filters"), xaxis: { title: statLabel }, yaxis: { title: "Pokémon count" } }, config);
-        Plotly.react(qq, [], { ...emptyLayout("No data"), xaxis: { title: "Theoretical normal quantiles" }, yaxis: { title: "Observed standardized quantiles" } }, config);
-        Plotly.react(dot, [], { ...emptyLayout("No data"), xaxis: { title: statLabel }, yaxis: { title: "Pokémon count" } }, config);
-        Plotly.react(pp, [], { ...emptyLayout("No data"), xaxis: { title: "Theoretical normal CDF" }, yaxis: { title: "Empirical CDF" } }, config);
+        Promise.all([
+            Plotly.react(histogram, [], { ...emptyLayout("No Pokémon match the active filters"), xaxis: { title: statLabel }, yaxis: { title: "Pokémon count" } }, config),
+            Plotly.react(qq, [], { ...emptyLayout("No data"), xaxis: { title: "Theoretical normal quantiles" }, yaxis: { title: "Observed standardized quantiles" } }, config),
+            Plotly.react(dot, [], { ...emptyLayout("No data"), xaxis: { title: statLabel }, yaxis: { title: "Pokémon count" } }, config),
+            Plotly.react(pp, [], { ...emptyLayout("No data"), xaxis: { title: "Theoretical normal CDF" }, yaxis: { title: "Empirical CDF" } }, config)
+        ]).then(applySingleVariablePlotVisibility);
         return;
     }
     const mean = values.reduce((sum, value) => sum + value, 0) / count;
@@ -588,7 +603,7 @@ function renderSingleVariableExplorer(data) {
     const qqStart=Math.floor(qqMin/qqStep)*qqStep,qqEnd=Math.ceil(qqMax/qqStep)*qqStep;
     const qqTicks=Array.from({length:Math.round((qqEnd-qqStart)/qqStep)+1},(_,i)=>Number((qqStart+i*qqStep).toPrecision(8)));
     const qqAxisTicks={range:[qqStart,qqEnd],tickmode:"array",tickvals:qqTicks,ticktext:qqTicks.map(v=>Number(v.toFixed(2)).toString()),gridcolor:"#29394f",zeroline:false};
-    Plotly.react(qq,[
+    const qqPromise = Plotly.react(qq,[
         {type:"scatter",mode:"markers",name:"Sample quantiles",x:theoretical,y:observed,marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal quantile: %{x:.2f}<br>Observed standardized quantile: %{y:.2f}<extra></extra>"},
         {type:"scatter",mode:"lines",name:"Normal reference",x:[qqStart,qqEnd],y:[qqStart,qqEnd],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
     ],{...base,xaxis:{...qqAxisTicks,title:"Theoretical standard-normal quantiles"},yaxis:{...qqAxisTicks,title:"Observed standardized quantiles"},showlegend:false},config);
@@ -642,10 +657,11 @@ function renderSingleVariableExplorer(data) {
 
     const ppPoints=values.map((value,i)=>({theoretical:standardNormalCdf((value-mean)/sd),empirical:(i+0.5)/count})).sort((a,b)=>a.theoretical-b.theoretical);
     const ppTicks=[0,0.2,0.4,0.6,0.8,1],ppAxisTicks={range:[0,1],tickmode:"array",tickvals:ppTicks,ticktext:ppTicks.map(v=>v.toFixed(1)),gridcolor:"#29394f",zeroline:false};
-    Plotly.react(pp,[
+    const ppPromise = Plotly.react(pp,[
         {type:"scatter",mode:"markers",name:"Observed CDF",x:ppPoints.map(p=>p.theoretical),y:ppPoints.map(p=>p.empirical),marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal CDF: %{x:.3f}<br>Empirical CDF: %{y:.3f}<extra></extra>"},
         {type:"scatter",mode:"lines",name:"Perfect agreement",x:[0,1],y:[0,1],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
     ],{...base,xaxis:{...ppAxisTicks,title:"Theoretical normal CDF"},yaxis:{...ppAxisTicks,title:"Empirical CDF"},showlegend:false},config);
+    Promise.all([histPromise,dotPromise,qqPromise,ppPromise]).then(applySingleVariablePlotVisibility);
 }
 
 function initializeCategoricalExplorer() {
