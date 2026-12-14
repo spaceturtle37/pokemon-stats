@@ -54,7 +54,7 @@ function calculatePokemonStatValues(pokemon) {
 }
 function populateCalculatedPokemonStats(data) { data.forEach(calculatePokemonStatValues); }
 function ensurePca6x6Scores(data) {
-    if (typeof calculateGlobalPCA !== "function" || !Array.isArray(pokemonData) || pokemonData.length < 2) return;
+    if (typeof calculateGlobalPCA !== "function" || !Array.isArray(pokemonData) || pokemonData.length < 2 || !standardizationReference) return;
     const referenceData = standardizationMethod === "full" ? pokemonData : (data?.length >= 2 ? data : pokemonData);
     const statistics = standardizationReference || calculateStandardization(referenceData);
     const model = calculateGlobalPCA(referenceData, statistics);
