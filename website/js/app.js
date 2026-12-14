@@ -1920,7 +1920,7 @@ function drawMarginalHistogram(
     trace.marker = { color, line: { color: "#152338", width: 1 } };
     trace.opacity = 0.88;
 
-    const sharedMargins = { l: 5, r: 5, t: 12, b: 155 };
+    const sharedMargins = { l: 5, r: 5, t: 12, b: 265 };
     const layout = {
         autosize: true,
         paper_bgcolor: "transparent",
