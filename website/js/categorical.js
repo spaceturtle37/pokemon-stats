@@ -1523,7 +1523,7 @@ function renderSinglePokemonProfile(data){
     const generationLabel=generationNumber?("Generation "+(["","I","II","III","IV","V","VI","VII","VIII","IX"][generationNumber]||generationNumber)):(pokemon.generation||"—");
     const statuses=[pokemon.is_legendary?"Legendary":"",pokemon.is_mythical?"Mythical":"",pokemon.is_baby?"Baby":"",pokemon.is_mega?"Mega Evolution":"",pokemon.regional_form?String(pokemon.regional_form)+" Form":"",pokemon.is_alternate?"Alternate Form":""].filter(Boolean).join(" · ");
     const listText=value=>Array.isArray(value)?value.map(v=>String(v).replace(/[-_]/g," ")).join(", "):value;
-    const speciesName=String(pokemon.species||pokemon.name||"—").replace(/[-_]/g," ").replace(/\\b\\w/g,ch=>ch.toUpperCase());
+    const speciesName=String(pokemon.species||pokemon.name||"—").replace(/[-_]/g," ").replace(/\b\w/g,ch=>ch.toUpperCase());
     setDetail("single-profile-species",speciesName);
     setDetail("single-profile-generation",generationLabel);
     setDetail("single-profile-stage",pokemon.stage?("Stage "+pokemon.stage+" of "+(pokemon.number_of_stages||"—")):"—");
@@ -1533,7 +1533,6 @@ function renderSinglePokemonProfile(data){
     setDetail("single-profile-triggers",listText(pokemon.evolution_triggers));
     setDetail("single-profile-status",statuses||"Standard");
     setDetail("single-profile-dex-number",pokemon.pokedex_number??pokemon.pokemon_id);
-    setDetail("single-profile-species",pokemon.species_name||pokemon.species||pokemon.name);
 
 
     const components=(pca?.eigenpairs||[]).slice().sort((a,b)=>b.value-a.value).slice(0,6);
