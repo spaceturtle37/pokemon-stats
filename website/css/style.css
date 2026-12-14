@@ -2374,4 +2374,4 @@ footer {
 
 /* Reserve enough chart height and lower margin for every scatter legend row. */
 #raw-scatter { width: 100%; min-width: 0; height: 760px; min-height: 760px; }
-.scatter-container { min-height: 760px; }
+.scatter-container { height: 760px; min-height: 760px; }
