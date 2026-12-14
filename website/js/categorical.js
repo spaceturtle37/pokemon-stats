@@ -1437,7 +1437,8 @@ function renderPokemonProfile(){
     if(img){img.src=url;img.alt=(pokemon1.name||"Pokémon")+" official artwork";}
     document.getElementById("profile-pokemon-name").textContent=(pokemon1.name||"Pokémon")+" vs "+(pokemon2.name||"Pokémon");
     document.getElementById("profile-pokemon-number").textContent="Pokédex #"+(pokemon1.pokedex_number??"—")+" vs #"+(pokemon2.pokedex_number??"—");
-    document.getElementById("profile-pokemon-types").innerHTML=[pokemon1.type_1,pokemon1.type_2].filter(Boolean).map(t=>'<span class="pokemon-type-badge" style="background-color:'+(palettes?.types?.[t]||"#64748b")+'">'+String(t).toUpperCase()+'</span>').join(" ");
+    const renderProfileTypes=p=>[p.type_1,p.type_2].filter(Boolean).map(t=>'<span class="pokemon-type-badge" style="background-color:'+(palettes?.types?.[t]||"#64748b")+'">'+String(t).toUpperCase()+'</span>').join(" ");
+    document.getElementById("profile-pokemon-types").innerHTML='<span class="profile-type-entry"><strong>'+(pokemon1.name||"Pokémon 1")+'</strong> '+renderProfileTypes(pokemon1)+'</span><span class="profile-type-entry"><strong>'+(pokemon2.name||"Pokémon 2")+'</strong> '+renderProfileTypes(pokemon2)+'</span>';
     const rawButton=document.getElementById("profile-raw-view-button"),zButton=document.getElementById("profile-z-view-button");
     rawButton?.classList.toggle("active",!standardized);rawButton?.setAttribute("aria-pressed",String(!standardized));
     zButton?.classList.toggle("active",standardized);zButton?.setAttribute("aria-pressed",String(standardized));
