@@ -2142,3 +2142,17 @@ footer {
 @media(max-width:520px) {
   .single-profile-controls { grid-template-columns:minmax(0,1fr); }
 }
+
+.single-variable-section .single-variable-controls {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
+    align-items:end;
+    gap:12px;
+}
+.single-variable-section .single-variable-controls .control-group {
+    width:100%;
+    min-width:0;
+}
+.single-variable-section .single-variable-controls .reference-population-controls {
+    align-self:end;
+}
