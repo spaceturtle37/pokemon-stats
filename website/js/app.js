@@ -1447,7 +1447,7 @@ function createPCAOverlayTraces(
             mode: "lines",
             type: "scatter",
 
-            legend: "legend2",
+            legend: "legend3",
 
             name:
                 index === 0
@@ -1525,7 +1525,7 @@ function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistic
         }
         traces.push({
             meta: { visualFeature: `pca6Ellipse${sigma}` },
-            x, y, mode: "lines", type: "scatter", legend: "legend3",
+            x, y, mode: "lines", type: "scatter", legend: "legend2",
             name: `${coverageLabels[index]} Confidence Projection`,
             line: { color: colors[index], width: 1.8, dash: dashes[index] },
             hoverinfo: "skip"
@@ -2740,6 +2740,7 @@ function resetFilters() {
     document.getElementById("x-axis").value = "Attack";
     document.getElementById("y-axis").value = "Defense";
     isStandardizedView = false;
+    standardizationMethod = "sample";
     document.getElementById("raw-view-button").classList.add("active");
     document.getElementById("raw-view-button").setAttribute("aria-pressed", "true");
     document.getElementById("standard-view-button").classList.remove("active");
