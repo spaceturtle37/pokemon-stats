@@ -2066,3 +2066,23 @@ footer {
     #quantitative-marginal-view .scatter-container,
     #quantitative-marginal-view .scatter-plot { height:480px; min-height:480px; }
 }
+
+
+/* Five controls in the two-quantitative explorer follow the shared left-to-right order. */
+.scatter-axis-controls {
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:end;
+}
+.scatter-axis-controls .control-group { min-width:0; margin:0; }
+.scatter-axis-controls .control-group label { min-height:2.2em; }
+.scatter-axis-controls select { width:100%; min-width:0; }
+@media(max-width:1050px) {
+    .scatter-axis-controls { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:650px) {
+    .scatter-axis-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:430px) {
+    .scatter-axis-controls { grid-template-columns:minmax(0,1fr); }
+    .scatter-axis-controls .control-group label { min-height:0; }
+}
