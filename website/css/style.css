@@ -2123,3 +2123,22 @@ footer {
   .single-variable-charts > .categorical-chart-panel:nth-child(1),
   .single-variable-charts > .categorical-chart-panel:nth-child(2) { grid-column:1; }
 }
+
+/* Single quantitative explorer displays one selected visualization at a time. */
+.single-variable-charts { grid-template-columns:minmax(0,1fr); }
+.single-variable-chart-panel { grid-column:1 / -1; }
+.single-variable-charts .categorical-chart { height:560px; }
+@media(max-width:550px) {
+  .single-variable-charts .categorical-chart { height:430px; }
+}
+.single-profile-controls {
+    grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(240px,1.2fr) auto;
+}
+.single-profile-controls .reference-population-controls { align-self:end; }
+.single-profile-identity .profile-identity-right { justify-content:flex-end; }
+@media(max-width:900px) {
+  .single-profile-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:520px) {
+  .single-profile-controls { grid-template-columns:minmax(0,1fr); }
+}
