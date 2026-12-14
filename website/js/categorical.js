@@ -1533,7 +1533,9 @@ function renderPokemonProfile(data){
     const pcaRadar1=scores1.map(v=>v+pcaExtent),pcaRadar2=scores2.map(v=>v+pcaExtent);
     const pcaTickMin=Math.ceil(-pcaExtent*2)/2,pcaTickMax=Math.floor(pcaExtent*2)/2;
     const pcaValueTicks=Array.from({length:Math.max(1,Math.round((pcaTickMax-pcaTickMin)*2)+1)},(_,i)=>Number((pcaTickMin+i*0.5).toFixed(2)));
-    const pcaRadarTicks=pcaValueTicks.map(v=>v+pcaExtent);
+    const pcaRadarValuesTicks=Array.from({length:Math.max(1,Math.floor(pcaTickMax)-Math.ceil(pcaTickMin)+1)},(_,i)=>Math.ceil(pcaTickMin)+i);
+    const pcaRadarTicks=pcaRadarValuesTicks.map(v=>v+pcaExtent);
+    const pcaRadarTickText=pcaRadarValuesTicks.map(String);
     const pcaTickText=pcaValueTicks.map(v=>Math.abs(v-Math.round(v))<1e-8?String(Math.round(v)):"");
     const pcaRadar=[
         {type:"scatterpolar",mode:"lines+markers",name:pokemon1.name||"Pokémon 1",r:[...pcaRadar1,pcaRadar1[0]],theta:[...pcLabels,pcLabels[0]],fill:"toself",fillcolor:"rgba(212,175,55,.12)",line:{color:pca1Color,width:2.4},marker:{color:pca1Color,size:4},hoverinfo:"skip"},
@@ -1549,7 +1551,7 @@ function renderPokemonProfile(data){
     const plots=[
         Plotly.react("profile-stats-radar",statRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar:polarLayout},config),
         Plotly.react("profile-stats-bar",statBar,{...base,margin:{l:76,r:20,t:18,b:38},barmode:"group",xaxis:{...centerAxis,range:[statBarMin,statBarExtent],title:""},yaxis:{autorange:"reversed",automargin:true,tickfont:{size:9},gridcolor:"rgba(0,0,0,0)"}},config),
-        Plotly.react("profile-pca-radar",pcaRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar:{...polarLayout,radialaxis:{...polarLayout.radialaxis,range:[0,2*pcaExtent],tickvals:pcaRadarTicks,ticktext:pcaTickText,zeroline:true,zerolinecolor:"#f1f5fb"}}},config),
+        Plotly.react("profile-pca-radar",pcaRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar:{...polarLayout,radialaxis:{...polarLayout.radialaxis,range:[0,2*pcaExtent],tickvals:pcaRadarTicks,ticktext:pcaRadarTickText,zeroline:true,zerolinecolor:"#f1f5fb"}}},config),
         Plotly.react("profile-pca-bar",pcaBar,{...base,margin:{l:48,r:20,t:18,b:38},barmode:"group",xaxis:{...centerAxis,range:[-pcaExtent,pcaExtent],tickmode:"array",tickvals:pcaValueTicks,ticktext:pcaTickText,tickfont:{size:8},title:""},yaxis:{autorange:"reversed",automargin:true,tickfont:{size:9},gridcolor:"rgba(0,0,0,0)"}},config)
     ];
     Promise.all(plots).then(()=>requestAnimationFrame(()=>["profile-stats-radar","profile-stats-bar","profile-pca-radar","profile-pca-bar"].forEach(id=>{const el=document.getElementById(id);if(el&&el._fullLayout)Plotly.Plots.resize(el);})));
@@ -1692,7 +1694,9 @@ function renderSinglePokemonProfile(data){
     const pcaRadarOffset=pcaBarExtent,pcaRadarValues=pcaValues.map(v=>v+pcaRadarOffset),pcaRadarMean=pcaMeanValues.map(v=>v+pcaRadarOffset);
     const pcaTickMin=Math.ceil(-pcaBarExtent*2)/2,pcaTickMax=Math.floor(pcaBarExtent*2)/2;
     const pcaValueTicks=Array.from({length:Math.max(1,Math.round((pcaTickMax-pcaTickMin)*2)+1)},(_,i)=>Number((pcaTickMin+i*0.5).toFixed(2)));
-    const pcaRadarTicks=pcaValueTicks.map(v=>v+pcaRadarOffset);
+    const pcaRadarValuesTicks=Array.from({length:Math.max(1,Math.floor(pcaTickMax)-Math.ceil(pcaTickMin)+1)},(_,i)=>Math.ceil(pcaTickMin)+i);
+    const pcaRadarTicks=pcaRadarValuesTicks.map(v=>v+pcaRadarOffset);
+    const pcaRadarTickText=pcaRadarValuesTicks.map(String);
     const pcaTickText=pcaValueTicks.map(v=>Math.abs(v-Math.round(v))<1e-8?String(Math.round(v)):"");
     const pcaRadar=[
         {type:"scatterpolar",mode:"lines+markers",name:pokemon.name||"Pokémon",r:[...pcaRadarValues,...(pcaRadarValues.length?[pcaRadarValues[0]]:[])],theta:[...pcLabels,...(pcLabels.length?[pcLabels[0]]:[])],fill:"toself",fillcolor:"rgba(212,175,55,.13)",line:{color:pcaColor,width:2.4},marker:{color:pcaColor,size:4},hoverinfo:"skip"},
@@ -1708,7 +1712,7 @@ function renderSinglePokemonProfile(data){
     const plots=[
         Plotly.react("single-profile-stats-radar",statRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar},config),
         Plotly.react("single-profile-stats-bar",statBar,{...base,margin:{l:76,r:20,t:18,b:38},barmode:"group",xaxis:{...center,range:isStandardizedView?[-statRange,statRange]:[0,statRange],title:""},yaxis:{autorange:"reversed",automargin:true,gridcolor:"rgba(0,0,0,0)"}},config),
-        Plotly.react("single-profile-pca-radar",pcaRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar:{...polar,radialaxis:{...polar.radialaxis,range:[0,2*pcaBarExtent],tickvals:pcaRadarTicks,ticktext:pcaTickText}}},config),
+        Plotly.react("single-profile-pca-radar",pcaRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar:{...polar,radialaxis:{...polar.radialaxis,range:[0,2*pcaBarExtent],tickvals:pcaRadarTicks,ticktext:pcaRadarTickText}}},config),
         Plotly.react("single-profile-pca-bar",pcaBar,{...base,margin:{l:48,r:20,t:18,b:38},barmode:"group",xaxis:{...center,range:[-pcaBarExtent,pcaBarExtent],tickmode:"array",tickvals:pcaValueTicks,ticktext:pcaTickText,tickfont:{size:8},title:""},yaxis:{autorange:"reversed",automargin:true,gridcolor:"rgba(0,0,0,0)"}},config)
     ];
     Promise.all(plots).then(()=>requestAnimationFrame(()=>["single-profile-stats-radar","single-profile-stats-bar","single-profile-pca-radar","single-profile-pca-bar"].forEach(id=>{const el=document.getElementById(id);if(el&&el._fullLayout)Plotly.Plots.resize(el);})));
