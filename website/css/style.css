@@ -2231,3 +2231,8 @@ footer {
 #categorical-chart { height: 640px; }
 .display-scale-toggle { flex-wrap: wrap; }
 .display-scale-toggle button { flex: 1 1 auto; min-width: 112px; }
+
+
+/* Group sizes are summarized once in Global Filters, not repeated in chart headings. */
+.population-fraction:not(#profile-pokemon-number) { display: none !important; }
+#profile-pokemon-number { display: inline-flex; }
