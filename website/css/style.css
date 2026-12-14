@@ -2101,3 +2101,6 @@ footer {
 @media(max-width:430px) {
     #facetgrid .advanced-plot-controls,.pairplot-controls { grid-template-columns:minmax(0,1fr); }
 }
+
+.profile-identity .profile-type-entry { display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; margin-right:10px; }
+.profile-identity .profile-type-entry strong { color:#f1f5fb; font-size:10px; }
