@@ -172,12 +172,12 @@ function statDisplayLabel(stat) { return STAT_DISPLAY_LABELS[stat] || stat; }
 const PCA_FEATURES = Object.keys(BASE_STAT_FIELDS).filter(stat => stat !== "Mean Stats");
 
 const PC_COLORS = [
-    "#F59E0B",
-    "#A78BFA",
-    "#65D6D1",
-    "#FF6B81",
-    "#60A5FA",
-    "#F472B6"
+    "#BB70F3",
+    "#647AEF",
+    "#68BEF3",
+    "#F28062",
+    "#CFBA6E",
+    "#74EC8F"
 ];
 
 
@@ -409,16 +409,8 @@ function populateCheckboxGroup(containerId, options) {
     const root = document.getElementById(containerId);
     root.replaceChildren();
     root.style.setProperty("--filter-option-count", String(options.length));
-    const regionalForms = [...new Set(pokemonData.map(p => String(p.regional_form || "").trim()).filter(Boolean))];
-    const regionalOrder = ["Alolan", "Galarian", "Hisuian", "Paldean"];
-    const orderedRegionalForms = [...regionalForms].sort((a,b) => {
-        const ai=regionalOrder.indexOf(a),bi=regionalOrder.indexOf(b);
-        if(ai>=0||bi>=0)return (ai<0?99:ai)-(bi<0?99:bi);
-        return a.localeCompare(b);
-    });
-    const regionalPalette=["hsl(205 34% 31%)","hsl(48 34% 31%)","hsl(135 34% 31%)","hsl(35 34% 31%)","hsl(330 34% 31%)","hsl(285 34% 31%)","hsl(190 34% 31%)","hsl(25 34% 31%)"];
     const regionalColors=containerId==="regional-form-filter"
-        ? new Map([["No regional variant",regionalPalette[0]],...orderedRegionalForms.map((form,index)=>[form,regionalPalette[(index+1)%regionalPalette.length]])])
+        ? new Map(options.map((option,index)=>[option.value,CATEGORY_COLORS[index % CATEGORY_COLORS.length]]))
         : null;
     options.forEach((option, index) => {
         const button = document.createElement("button");
@@ -433,9 +425,9 @@ function populateCheckboxGroup(containerId, options) {
             button.style.borderColor = color;
             button.style.color = "#ffffff";
         } else {
-            const categoryLabel = option.value === "none" ? "No regional variant" :
-                option.label.charAt(0).toUpperCase() + option.label.slice(1);
-            const color = containerId === "regional-form-filter" ? (regionalColors?.get(categoryLabel) || regionalPalette[index % regionalPalette.length]) : (option.value === "none" ? "#0072B2" : CATEGORY_COLORS[index % CATEGORY_COLORS.length]);
+            const color = containerId === "regional-form-filter"
+                ? (regionalColors?.get(option.value) || CATEGORY_COLORS[index % CATEGORY_COLORS.length])
+                : (option.value === "none" ? "#0072B2" : CATEGORY_COLORS[index % CATEGORY_COLORS.length]);
             button.style.setProperty("--filter-choice-color", color);
             button.style.backgroundColor = color;
             button.style.borderColor = color;
@@ -472,7 +464,7 @@ function getCheckedFilterValues(id) {
 function populateCheckboxFilters(){
     populateStagePyramid();
     populateCheckboxGroup("legendary-filter",[{value:"standard",label:"Non-legendary / non-mythical"},{value:"legendary",label:"Legendary"},{value:"mythical",label:"Mythical"}]);
-    const forms=[...new Set(pokemonData.map(p=>String(p.regional_form||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    const forms=[...new Set(pokemonData.map(p=>String(p.regional_form||"").trim()).filter(Boolean))];
     populateCheckboxGroup("regional-form-filter",[{value:"none",label:"No regional variant"},...forms.map(form=>({value:form.toLowerCase(),label:form}))]);
 }
 function populateParadoxFilter() {
