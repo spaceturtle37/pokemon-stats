@@ -49,6 +49,7 @@ let activeExplorerPage = "single-variable-explorer";
 
 const EXPLORER_PAGE_IDS = new Set([
     "pokemon-profile-explorer",
+    "single-pokemon-explorer",
     "single-variable-explorer",
     "single-categorical-explorer",
     "quantitative-explorer",
@@ -332,6 +333,7 @@ function setDisplayMode(standardized) {
     [
         ["raw-view-button", "standard-view-button"],
         ["single-raw-view-button", "single-z-view-button"],
+        ["single-profile-raw-view-button", "single-profile-z-view-button"],
         ["mixed-raw-view-button", "mixed-z-view-button"],
         ["facet-raw-view-button", "facet-z-view-button"],
         ["pairplot-raw-view-button", "pairplot-z-view-button"]
