@@ -707,6 +707,9 @@ function populateColorLegend(data, mode, primary, secondary) {
         heading.textContent = label;
         const items = document.createElement("div");
         items.className = "type-legend-items";
+        const legendRows = values.length > 12 ? 3 : 2;
+        items.style.display = "grid";
+        items.style.gridTemplateColumns = `repeat(${Math.max(1, Math.ceil(values.length / legendRows))}, minmax(0, 1fr))`;
 
         values.forEach(value => {
             const item = document.createElement(interactive ? "button" : "span");
@@ -2709,17 +2712,13 @@ function resetFilters() {
     isStandardizedView = false;
     standardizationMethod = "subset";
     document.querySelectorAll("[data-display-scale-select]").forEach(select => { select.value = "raw"; });
-    document.getElementById("raw-view-button").classList.add("active");
-    document.getElementById("raw-view-button").setAttribute("aria-pressed", "true");
-    document.getElementById("standard-view-button").classList.remove("active");
-    document.getElementById("standard-view-button").setAttribute("aria-pressed", "false");
     document.getElementById("view-description").textContent = "Original Pokémon base-stat values";
 
     hiddenPokemonTypes.clear();
     selectedPokemonIds = null;
 
     // Reset the statistical reference population to the complete Pokédex.
-    standardizationMethod = "sample";
+    standardizationMethod = "subset";
     standardizationReference = calculateStandardization(pokemonData);
     standardizationReferenceInfo = {
         label: "Full dataset",
