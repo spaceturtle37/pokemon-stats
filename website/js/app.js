@@ -694,13 +694,11 @@ function quantitativeColorbar(mode, scale = getQuantitativeColorScale(mode)) {
     };
 }
 function populateColorLegend(data, mode, primary, secondary) {
-    const root = document.getElementById("pokemon-type-legend");
     const categories = [...new Set(
         data.map(p => getColorCategory(p, mode, primary, secondary))
     )].sort((a, b) => a.localeCompare(b));
     const categoryColors = getCategoryColorMap(mode, primary, secondary);
-
-    const makeGroup = (label, values, interactive = false) => {
+    const makeCategoryGroup = (label, values) => {
         const group = document.createElement("div");
         group.className = "type-legend-group";
         const heading = document.createElement("div");
@@ -711,39 +709,19 @@ function populateColorLegend(data, mode, primary, secondary) {
         const legendRows = values.length > 12 ? 3 : 2;
         items.style.display = "grid";
         items.style.gridTemplateColumns = `repeat(${Math.max(1, Math.ceil(values.length / legendRows))}, minmax(0, 1fr))`;
-
         values.forEach(value => {
-            const item = document.createElement(interactive ? "button" : "span");
-            if (interactive) {
-                item.type = "button";
-                item.className = "pokemon-type-badge type-legend-button";
-                const hidden = hiddenPokemonTypes.has(value);
-                item.classList.toggle("is-hidden", hidden);
-                item.setAttribute("aria-pressed", String(!hidden));
-                item.setAttribute("aria-label", `${value}: ${hidden ? "hidden" : "visible"}. Toggle visibility`);
-                item.addEventListener("click", () => {
-                    hiddenPokemonTypes.has(value)
-                        ? hiddenPokemonTypes.delete(value)
-                        : hiddenPokemonTypes.add(value);
-                    updateChart();
-                });
-            } else {
-                item.className = "pokemon-type-badge color-category-badge";
-            }
-
-            item.textContent = interactive ? value.toUpperCase() : (String(value).toLowerCase().charAt(0).toUpperCase() + String(value).toLowerCase().slice(1));
-            // Type-filter badges always use the canonical Pokémon type palette.
-            item.style.backgroundColor = interactive
-                ? (palettes.types[value] || "#777777")
-                : getCategoryColor(value, mode, categoryColors);
+            const item = document.createElement("span");
+            item.className = "pokemon-type-badge color-category-badge";
+            const normalized = String(value).toLowerCase();
+            item.textContent = normalized.charAt(0).toUpperCase() + normalized.slice(1);
+            item.style.backgroundColor = getCategoryColor(value, mode, categoryColors);
             items.appendChild(item);
         });
-
         group.append(heading, items);
         return group;
     };
 
-    // Type categories are already represented by the Point Categories legend.
+    // Pokémon types are already included in the Point Categories legend.
     const categoryRoot = document.getElementById("color-category-legend");
     if (categoryRoot) {
         if (mode === "type") categoryRoot.replaceChildren();
@@ -762,10 +740,8 @@ function populateColorLegend(data, mode, primary, secondary) {
             bounds.textContent = scale.min + " — " + scale.max;
             wrap.append(heading, gradient, bounds);
             categoryRoot.replaceChildren(wrap);
-        } else categoryRoot.replaceChildren(makeGroup("Point Categories", categories));
+        } else categoryRoot.replaceChildren(makeCategoryGroup("Point Categories", categories));
     }
-
-
 }
 
 function captureFilterSnapshot() {
@@ -1744,44 +1720,6 @@ function getCoordinateRange(
     ];
 }
 
-
-function renderPokemonTypeLegend(visualData, selectedPrimary, selectedSecondary) {
-    const root = document.getElementById("pokemon-type-legend");
-    if (!root) return;
-    const types = [...new Set(visualData.map(p => getDisplayType(p, selectedPrimary, selectedSecondary)))].sort();
-    const makeGroup = (label, groupTypes) => {
-        const group = document.createElement("div");
-        group.className = "type-legend-group";
-        const heading = document.createElement("div");
-        heading.className = "type-legend-heading";
-        heading.textContent = label;
-        const items = document.createElement("div");
-        items.className = "type-legend-items";
-        groupTypes.forEach(type => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "pokemon-type-badge type-legend-button";
-            button.textContent = type.toUpperCase();
-            button.style.backgroundColor = palettes.types[type] || "#777777";
-            const hidden = hiddenPokemonTypes.has(type);
-            button.classList.toggle("is-hidden", hidden);
-            button.setAttribute("aria-pressed", String(!hidden));
-            button.setAttribute("aria-label", `${type}: ${hidden ? "hidden" : "visible"}. Toggle visibility`);
-            button.addEventListener("click", () => {
-                if (hiddenPokemonTypes.has(type)) hiddenPokemonTypes.delete(type);
-                else hiddenPokemonTypes.add(type);
-                updateChart();
-            });
-            items.appendChild(button);
-        });
-        group.append(heading, items);
-        return group;
-    };
-    root.replaceChildren(
-        makeGroup("Visible Types", types.filter(t => !hiddenPokemonTypes.has(t))),
-        makeGroup("Hidden Types", types.filter(t => hiddenPokemonTypes.has(t)))
-    );
-}
 
 // =========================================
 // POKEMON SCATTER TRACES
