@@ -1525,7 +1525,7 @@ function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistic
         }
         traces.push({
             meta: { visualFeature: `pca6Ellipse${sigma}` },
-            x, y, mode: "lines", type: "scatter", legend: "legend2",
+            x, y, mode: "lines", type: "scatter", legend: "legend4",
             name: `${coverageLabels[index]} Confidence Projection`,
             line: { color: colors[index], width: 1.8, dash: dashes[index] },
             hoverinfo: "skip"
@@ -1707,7 +1707,7 @@ function createTwoDimensionalPCAOverlayTraces(pca) {
             ],
             mode: "lines",
             type: "scatter",
-            legend: "legend4",
+            legend: "legend2",
             name: `PC${index + 1} (scaled to 3σ)`,
             line: {
                 color: index === 0 ? "#FFFFFF" : "#94A3B8",
