@@ -358,6 +358,7 @@ function initializeSingleVariableExplorer() {
     document.getElementById("single-gaussian-toggle")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
     document.getElementById("single-raw-view-button")?.addEventListener("click", () => setDisplayMode(false));
     document.getElementById("single-z-view-button")?.addEventListener("click", () => setDisplayMode(true));
+    document.getElementById("single-raw-view-button-population")?.addEventListener("click", () => setDisplayMode("population"));
     select.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
     document.getElementById("single-variable-plot-type")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
 }
@@ -1489,6 +1490,7 @@ function initializeSinglePokemonProfile(){
     select.addEventListener("change",()=>renderSinglePokemonProfile(getAnalysisPokemon(getFilteredPokemon())));
     document.getElementById("single-profile-raw-view-button")?.addEventListener("click",()=>setDisplayMode(false));
     document.getElementById("single-profile-z-view-button")?.addEventListener("click",()=>setDisplayMode(true));
+    document.getElementById("single-profile-raw-view-button-population")?.addEventListener("click", () => setDisplayMode("population"));
 }
 function renderSinglePokemonProfile(data){
     const select=document.getElementById("single-profile-pokemon-select");
@@ -1516,11 +1518,21 @@ function renderSinglePokemonProfile(data){
     if(image){image.src=pokemon.image_url||(pokemon.image_file_path?"../"+pokemon.image_file_path:"");image.alt=(pokemon.name||"Pokémon")+" official artwork";}
     document.getElementById("single-profile-pokemon-name").textContent=pokemon.name||"Pokémon";
     document.getElementById("single-profile-pokemon-types").innerHTML=[pokemon.type_1,pokemon.type_2].filter(Boolean).map(t=>'<span class="pokemon-type-badge" style="background-color:'+(palettes?.types?.[t]||"#64748b")+'">'+String(t).toUpperCase()+'</span>').join(" ");
+    const setDetail=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value==null||value===""?"—":String(value);};
+    const height=Number(pokemon.height_m)>0?Number(pokemon.height_m).toFixed(1)+" m":Number(pokemon.height)>0?(Number(pokemon.height)/10).toFixed(1)+" m":"—";
+    const weight=Number(pokemon.weight_kg)>0?Number(pokemon.weight_kg).toFixed(1)+" kg":Number(pokemon.weight)>0?(Number(pokemon.weight)/10).toFixed(1)+" kg":"—";
+    const abilities=Array.isArray(pokemon.abilities)?pokemon.abilities.join(", "):(pokemon.abilities||[pokemon.ability_1,pokemon.ability_2,pokemon.hidden_ability].filter(Boolean).join(", "));
+    const statuses=[pokemon.is_legendary?"Legendary":"",pokemon.is_mythical?"Mythical":"",pokemon.is_mega?"Mega Evolution":"",pokemon.is_gigantamax?"Gigantamax":"",pokemon.is_paradox?"Paradox":"",pokemon.is_ultra_beast?"Ultra Beast":""].filter(Boolean).join(" · ");
+    setDetail("single-profile-dex-number",pokemon.pokedex_number??pokemon.pokemon_id);
+    setDetail("single-profile-species",pokemon.species_name||pokemon.species||pokemon.name);
+    setDetail("single-profile-height",height);
+    setDetail("single-profile-weight",weight);
+    setDetail("single-profile-abilities",abilities);
+    setDetail("single-profile-generation",pokemon.generation||pokemon.generation_introduced||pokemon.generation_name);
+    setDetail("single-profile-stage",pokemon.stage||pokemon.evolution_stage);
+    setDetail("single-profile-status",statuses||"Standard");
 
-    document.getElementById("single-profile-raw-view-button")?.classList.toggle("active",!isStandardizedView);
-    document.getElementById("single-profile-raw-view-button")?.setAttribute("aria-pressed",String(!isStandardizedView));
-    document.getElementById("single-profile-z-view-button")?.classList.toggle("active",isStandardizedView);
-    document.getElementById("single-profile-z-view-button")?.setAttribute("aria-pressed",String(isStandardizedView));
+
     const components=(pca?.eigenpairs||[]).slice().sort((a,b)=>b.value-a.value).slice(0,6);
     const projectPca=values=>{
         const vector=values.map((value,i)=>(value-pcaStats[labels[i]].mean)/pcaStats[labels[i]].standardDeviation-(pca?.coordinateMeans?.[labels[i]]||0));
