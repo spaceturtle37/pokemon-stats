@@ -1512,7 +1512,7 @@ function renderPokemonProfile(data){
     const statBarMin=isStandardizedView?-statBarExtent:0;
     const statRadarOffset=isStandardizedView?statBarExtent:0;
     const radarStat1=stat1.map(v=>v+statRadarOffset),radarStat2=stat2.map(v=>v+statRadarOffset);
-    const polarLayout={bgcolor:"rgba(8,18,31,.25)",domain:{x:[0.20,0.80],y:[0.12,0.88]},radialaxis:{visible:true,angle:90,tickangle:0,range:isStandardizedView?[0,2*statBarExtent]:[0,255],tickvals:isStandardizedView?undefined:[0,50,100,150,200,250],gridcolor:"#34475e",tickfont:{size:8}},angularaxis:{gridcolor:"#34475e",tickfont:{color:"#f1f5fb",size:10},rotation:90,direction:"clockwise"}};
+    const polarLayout={bgcolor:"rgba(8,18,31,.25)",domain:{x:[0.20,0.80],y:[0.12,0.88]},radialaxis:{visible:true,angle:90,tickangle:90,range:isStandardizedView?[0,2*statBarExtent]:[0,255],tickvals:isStandardizedView?undefined:[0,50,100,150,200,250],gridcolor:"#34475e",tickfont:{size:8}},angularaxis:{gridcolor:"#34475e",tickfont:{color:"#f1f5fb",size:10},rotation:90,direction:"clockwise"}};
     const statRadar=[
         {type:"scatterpolar",mode:"lines+markers",name:pokemon1.name||"Pokémon 1",r:[...radarStat1,radarStat1[0]],theta:[...labels,labels[0]],fill:"toself",fillcolor:"rgba(59,130,246,.13)",line:{color:p1Color,width:2.4},marker:{color:p1Color,size:4},hoverinfo:"skip"},
         {type:"scatterpolar",mode:"lines+markers",name:pokemon2.name||"Pokémon 2",r:[...radarStat2,radarStat2[0]],theta:[...labels,labels[0]],fill:"toself",fillcolor:"rgba(239,68,68,.13)",line:{color:p2Color,width:2.4},marker:{color:p2Color,size:4},hoverinfo:"skip"}
@@ -1608,6 +1608,9 @@ function renderEvolutionChain(pokemon){
             image.src=p.image_url||(p.image_file_path?"../"+p.image_file_path:"");
             image.alt=(p.name||"Pokémon")+" official artwork";
             image.loading="lazy";
+            const dexNumber=document.createElement("small");
+            dexNumber.className="evolution-chain-dex-number";
+            dexNumber.textContent="#"+String(p.pokedex_number??"—").padStart(4,"0");
             const name=document.createElement("strong");
             name.textContent=p.name||p.pokemon_id||"Pokémon";
             const types=document.createElement("div");
@@ -1619,7 +1622,7 @@ function renderEvolutionChain(pokemon){
                 badge.style.backgroundColor=palettes?.types?.[type]||"#64748b";
                 types.appendChild(badge);
             });
-            card.append(image,name,types);
+            card.append(image,dexNumber,name,types);
             cards.appendChild(card);
         });
         group.append(heading,cards);
@@ -1707,7 +1710,7 @@ function renderSinglePokemonProfile(data){
         {type:"bar",orientation:"h",name:"Reference Mean",x:pcaMeanValues,y:pcLabels,marker:{color:pcaMeanColor},hoverinfo:"skip"}
     ];
     const config={responsive:true,displaylogo:false};
-    const polar={bgcolor:"rgba(8,18,31,.25)",domain:{x:[0.2,0.8],y:[0.12,0.88]},radialaxis:{visible:true,angle:90,tickangle:0,range:isStandardizedView?[0,2*statRange]:[0,255],tickvals:isStandardizedView?[0,statRange/2,statRange,1.5*statRange,2*statRange]:undefined,ticktext:isStandardizedView?[-statRange,-statRange/2,0,statRange/2,statRange].map(v=>Number(v.toFixed(1)).toString()):undefined,gridcolor:"#34475e",tickfont:{size:8}},angularaxis:{gridcolor:"#34475e",tickfont:{color:"#f1f5fb",size:10},rotation:90,direction:"clockwise"}};
+    const polar={bgcolor:"rgba(8,18,31,.25)",domain:{x:[0.2,0.8],y:[0.12,0.88]},radialaxis:{visible:true,angle:90,tickangle:90,range:isStandardizedView?[0,2*statRange]:[0,255],tickvals:isStandardizedView?[0,statRange/2,statRange,1.5*statRange,2*statRange]:undefined,ticktext:isStandardizedView?[-statRange,-statRange/2,0,statRange/2,statRange].map(v=>Number(v.toFixed(1)).toString()):undefined,gridcolor:"#34475e",tickfont:{size:8}},angularaxis:{gridcolor:"#34475e",tickfont:{color:"#f1f5fb",size:10},rotation:90,direction:"clockwise"}};
     const center={zeroline:true,zerolinecolor:"#f1f5fb",zerolinewidth:3,showline:true,linecolor:"#f1f5fb",linewidth:2,gridcolor:"#29394f"};
     const plots=[
         Plotly.react("single-profile-stats-radar",statRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar},config),
