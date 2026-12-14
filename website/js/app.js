@@ -162,9 +162,10 @@ let standardizationReferenceInfo = {
 // STAT DEFINITIONS
 // =========================================
 
-const STAT_FIELDS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS };
+const STAT_FIELDS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS, ...PCA_6X6_STAT_FIELDS };
 
-const STAT_COLUMNS = Object.keys(STAT_FIELDS);
+// PCA score fields are quantitative axes, but are derived after the base-stat PCA is fit.
+const STAT_COLUMNS = [...Object.keys(BASE_STAT_FIELDS), ...Object.keys(CALCULATED_STAT_FIELDS)];
 const STAT_DISPLAY_LABELS = {};
 function statDisplayLabel(stat) { return STAT_DISPLAY_LABELS[stat] || stat; }
 
