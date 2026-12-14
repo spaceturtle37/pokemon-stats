@@ -2086,3 +2086,18 @@ footer {
     .scatter-axis-controls { grid-template-columns:minmax(0,1fr); }
     .scatter-axis-controls .control-group label { min-height:0; }
 }
+
+
+/* Facet Grid and Pairplot controls also remain in a single horizontal row on desktop. */
+#facetgrid .advanced-plot-controls { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.pairplot-controls { grid-template-columns:repeat(3,minmax(160px,1fr)); align-items:end; }
+@media(max-width:1050px) {
+    #facetgrid .advanced-plot-controls { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .pairplot-controls { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:650px) {
+    #facetgrid .advanced-plot-controls,.pairplot-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:430px) {
+    #facetgrid .advanced-plot-controls,.pairplot-controls { grid-template-columns:minmax(0,1fr); }
+}
