@@ -722,7 +722,7 @@ function syncCategoricalControls() {
             : "Each box summarizes the distribution of the selected numeric stat within a category.";
     } else {
         Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => ySelect.add(new Option(field.label, key)));
-        yGroup.querySelector("label").textContent = "Y Variable";
+        yGroup.querySelector("label").textContent = "Y Variable (Response)";
         if ([...ySelect.options].some(option => option.value === previousY)) ySelect.value = previousY;
         else if (ySelect.querySelector('option[value="stage"]')) ySelect.value = "stage";
         metricGroup.hidden = false;
