@@ -1442,7 +1442,7 @@ function renderPokemonProfile(data){
     const subsetData=data||getAnalysisPokemon(getFilteredPokemon());
     const referenceData=standardizationMethod==="full"?pokemonData:(subsetData.length?subsetData:pokemonData);
     const reference=standardizationReference||calculateStandardization(referenceData);
-    const model={reference,pca:calculateGlobalPCA(referenceData,reference)};
+    const model={reference,pca:calculateGlobalPCA(referenceData.length>=2?referenceData:pokemonData,reference)};
     const stat1=keys.map(k=>Number(pokemon1[k])||0),stat2=keys.map(k=>Number(pokemon2[k])||0);
     const p1Color="#3B82F6",p2Color="#EF4444",pca1Color="#D4AF37",pca2Color="#C0C0C0";
     const setIdentity=(pokemon,imageId,nameId,typeId)=>{
@@ -1575,7 +1575,7 @@ function renderSinglePokemonProfile(data){
     const activeReferenceData=standardizationMethod==="full"?pokemonData:referenceData;
     const pcaStats=standardizationReference||calculateStandardization(activeReferenceData.length?activeReferenceData:pokemonData);
     const stats=pcaStats;
-    const pca=activeReferenceData.length>=2?calculateGlobalPCA(activeReferenceData,pcaStats):null;
+    const pca=calculateGlobalPCA(activeReferenceData.length>=2?activeReferenceData:pokemonData,pcaStats);
     if(!activeReferenceData.length){
     
         const emptyLayout={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",annotations:[{text:"No Pokémon in the current subset",showarrow:false,x:0.5,y:0.5,xref:"paper",yref:"paper",font:{color:"#c5d0de"}}]};
