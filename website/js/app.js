@@ -284,6 +284,11 @@ function initializeDashboard() {
     document.querySelectorAll("[data-reference-population]").forEach(button => {
         button.addEventListener("click", () => setReferencePopulationMode(button.dataset.referencePopulation));
     });
+    document.querySelectorAll("[data-reference-population]").forEach(button => {
+        const active = button.dataset.referencePopulation === referencePopulationMode;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
 
     document.getElementById("raw-view-button").addEventListener("click", () => {
         setDisplayMode(false);
