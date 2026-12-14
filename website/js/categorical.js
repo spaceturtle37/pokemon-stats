@@ -447,6 +447,7 @@ function initializeSingleCategoricalExplorer() {
     Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => select.add(new Option(field.label, key)));
     select.value = "type_1";
     select.addEventListener("change", () => renderSingleCategoricalExplorer(getAnalysisPokemon(getFilteredPokemon())));
+    document.getElementById("single-categorical-visualization")?.addEventListener("change", () => renderSingleCategoricalExplorer(getAnalysisPokemon(getFilteredPokemon())));
 }
 
 function renderSingleCategoricalExplorer(data) {
@@ -462,22 +463,41 @@ function renderSingleCategoricalExplorer(data) {
     const colors = categories.map((value, i) =>
         (key === "type_1" || key === "type_2") ? categoricalTypeBase(value) : CATEGORICAL_COLORS[i % CATEGORICAL_COLORS.length]
     );
-    const trace = {
-        type: "bar", x: categories, y: categories.map(value => counts.get(value)),
-        marker: { color: colors, line: { color: "#0c1422", width: 1 } },
-        customdata: categories.map(value => [value, counts.get(value)]),
-        hoverinfo: "none"
+    const visualization = document.getElementById("single-categorical-visualization")?.value || "bar";
+    const categoryCounts = categories.map(value => counts.get(value));
+    const customdata = categories.map(value => [value, counts.get(value)]);
+    const trace = visualization === "donut" ? {
+        type: "pie", labels: categories, values: categoryCounts, hole: 0.48, sort: false,
+        marker: { colors, line: { color: "#0c1422", width: 1 } },
+        customdata, textinfo: "label+percent", textposition: "inside", hoverinfo: "none"
+    } : visualization === "horizontal" ? {
+        type: "bar", orientation: "h", y: categories, x: categoryCounts,
+        marker: { color: colors, line: { color: "#0c1422", width: 1 } }, customdata, hoverinfo: "none"
+    } : {
+        type: "bar", x: categories, y: categoryCounts,
+        marker: { color: colors, line: { color: "#0c1422", width: 1 } }, customdata, hoverinfo: "none"
     };
-    document.getElementById("single-categorical-title").textContent = "Pokémon by " + label;
+    const visualizationLabel = visualization === "donut" ? "Donut chart" : visualization === "horizontal" ? "Horizontal bar chart" : "Vertical bar chart";
+    document.getElementById("single-categorical-title").textContent = "Pokémon by " + label + " · " + visualizationLabel;
     document.getElementById("single-categorical-population").textContent = data.length.toLocaleString() + " Pokémon";
-    document.getElementById("single-categorical-caption").textContent = "Each bar counts Pokémon in one " + label.toLowerCase() + " category.";
-    Plotly.react(chart, [trace], {
-        ...categoricalBaseLayout(label, "Pokémon count"),
-        margin: { l: 72, r: 20, t: 20, b: 105 },
+    document.getElementById("single-categorical-caption").textContent = visualization === "donut"
+        ? "Each slice shows the share of Pokémon in one " + label.toLowerCase() + " category."
+        : "Each bar counts Pokémon in one " + label.toLowerCase() + " category.";
+    const chartLayout = visualization === "donut" ? {
+        ...categoricalBaseLayout("", ""), margin: { l: 24, r: 24, t: 20, b: 24 },
+        showlegend: true, legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.05, font: { color: "#c5d0de", size: 9 } }
+    } : visualization === "horizontal" ? {
+        ...categoricalBaseLayout("Pokémon count", label), margin: { l: 110, r: 24, t: 20, b: 48 },
+        xaxis: { title: "Pokémon count", rangemode: "tozero", nticks: 7, tickformat: ",d", gridcolor: "#29394f" },
+        yaxis: { title: label, type: "category", categoryorder: "array", categoryarray: [...categories].reverse(), automargin: true, gridcolor: "rgba(0,0,0,0)", tickfont: { color: "#f1f5fb" } },
+        showlegend: false
+    } : {
+        ...categoricalBaseLayout(label, "Pokémon count"), margin: { l: 72, r: 20, t: 20, b: 105 },
         xaxis: { title: label, type: "category", categoryorder: "array", categoryarray: categories, tickangle: -35, automargin: true, gridcolor: "#29394f", tickfont: { color: "#f1f5fb" } },
         yaxis: { title: "Pokémon count", rangemode: "tozero", nticks: 7, tickformat: ",d", gridcolor: "#29394f" },
         showlegend: false
-    }, { responsive: true, displaylogo: false }).then(() => {
+    };
+    Plotly.react(chart, [trace], chartLayout, { responsive: true, displaylogo: false }).then(() => {
         if (chart._singleCategoricalHoverInitialized) return;
         chart._singleCategoricalHoverInitialized = true;
         const tooltip = document.createElement("div");
@@ -486,8 +506,8 @@ function renderSingleCategoricalExplorer(data) {
         chart.on("plotly_hover", event => {
             const point = event?.points?.[0];
             if (!point) return;
-            const category = String(point.customdata?.[0] ?? point.x ?? "");
-            const count = Number(point.customdata?.[1] ?? point.y ?? 0);
+            const category = String(point.customdata?.[0] ?? point.label ?? point.x ?? point.y ?? "");
+            const count = Number(point.customdata?.[1] ?? point.value ?? point.y ?? point.x ?? 0);
             tooltip.replaceChildren();
             const currentKey = document.getElementById("single-categorical-field")?.value;
             if (currentKey === "type_1" || currentKey === "type_2") {
@@ -1330,19 +1350,20 @@ function renderPairplot(data) {
     const fields = stats.map(label=>CATEGORICAL_STATS[label]);
     const dimensionCount = stats.length;
     const valid = data.filter(p=>fields.every(field=>Number.isFinite(Number(p[field]))));
+    const isPca6x6Set = variableSet === "PCA 6x6 Stats";
     const ranges = fields.map(field=>{
         const stat=Object.keys(CATEGORICAL_STATS).find(key=>CATEGORICAL_STATS[key]===field);
         const vals=valid.map(p=>getExplorerStatValue(p,stat)),min=Math.min(...vals),max=Math.max(...vals),span=max-min||1;
         const raw=span/5,power=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/power;
         const step=(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*power;
         const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;
-        const binSize=isStandardizedView?0.25:10;
+        const binSize=(isStandardizedView||isPca6x6Set)?0.25:10;
         const histogramStart=Math.floor(min/binSize)*binSize;
         const histogramEnd=Math.ceil(max/binSize)*binSize+binSize;
         const ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>Number((lo+i*step).toPrecision(8)));
-        return {range:[Math.min(lo,histogramStart),Math.max(hi,histogramEnd)],histogramRange:[histogramStart,histogramEnd],tickvals:ticks,ticktext:ticks.map(v=>Number(v.toFixed(2)).toString()),dtick:step};
+        return {range:[Math.min(lo,histogramStart),Math.max(hi,histogramEnd)],exactRange:[min,max===min?max+0.25:max],histogramRange:[histogramStart,histogramEnd],tickvals:ticks,ticktext:ticks.map(v=>Number(v.toFixed(2)).toString()),dtick:step};
     });
-    const histogramBinSize=isStandardizedView?0.25:10;
+    const histogramBinSize=(isStandardizedView||isPca6x6Set)?0.25:10;
     const histogramMaxCount=Math.max(1,...fields.map((field,index)=>{
         const values=valid.map(p=>getExplorerStatValue(p,stats[index]));
         const [start,end]=ranges[index].histogramRange;
@@ -1379,7 +1400,7 @@ function renderPairplot(data) {
             const diagonal=row===col;
             if(diagonal){
                 const vals=valid.map(p=>getExplorerStatValue(p,stats[col]));
-                const lo=Math.min(...vals),hi=Math.max(...vals),binSize=isStandardizedView?0.25:10;
+                const lo=Math.min(...vals),hi=Math.max(...vals),binSize=(isStandardizedView||isPca6x6Set)?0.25:10;
                 const binStart=Math.floor(lo/binSize)*binSize;
                 const binEnd=Math.ceil(hi/binSize)*binSize+binSize;
                 const binCount=Math.max(1,Math.ceil((binEnd-binStart)/binSize));
@@ -1420,13 +1441,13 @@ function renderPairplot(data) {
                     x:0.97,y:0.96,xanchor:"right",yanchor:"top",showarrow:false,
                     bgcolor:"rgba(8,18,31,.82)",bordercolor:"#34475e",borderwidth:1,borderpad:3,font:{size:8,color:"#f1f5fb"}});
             }
-            const xAxis={domain:xDomain,range:diagonal?ranges[col].histogramRange:ranges[col].range,tickmode:"array",tickvals:ranges[col].tickvals,ticktext:ranges[col].ticktext,
+            const xAxis={domain:xDomain,range:diagonal?ranges[col].histogramRange:(isPca6x6Set?ranges[col].exactRange:ranges[col].range),...(isPca6x6Set&&!diagonal?{autorange:false,tickmode:"auto"}:{tickmode:"array",tickvals:ranges[col].tickvals,ticktext:ranges[col].ticktext}),
                 showgrid:true,gridcolor:"#29394f",zeroline:false,showticklabels:true,tickfont:{size:8},automargin:false,side:"bottom"};
-            const yAxis={domain:yDomain,...(diagonal?{range:[0,histogramMaxCount*1.08],rangemode:"tozero"}:{range:ranges[row].range}),showgrid:true,gridcolor:"#29394f",zeroline:false,
+            const yAxis={domain:yDomain,...(diagonal?{range:[0,histogramMaxCount*1.08],rangemode:"tozero"}:{range:isPca6x6Set?ranges[row].exactRange:ranges[row].range}),showgrid:true,gridcolor:"#29394f",zeroline:false,
                 showticklabels:true,tickfont:{size:8},automargin:false};
             if(row>0)xAxis.matches=axisRef("x",col+1);
             if(col>0&&!diagonal&&row>0)yAxis.matches=axisRef("y",row*dimensionCount+1);
-            if(!diagonal){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;}
+            if(!diagonal&&!isPca6x6Set){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;}
             if(row===dimensionCount-1)xAxis.title={text:explorerStatAxisLabel(stats[col]),font:{size:9},standoff:8};
             if(row===0)layout.annotations.push({text:explorerStatAxisLabel(stats[col]),xref:"paper",yref:"paper",
                 x:(xDomain[0]+xDomain[1])/2,y:yDomain[1]+0.018,xanchor:"center",yanchor:"bottom",showarrow:false,font:{size:9,color:"#c5d0de"}});
@@ -1519,7 +1540,7 @@ function renderPokemonProfile(data){
         Plotly.react("profile-stats-radar",statRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar:polarLayout},config),
         Plotly.react("profile-stats-bar",statBar,{...base,margin:{l:76,r:20,t:18,b:38},barmode:"group",xaxis:{...centerAxis,range:[0,statBarExtent],title:""},yaxis:{autorange:"reversed",automargin:true,tickfont:{size:9},gridcolor:"rgba(0,0,0,0)"}},config),
         Plotly.react("profile-pca-radar",pcaRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar:{...polarLayout,radialaxis:{...polarLayout.radialaxis,range:[0,2*pcaExtent],tickvals:[0,pcaExtent/2,pcaExtent,1.5*pcaExtent,2*pcaExtent],ticktext:[-pcaExtent,-pcaExtent/2,0,pcaExtent/2,pcaExtent].map(v=>Number(v.toFixed(2)).toString()),zeroline:true,zerolinecolor:"#f1f5fb"}}},config),
-        Plotly.react("profile-pca-bar",pcaBar,{...base,margin:{l:48,r:20,t:18,b:38},barmode:"group",xaxis:{...centerAxis,range:[-pcaExtent,pcaExtent],tickvals:[-pcaExtent,-pcaExtent/2,0,pcaExtent/2,pcaExtent],ticktext:[-pcaExtent.toFixed(2),(-pcaExtent/2).toFixed(2),"0",(pcaExtent/2).toFixed(2),pcaExtent.toFixed(2)],title:""},yaxis:{autorange:"reversed",automargin:true,tickfont:{size:9},gridcolor:"rgba(0,0,0,0)"}},config)
+        Plotly.react("profile-pca-bar",pcaBar,{...base,margin:{l:48,r:20,t:18,b:38},barmode:"group",xaxis:{...centerAxis,range:[-pcaExtent,pcaExtent],dtick:0.25,tickformat:".2f",tickfont:{size:8},title:""},yaxis:{autorange:"reversed",automargin:true,tickfont:{size:9},gridcolor:"rgba(0,0,0,0)"}},config)
     ];
     Promise.all(plots).then(()=>requestAnimationFrame(()=>["profile-stats-radar","profile-stats-bar","profile-pca-radar","profile-pca-bar"].forEach(id=>{const el=document.getElementById(id);if(el&&el._fullLayout)Plotly.Plots.resize(el);})));
 }
@@ -1674,7 +1695,7 @@ function renderSinglePokemonProfile(data){
         Plotly.react("single-profile-stats-radar",statRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar},config),
         Plotly.react("single-profile-stats-bar",statBar,{...base,margin:{l:76,r:20,t:18,b:38},barmode:"group",xaxis:{...center,range:isStandardizedView?[-statRange,statRange]:[0,statRange],title:""},yaxis:{autorange:"reversed",automargin:true,gridcolor:"rgba(0,0,0,0)"}},config),
         Plotly.react("single-profile-pca-radar",pcaRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar:{...polar,radialaxis:{...polar.radialaxis,range:[0,2*pcaBarExtent],tickvals:[0,pcaBarExtent/2,pcaBarExtent,1.5*pcaBarExtent,2*pcaBarExtent],ticktext:[-pcaBarExtent,-pcaBarExtent/2,0,pcaBarExtent/2,pcaBarExtent].map(v=>Number(v.toFixed(2)).toString())}}},config),
-        Plotly.react("single-profile-pca-bar",pcaBar,{...base,margin:{l:48,r:20,t:18,b:38},barmode:"group",xaxis:{...center,range:[-pcaBarExtent,pcaBarExtent],tickvals:[-pcaBarExtent,-pcaBarExtent/2,0,pcaBarExtent/2,pcaBarExtent],ticktext:[-pcaBarExtent.toFixed(2),(-pcaBarExtent/2).toFixed(2),"0",(pcaBarExtent/2).toFixed(2),pcaBarExtent.toFixed(2)],title:""},yaxis:{autorange:"reversed",automargin:true,gridcolor:"rgba(0,0,0,0)"}},config)
+        Plotly.react("single-profile-pca-bar",pcaBar,{...base,margin:{l:48,r:20,t:18,b:38},barmode:"group",xaxis:{...center,range:[-pcaBarExtent,pcaBarExtent],dtick:0.25,tickformat:".2f",tickfont:{size:8},title:""},yaxis:{autorange:"reversed",automargin:true,gridcolor:"rgba(0,0,0,0)"}},config)
     ];
     Promise.all(plots).then(()=>requestAnimationFrame(()=>["single-profile-stats-radar","single-profile-stats-bar","single-profile-pca-radar","single-profile-pca-bar"].forEach(id=>{const el=document.getElementById(id);if(el&&el._fullLayout)Plotly.Plots.resize(el);})));
 }
