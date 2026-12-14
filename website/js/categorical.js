@@ -596,7 +596,7 @@ function renderSingleVariableExplorer(data) {
     const dotStacks=new Map(),dotGroups=new Map();
     observations.forEach(item=>{
         // Stack only exactly equal observations; all distinct values retain their own x coordinate.
-        const stackKey=Number(item.value.toPrecision(12)),stack=dotStacks.get(stackKey)||0;
+        const stackKey=item.value,stack=dotStacks.get(stackKey)||0;
         dotStacks.set(stackKey,stack+1);
         const key=isQuantitativeColorMode(colorMode)?"Pokémon":item.category;
         if(!dotGroups.has(key))dotGroups.set(key,[]);
