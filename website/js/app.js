@@ -2364,7 +2364,7 @@ function updateChart() {
         fractionLabel.title = "Pokémon in the active analysis subset / total Pokémon in the dataset";
     }
     updateNoResultsOverlay(analysisData.length === 0);
-    if (analysisData.length === 0) {
+    if (analysisData.length === 0 && activeExplorerPage !== "single-pokemon-explorer") {
         suppressSelectionEvents = false;
         return;
     }
