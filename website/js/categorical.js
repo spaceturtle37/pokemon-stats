@@ -1496,10 +1496,18 @@ function renderSinglePokemonProfile(data){
     const pokemon=sorted[Number(select.value)||0];
     if(!pokemon)return;
     const referenceData=referencePopulationMode==="full"?pokemonData:(data||[]);
-    if(!referenceData.length)return;
     const keys=["hp","attack","defense","sp_atk","sp_def","speed"],labels=["HP","Attack","Defense","Sp. Atk","Sp. Def","Speed"];
-    const stats=calculateStandardization(referenceData);
-    const pca=calculateGlobalPCA(referenceData,stats)||calculateGlobalPCA(pokemonData,calculateStandardization(pokemonData));
+    const stats=calculateStandardization(referenceData.length?referenceData:pokemonData);
+    let pcaStats=stats;
+    let pca=referenceData.length>=2?calculateGlobalPCA(referenceData,stats):null;
+    if(!pca){pcaStats=calculateStandardization(pokemonData);pca=calculateGlobalPCA(pokemonData,pcaStats);}
+    if(!referenceData.length){
+        document.getElementById("single-profile-population").textContent="0 Pokémon";
+        document.getElementById("single-profile-reference-label").textContent="No Pokémon in current subset";
+        const emptyLayout={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",annotations:[{text:"No Pokémon in the current subset",showarrow:false,x:0.5,y:0.5,xref:"paper",yref:"paper",font:{color:"#c5d0de"}}]};
+        ["single-profile-stats-radar","single-profile-stats-bar","single-profile-pca-radar","single-profile-pca-bar"].forEach(id=>Plotly.react(id,[],emptyLayout,{responsive:true,displaylogo:false}));
+        return;
+    }
     const meanRaw=keys.map(key=>referenceData.reduce((sum,p)=>sum+(Number(p[key])||0),0)/referenceData.length);
     const raw=keys.map(key=>Number(pokemon[key])||0);
     const selectedValues=raw.map((value,i)=>isStandardizedView?(value-stats[labels[i]].mean)/stats[labels[i]].standardDeviation:value);
@@ -1514,7 +1522,7 @@ function renderSinglePokemonProfile(data){
     document.getElementById("single-profile-raw-view-button")?.setAttribute("aria-pressed",String(!isStandardizedView));
     document.getElementById("single-profile-z-view-button")?.classList.toggle("active",isStandardizedView);
     document.getElementById("single-profile-z-view-button")?.setAttribute("aria-pressed",String(isStandardizedView));
-    const pcaVector=keys.map((key,i)=>(Number(pokemon[key])-stats[labels[i]].mean)/stats[labels[i]].standardDeviation-(pca?.coordinateMeans?.[labels[i]]||0));
+    const pcaVector=keys.map((key,i)=>(Number(pokemon[key])-pcaStats[labels[i]].mean)/pcaStats[labels[i]].standardDeviation-(pca?.coordinateMeans?.[labels[i]]||0));
     const components=(pca?.eigenpairs||[]).slice().sort((a,b)=>b.value-a.value).slice(0,6);
     const pcaValues=components.map(pair=>Math.abs(pcaVector.reduce((sum,value,i)=>sum+value*pair.vector[i],0)));
     const pcLabels=pcaValues.map((_,i)=>"PC"+(i+1));
