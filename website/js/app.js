@@ -281,11 +281,8 @@ function initializeDashboard() {
     document.getElementById("undo-filter-button").addEventListener("click", undoFilterChange);
     document.getElementById("redo-filter-button").addEventListener("click", redoFilterChange);
 
-    document.getElementById("full-reference-button").addEventListener("click", () => {
-        setReferencePopulationMode("full");
-    });
-    document.getElementById("subset-reference-button").addEventListener("click", () => {
-        setReferencePopulationMode("subset");
+    document.querySelectorAll("[data-reference-population]").forEach(button => {
+        button.addEventListener("click", () => setReferencePopulationMode(button.dataset.referencePopulation));
     });
 
     document.getElementById("raw-view-button").addEventListener("click", () => {
@@ -1061,13 +1058,11 @@ function setReferencePopulationMode(mode) {
 
     referencePopulationMode = mode;
 
-    const fullButton = document.getElementById("full-reference-button");
-    const subsetButton = document.getElementById("subset-reference-button");
-
-    fullButton.classList.toggle("active", mode === "full");
-    fullButton.setAttribute("aria-pressed", String(mode === "full"));
-    subsetButton.classList.toggle("active", mode === "subset");
-    subsetButton.setAttribute("aria-pressed", String(mode === "subset"));
+    document.querySelectorAll("[data-reference-population]").forEach(button => {
+        const active = button.dataset.referencePopulation === mode;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
 
     updateChart();
 }
