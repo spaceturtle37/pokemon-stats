@@ -44,7 +44,7 @@ let suppressSelectionEvents = false;
 let renderGeneration = 0;
 let isStandardizedView = false;
 let scatterLayerMode = "points";
-let standardizationMethod = "sample";
+let standardizationMethod = "subset";
 let activeExplorerPage = "single-variable-explorer";
 
 const EXPLORER_PAGE_IDS = new Set([
@@ -281,24 +281,9 @@ function initializeDashboard() {
     document.getElementById("undo-filter-button").addEventListener("click", undoFilterChange);
     document.getElementById("redo-filter-button").addEventListener("click", redoFilterChange);
 
-    document.querySelectorAll("[data-display-scale]").forEach(button => {
-        button.addEventListener("click", () => setDisplayMode(button.dataset.displayScale === "raw" ? false : true, button.dataset.displayScale));
+    document.querySelectorAll("[data-display-scale-select]").forEach(select => {
+        select.addEventListener("change", () => setDisplayMode(select.value));
     });
-
-    document.getElementById("raw-view-button").addEventListener("click", () => {
-        setDisplayMode(false);
-    });
-
-    document.getElementById("standard-view-button").addEventListener("click", () => setDisplayMode(true, "sample"));
-    document.getElementById("raw-view-button-population")?.addEventListener("click", () => setDisplayMode("population"));
-    [
-        ["mixed-raw-view-button", false], ["mixed-z-view-button", true],
-        ["facet-raw-view-button", false], ["facet-z-view-button", true],
-        ["pairplot-raw-view-button", false], ["pairplot-z-view-button", true]
-    ].forEach(([id, standardized]) => {
-        document.getElementById(id)?.addEventListener("click", () => setDisplayMode(standardized, "sample"));
-    });
-    ["single-raw-view-button-population","single-profile-raw-view-button-population","mixed-raw-view-button-population","facet-raw-view-button-population","pairplot-raw-view-button-population"].forEach(id => document.getElementById(id)?.addEventListener("click", () => setDisplayMode("population")));
 
     document.getElementById("points-layer-button").addEventListener("click", () => {
         setScatterLayerMode("points");
@@ -323,29 +308,24 @@ function initializeDashboard() {
 }
 
 
-function setDisplayMode(standardized, method = "sample") {
-    const nextMethod = standardized === "population" ? "population" : method;
-    const nextStandardized = standardized === "population" ? true : Boolean(standardized);
-    if (isStandardizedView === nextStandardized && (!nextStandardized || standardizationMethod === nextMethod)) return;
+function setDisplayMode(mode = "raw") {
+    const nextMode = ["subset", "full"].includes(mode) ? mode : "raw";
+    const nextStandardized = nextMode !== "raw";
     isStandardizedView = nextStandardized;
-    if (nextStandardized) standardizationMethod = nextMethod;
+    standardizationMethod = nextMode === "full" ? "full" : "subset";
 
-    const groups = [
-        ["raw-view-button","standard-view-button","raw-view-button-population"],
-        ["single-raw-view-button","single-z-view-button","single-raw-view-button-population"],
-        ["single-profile-raw-view-button","single-profile-z-view-button","single-profile-raw-view-button-population"],
-        ["mixed-raw-view-button","mixed-z-view-button","mixed-raw-view-button-population"],
-        ["facet-raw-view-button","facet-z-view-button","facet-raw-view-button-population"],
-        ["pairplot-raw-view-button","pairplot-z-view-button","pairplot-raw-view-button-population"]
-    ];
-    groups.forEach(([rawId,sampleId,populationId]) => {
-        [[rawId,!nextStandardized],[sampleId,nextStandardized&&nextMethod==="sample"],[populationId,nextStandardized&&nextMethod==="population"]].forEach(([id,active]) => {
-            const button=document.getElementById(id);
-            if(button){button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));}
-        });
+    document.querySelectorAll("[data-display-scale-select]").forEach(select => {
+        select.value = nextMode;
     });
-    const description=document.getElementById("view-description");
-    if(description) description.textContent=!nextStandardized?"Original Pokémon base-stat values":nextMethod==="sample"?"Z-scores using sample standard deviation":"Z-scores using population standard deviation";
+
+    const description = document.getElementById("view-description");
+    if (description) {
+        description.textContent = nextMode === "raw"
+            ? "Original Pokémon base-stat values"
+            : nextMode === "subset"
+                ? "Z-scores relative to the currently selected Pokémon subset"
+                : "Z-scores relative to the full Pokédex";
+    }
     updateChart();
 }
 
@@ -1008,7 +988,7 @@ function getAnalysisPokemon(visualData) {
 // Mean Stats is derived from the six base stats; PCA itself uses
 // only the six individual base stats.
 
-function calculateStandardization(data, useSample = standardizationMethod === "sample") {
+function calculateStandardization(data) {
 
     const statistics = {};
 
@@ -1029,7 +1009,7 @@ function calculateStandardization(data, useSample = standardizationMethod === "s
             ? values.reduce(
                 (sum, value) => sum + (value - mean) ** 2,
                 0
-            ) / Math.max(1, values.length - (useSample ? 1 : 0))
+            ) / Math.max(1, values.length)
             : 0;
 
         const standardDeviation = Math.sqrt(variance);
@@ -2355,8 +2335,14 @@ function updateChart() {
 
     // Use one reference population consistently for z-scores, mean lines,
     // regression coordinates, and both PCA systems.
-    standardizationReference = calculateStandardization(analysisData.length ? analysisData : pokemonData, standardizationMethod === "sample");
-    standardizationReferenceInfo = { label: "Current filtered subset", count: analysisData.length };
+    const referenceData = standardizationMethod === "full"
+        ? pokemonData
+        : (analysisData.length ? analysisData : pokemonData);
+    standardizationReference = calculateStandardization(referenceData);
+    standardizationReferenceInfo = {
+        label: standardizationMethod === "full" ? "Full Pokédex" : "Current filtered subset",
+        count: referenceData.length
+    };
 
     if (activeExplorerPage !== "quantitative-explorer") {
         if (typeof updateCategoricalExplorer === "function") {
@@ -2372,7 +2358,7 @@ function updateChart() {
     const pca2 = calculateTwoDimensionalPCA(analysisData, xStat, yStat, statistics);
 
     const status = document.getElementById("standardization-status");
-    if (status) status.textContent = standardizationMethod === "sample" ? "Sample standard deviation" : "Population standard deviation";
+    if (status) status.textContent = standardizationMethod === "full" ? "Full Pokédex reference" : "Current subset reference";
 
     const selectedPrimary = getSelectedPokemonTypes()[0] || "all";
     const selectedSecondary = "all";
@@ -2721,15 +2707,8 @@ function resetFilters() {
     document.getElementById("x-axis").value = "Attack";
     document.getElementById("y-axis").value = "Defense";
     isStandardizedView = false;
-    standardizationMethod = "sample";
-    document.querySelectorAll(".display-scale-toggle").forEach(group => {
-        const buttons = [...group.querySelectorAll("button")];
-        buttons.forEach((button,index) => {
-            const active = index === 0;
-            button.classList.toggle("active",active);
-            button.setAttribute("aria-pressed",String(active));
-        });
-    });
+    standardizationMethod = "subset";
+    document.querySelectorAll("[data-display-scale-select]").forEach(select => { select.value = "raw"; });
     document.getElementById("raw-view-button").classList.add("active");
     document.getElementById("raw-view-button").setAttribute("aria-pressed", "true");
     document.getElementById("standard-view-button").classList.remove("active");
@@ -2741,7 +2720,7 @@ function resetFilters() {
 
     // Reset the statistical reference population to the complete Pokédex.
     standardizationMethod = "sample";
-    standardizationReference = calculateStandardization(pokemonData, true);
+    standardizationReference = calculateStandardization(pokemonData);
     standardizationReferenceInfo = {
         label: "Full dataset",
         count: pokemonData.length
