@@ -2486,3 +2486,59 @@ footer {
     .topbar nav a.nav-tab:nth-child(5),
     .topbar nav a.nav-tab:nth-child(8) { margin-left: 0; }
 }
+
+
+/* Active analysis tab: stronger selected outline with a distinct underline. */
+.topbar nav a.nav-tab[aria-current="page"] {
+    border: 3px solid currentColor;
+    border-bottom-width: 5px;
+    padding-bottom: 6px;
+    box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 18%, transparent);
+    filter: brightness(1.2);
+}
+
+/* Let normality plots use the entire analysis column, without inherited
+   max-widths, centering, or grid sizing constraining their panel. */
+#stat-lab > .stat-lab-layout > .analysis-content {
+    grid-column: 3;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+#single-variable-explorer,
+#single-variable-explorer .single-variable-charts,
+#single-variable-explorer .single-variable-chart-panel[data-single-plot="qq"],
+#single-variable-explorer .single-variable-chart-panel[data-single-plot="pp"] {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+#single-variable-explorer .single-variable-charts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+}
+#single-variable-explorer .single-variable-chart-panel[data-single-plot="qq"],
+#single-variable-explorer .single-variable-chart-panel[data-single-plot="pp"] {
+    grid-column: 1;
+    justify-self: stretch;
+    align-self: stretch;
+    margin-inline: 0;
+    box-sizing: border-box;
+}
+#single-qq-chart,
+#single-pp-chart {
+    display: block;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 1 / 1;
+    margin: 0 !important;
+}
+@media (max-width: 700px) {
+    #single-qq-chart,
+    #single-pp-chart {
+        aspect-ratio: 1 / 1;
+    }
+}
