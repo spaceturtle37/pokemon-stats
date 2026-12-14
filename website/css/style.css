@@ -2542,3 +2542,119 @@ footer {
         aspect-ratio: 1 / 1;
     }
 }
+
+
+/* Compact, circular starter portraits beneath the profile-tab headings. */
+.starter-portrait-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    min-height: 54px;
+}
+.starter-portrait {
+    display: inline-flex;
+    width: 54px;
+    height: 54px;
+    overflow: hidden;
+    align-items: flex-start;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(143, 197, 245, .42);
+    background: radial-gradient(circle, rgba(101,214,209,.14), rgba(8,18,31,.72));
+    box-shadow: 0 2px 9px rgba(0,0,0,.22);
+}
+.starter-portrait img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: scale(2.15) translateY(-7%);
+}
+
+/* Match the vertical breathing room used by the other analysis tabs. */
+#single-pokemon-explorer {
+    margin-top: 34px !important;
+}
+
+/* Keep the Pokédex facts directly beside the selected Pokémon, reserving
+   the remaining width for two side-by-side evolution groups. */
+.single-profile-identity {
+    display: grid;
+    grid-template-columns: minmax(155px, .68fr) minmax(235px, 1fr) minmax(0, 1.8fr);
+    align-items: start;
+    gap: 12px;
+}
+.single-profile-identity .profile-identity-left {
+    min-width: 0;
+    width: 100%;
+    flex: none;
+    gap: 9px;
+}
+.single-profile-identity .profile-identity-left img {
+    width: 82px;
+    height: 82px;
+    flex: 0 0 82px;
+}
+.single-profile-information {
+    display: contents;
+}
+.single-profile-information .single-pokedex-details {
+    grid-column: 2;
+    min-width: 0;
+    text-align: left;
+}
+.single-profile-information .evolution-chain-section {
+    grid-column: 3;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+#single-profile-pokedex-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+}
+.single-profile-information .evolution-chain-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px;
+    max-height: none;
+    overflow: visible;
+}
+.single-profile-information .evolution-chain-group {
+    min-width: 0;
+    margin: 0;
+}
+.single-profile-information .evolution-chain-group + .evolution-chain-group {
+    margin-top: 0;
+}
+.single-profile-information .evolution-chain-card-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+    gap: 6px;
+}
+@media (max-width: 900px) {
+    .single-profile-identity {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .single-profile-information .single-pokedex-details,
+    .single-profile-information .evolution-chain-section {
+        grid-column: 1;
+    }
+    .single-profile-information .evolution-chain-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Q-Q and P-P plotting boxes now use 80% of the available square area. */
+#single-qq-chart,
+#single-pp-chart {
+    width: 80% !important;
+    max-width: 80% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto !important;
+}
