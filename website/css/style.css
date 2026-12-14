@@ -2499,7 +2499,7 @@ footer {
 
 /* Let normality plots use the entire analysis column, without inherited
    max-widths, centering, or grid sizing constraining their panel. */
-#stat-lab > .stat-lab-layout > .analysis-content {
+.stat-lab-layout > .analysis-content {
     grid-column: 3;
     width: 100%;
     max-width: none;
