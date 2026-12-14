@@ -66,6 +66,12 @@ function ensurePca6x6Scores(data) {
             pokemon[PCA_6X6_STAT_FIELDS["PC"+(index+1)]] = vector.reduce((sum,value,i)=>sum+value*component.vector[i],0);
         });
     });
+    Object.keys(PCA_6X6_STAT_FIELDS).forEach((label,index) => {
+        const values = referenceData.map(pokemon => Number(pokemon[PCA_6X6_STAT_FIELDS[label]])).filter(Number.isFinite);
+        const mean = values.length ? values.reduce((sum,value)=>sum+value,0)/values.length : 0;
+        const variance = values.length ? values.reduce((sum,value)=>sum+(value-mean)**2,0)/values.length : 0;
+        statistics[label] = {mean, standardDeviation: Math.sqrt(variance) || 1};
+    });
 }
 function addQuantitativeStatOptions(select, prefix = "") {
     if (!select) return;
