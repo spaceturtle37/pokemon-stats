@@ -334,29 +334,22 @@ function setDisplayMode(standardized, method = "sample") {
     isStandardizedView = nextStandardized;
     if (nextStandardized) standardizationMethod = nextMethod;
 
-    [
-        ["raw-view-button", "standard-view-button"],
-        ["single-raw-view-button", "single-z-view-button"],
-        ["single-profile-raw-view-button", "single-profile-z-view-button"],
-        ["mixed-raw-view-button", "mixed-z-view-button"],
-        ["facet-raw-view-button", "facet-z-view-button"],
-        ["pairplot-raw-view-button", "pairplot-z-view-button"]
-    ].forEach(([rawId, zId]) => {
-        const rawButton = document.getElementById(rawId);
-        const zButton = document.getElementById(zId);
-        if (rawButton) {
-            rawButton.classList.toggle("active", !standardized);
-            rawButton.setAttribute("aria-pressed", String(!standardized));
-        }
-        if (zButton) {
-            zButton.classList.toggle("active", standardized);
-            zButton.setAttribute("aria-pressed", String(standardized));
-        }
+    const groups = [
+        ["raw-view-button","standard-view-button","raw-view-button-population"],
+        ["single-raw-view-button","single-z-view-button","single-raw-view-button-population"],
+        ["single-profile-raw-view-button","single-profile-z-view-button","single-profile-raw-view-button-population"],
+        ["mixed-raw-view-button","mixed-z-view-button","mixed-raw-view-button-population"],
+        ["facet-raw-view-button","facet-z-view-button","facet-raw-view-button-population"],
+        ["pairplot-raw-view-button","pairplot-z-view-button","pairplot-raw-view-button-population"]
+    ];
+    groups.forEach(([rawId,sampleId,populationId]) => {
+        [[rawId,!nextStandardized],[sampleId,nextStandardized&&nextMethod==="sample"],[populationId,nextStandardized&&nextMethod==="population"]].forEach(([id,active]) => {
+            const button=document.getElementById(id);
+            if(button){button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));}
+        });
     });
-    document.getElementById("view-description").textContent = standardized
-        ? "Z-scores relative to the selected standardization reference"
-        : "Original Pokémon base-stat values";
-
+    const description=document.getElementById("view-description");
+    if(description) description.textContent=!nextStandardized?"Original Pokémon base-stat values":nextMethod==="sample"?"Z-scores using sample standard deviation":"Z-scores using population standard deviation";
     updateChart();
 }
 
