@@ -2078,17 +2078,17 @@ function createScatterLayout(
         },
         legend3: {
             title: { text: "6×6 PCA Projections" },
-            orientation: "h", x: 0, y: -0.24,
+            orientation: "h", x: 0, y: -0.34,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend4: {
             title: { text: "6×6 PCA Confidence Regions" },
-            orientation: "h", x: 0, y: -0.34,
+            orientation: "h", x: 0, y: -0.44,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend5: {
             title: { text: "2×2 PCA Confidence Regions · 1σ, 2σ, 3σ" },
-            orientation: "h", x: 0, y: -0.44,
+            orientation: "h", x: 0, y: -0.24,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
 
@@ -2346,6 +2346,7 @@ function updateChart() {
         label: standardizationMethod === "full" ? "Full Pokédex" : "Current filtered subset",
         count: referenceData.length
     };
+    if (typeof ensurePca6x6Scores === "function") ensurePca6x6Scores(analysisData);
 
     if (activeExplorerPage !== "quantitative-explorer") {
         if (typeof updateCategoricalExplorer === "function") {
