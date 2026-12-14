@@ -2375,3 +2375,108 @@ footer {
 /* Reserve enough chart height and lower margin for every scatter legend row. */
 #raw-scatter { width: 100%; min-width: 0; height: 760px; min-height: 760px; }
 .scatter-container { height: 760px; min-height: 760px; }
+
+
+/* Final sizing rules for the single-variable normality plots: each square plot
+   uses the full analysis-column width instead of shrinking into a narrow grid. */
+.single-variable-charts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    width: 100%;
+    min-width: 0;
+    gap: 18px;
+}
+.single-variable-chart-panel {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+}
+.single-variable-chart-panel[data-single-plot="qq"],
+.single-variable-chart-panel[data-single-plot="pp"] {
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
+}
+#single-qq-chart, #single-pp-chart {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    margin: 0;
+}
+
+/* Keep the Y marginal histogram's plotting domain aligned with the scatter's
+   reduced plotting domain (the scatter reserves room for its multi-row legend). */
+#quantitative-marginal-view .y-histogram {
+    height: 560px;
+    min-height: 560px;
+}
+#quantitative-marginal-view .scatter-container,
+#quantitative-marginal-view .scatter-plot,
+#raw-scatter {
+    height: 560px;
+    min-height: 560px;
+}
+.scatter-container { height: 560px; min-height: 560px; }
+
+/* Navigation tabs are grouped by analysis family with distinct, restrained colors. */
+.topbar nav { gap: 12px; }
+.topbar nav a.nav-tab {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    height: auto;
+    min-height: 42px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.topbar nav a.nav-tab .nav-tab-subtitle {
+    font-size: .92em;
+    font-weight: 600;
+    opacity: .88;
+}
+.topbar nav a.nav-tab-profile {
+    color: #f2c879;
+    background: rgba(180, 125, 48, .12);
+    border-color: rgba(242, 200, 121, .24);
+}
+.topbar nav a.nav-tab-single {
+    color: #76d9ce;
+    background: rgba(62, 160, 151, .12);
+    border-color: rgba(118, 217, 206, .24);
+}
+.topbar nav a.nav-tab-pair {
+    color: #c2a6ff;
+    background: rgba(139, 110, 210, .13);
+    border-color: rgba(194, 166, 255, .25);
+}
+.topbar nav a.nav-tab-advanced {
+    color: #8fc5f5;
+    background: rgba(72, 132, 190, .13);
+    border-color: rgba(143, 197, 245, .25);
+}
+.topbar nav a.nav-tab:hover,
+.topbar nav a.nav-tab.active,
+.topbar nav a.nav-tab[aria-current="page"] {
+    filter: brightness(1.16);
+    border-color: currentColor;
+    box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+}
+@media (max-width: 1050px) {
+    .topbar nav { gap: 8px; }
+    .topbar nav a.nav-tab { padding: 5px 7px; }
+}
+@media (max-width: 800px) {
+    .topbar nav { gap: 7px 10px; }
+    .topbar nav a.nav-tab { min-height: 38px; }
+}
