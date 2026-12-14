@@ -1462,8 +1462,8 @@ function renderPokemonProfile(){
     const statBar=[
         {type:"bar",orientation:"h",name:pokemon1.name||"Pokémon 1",x:stat1.map(v=>-Math.abs(v)),y:labels,marker:{color:statColors},customdata:stat1,showlegend:false,hovertemplate:"%{y}: %{customdata:.2f}<extra>"+(pokemon1.name||"Pokémon 1")+"</extra>"},
         {type:"bar",orientation:"h",name:pokemon2.name||"Pokémon 2",x:stat2.map(v=>Math.abs(v)),y:labels,marker:{color:statColors},customdata:stat2,showlegend:false,hovertemplate:"%{y}: %{customdata:.2f}<extra>"+(pokemon2.name||"Pokémon 2")+"</extra>"},
-        {type:"scatter",mode:"markers",name:pokemon1.name||"Pokémon 1",x:[null],y:[null],marker:{color:p1Color,size:9},showlegend:true,hoverinfo:"skip"},
-        {type:"scatter",mode:"markers",name:pokemon2.name||"Pokémon 2",x:[null],y:[null],marker:{color:p2Color,size:9},showlegend:true,hoverinfo:"skip"}
+        {type:"scatter",mode:"markers",name:pokemon1.name||"Pokémon 1",x:[0],y:["HP"],visible:"legendonly",marker:{color:p1Color,size:9},showlegend:true,hoverinfo:"skip"},
+        {type:"scatter",mode:"markers",name:pokemon2.name||"Pokémon 2",x:[0],y:["HP"],visible:"legendonly",marker:{color:p2Color,size:9},showlegend:true,hoverinfo:"skip"}
     ];
     const components=(model?.pca?.eigenpairs||[]).slice().sort((a,b)=>b.value-a.value).slice(0,6);
     const pcaScores=p=>{
@@ -1483,8 +1483,8 @@ function renderPokemonProfile(){
     const pcaBar=[
         {type:"bar",orientation:"h",name:pokemon1.name||"Pokémon 1",x:scores1.map(v=>-Math.abs(v)),y:pcLabels,marker:{color:pcaColors},customdata:scores1,showlegend:false,hovertemplate:"%{y}: %{customdata:.3f} (|score| %{x:.3f})<extra>"+(pokemon1.name||"Pokémon 1")+"</extra>"},
         {type:"bar",orientation:"h",name:pokemon2.name||"Pokémon 2",x:scores2.map(v=>Math.abs(v)),y:pcLabels,marker:{color:pcaColors},customdata:scores2,showlegend:false,hovertemplate:"%{y}: %{customdata:.3f} (|score| %{x:.3f})<extra>"+(pokemon2.name||"Pokémon 2")+"</extra>"},
-        {type:"scatter",mode:"markers",name:pokemon1.name||"Pokémon 1",x:[null],y:[null],marker:{color:pca1Color,size:9},showlegend:true,hoverinfo:"skip"},
-        {type:"scatter",mode:"markers",name:pokemon2.name||"Pokémon 2",x:[null],y:[null],marker:{color:pca2Color,size:9},showlegend:true,hoverinfo:"skip"}
+        {type:"scatter",mode:"markers",name:pokemon1.name||"Pokémon 1",x:[0],y:["PC1"],visible:"legendonly",marker:{color:pca1Color,size:9},showlegend:true,hoverinfo:"skip"},
+        {type:"scatter",mode:"markers",name:pokemon2.name||"Pokémon 2",x:[0],y:["PC1"],visible:"legendonly",marker:{color:pca2Color,size:9},showlegend:true,hoverinfo:"skip"}
     ];
     const config={responsive:true,displaylogo:false};
     const plots=[
