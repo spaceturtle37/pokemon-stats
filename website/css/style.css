@@ -2423,7 +2423,10 @@ footer {
 .scatter-container { height: 560px; min-height: 560px; }
 
 /* Navigation tabs are grouped by analysis family with distinct, restrained colors. */
-.topbar nav { gap: 12px; }
+.topbar nav { gap: 8px; }
+.topbar nav a.nav-tab:nth-child(3),
+.topbar nav a.nav-tab:nth-child(5),
+.topbar nav a.nav-tab:nth-child(8) { margin-left: 10px; }
 .topbar nav a.nav-tab {
     display: flex;
     flex-direction: column;
@@ -2477,6 +2480,9 @@ footer {
     .topbar nav a.nav-tab { padding: 5px 7px; }
 }
 @media (max-width: 800px) {
-    .topbar nav { gap: 7px 10px; }
+     .topbar nav { gap: 7px 10px; }
     .topbar nav a.nav-tab { min-height: 38px; }
+    .topbar nav a.nav-tab:nth-child(3),
+    .topbar nav a.nav-tab:nth-child(5),
+    .topbar nav a.nav-tab:nth-child(8) { margin-left: 0; }
 }
