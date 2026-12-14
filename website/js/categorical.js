@@ -597,9 +597,9 @@ function renderSingleVariableExplorer(data) {
     const showLines = true;
     const lineDefs = [
         {name:"Mean",color:"#f5d66f",positions:[mean],dash:"solid",width:2.4},
-        {name:"1 Sigma",color:"#65d6d1",positions:[mean-sd,mean+sd],dash:"dot",width:1.8},
-        {name:"2 Sigma",color:"#a78bfa",positions:[mean-2*sd,mean+2*sd],dash:"dot",width:1.8},
-        {name:"3 Sigma",color:"#f87171",positions:[mean-3*sd,mean+3*sd],dash:"dot",width:1.8}
+        {name:"1σ",color:"#65d6d1",positions:[mean-sd,mean+sd],dash:"dot",width:1.8},
+        {name:"2σ",color:"#a78bfa",positions:[mean-2*sd,mean+2*sd],dash:"dot",width:1.8},
+        {name:"3σ",color:"#f87171",positions:[mean-3*sd,mean+3*sd],dash:"dot",width:1.8}
     ];
     const referenceLines = (maxY, showLegend = true) => showLines ? lineDefs.map(def => ({
         type:"scatter",mode:"lines",name:def.name,
@@ -625,7 +625,7 @@ function renderSingleVariableExplorer(data) {
         const curveY=curveX.map(x=>count*binSize/(sd*Math.sqrt(2*Math.PI))*Math.exp(-.5*((x-mean)/sd)**2));
         gaussianTrace.push({type:"scatter",mode:"lines",name:"Gaussian Fit",x:curveX,y:curveY,line:{color:"#f5d66f",width:2,dash:"dot"},hovertemplate:"Gaussian fit: %{y:.1f}<extra></extra>"});
     }
-    const histPromise=Plotly.react(histogram,[histTrace,...referenceLines(histMax),...gaussianTrace],{
+    const histPromise=Plotly.react(histogram,[histTrace,...gaussianTrace,...referenceLines(histMax).reverse()],{
         ...base,barmode:"stack",xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:isStandardizedView?".2f":"d"},
         yaxis:{title:"Pokémon count",gridcolor:"#29394f",rangemode:"tozero"},
         showlegend:true,legend:{orientation:"h",y:-0.28,font:{size:9}}
@@ -1203,7 +1203,7 @@ function renderMixedExplorer(data) {
 
 
 
-function renderExplorerColorLegend(rootId, data, mode, primary, secondary, softenLabels = false) {
+function renderExplorerColorLegend(rootId, data, mode, primary, secondary) {
     const root = document.getElementById(rootId);
     if (!root) return;
     if (isQuantitativeColorMode(mode)) {
@@ -1229,7 +1229,7 @@ function renderExplorerColorLegend(rootId, data, mode, primary, secondary, softe
     categories.forEach(category => {
         const badge = document.createElement("span");
         badge.className = "pokemon-type-badge color-category-badge";
-        badge.textContent = softenLabels ? String(category).toLowerCase().replace(/(^|[\s_-])([a-z])/g,(_,prefix,letter)=>prefix+letter.toUpperCase()) : category;
+        badge.textContent = String(category).toLowerCase().charAt(0).toUpperCase() + String(category).toLowerCase().slice(1);
         badge.style.backgroundColor = getCategoryColor(category, mode, colorMap);
         items.appendChild(badge);
     });
@@ -1283,7 +1283,7 @@ function renderFacetGrid(data) {
         return {range:[min,max],autorange:false};
     };
     const xAxisShared = tightRange(Math.min(xMin,rawZeroInDisplay(xKey)),xMax), yAxisShared = tightRange(Math.min(yMin,rawZeroInDisplay(yKey)),yMax);
-    renderExplorerColorLegend("facet-color-legend", data, colorMode, primary, secondary, true);
+    renderExplorerColorLegend("facet-color-legend", data, colorMode, primary, secondary);
     root.replaceChildren();
     if (!categories.length || !valid.length) { root.textContent = "No Pokémon match the active filters."; return; }
     categories.forEach((category, index) => {
@@ -1371,7 +1371,7 @@ function renderPairplot(data) {
         values.forEach(value=>bins[Math.min(bins.length-1,Math.max(0,Math.floor((value-start)/histogramBinSize)))]++);
         return Math.max(...bins);
     }));
-    renderExplorerColorLegend("pairplot-color-legend",valid,colorMode,primary,secondary,true);
+    renderExplorerColorLegend("pairplot-color-legend",valid,colorMode,primary,secondary);
     document.getElementById("pairplot-population").textContent=valid.length.toLocaleString()+" Pokémon · "+stats.length+" variables";
     chart.style.minHeight = Math.max(900, dimensionCount * 155) + "px";
     if(!valid.length){Plotly.react(chart,[],{annotations:[{text:"No Pokémon match the active filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper"}]});return;}
@@ -1531,8 +1531,8 @@ function renderPokemonProfile(data){
     const scores1=pcaScores(pokemon1),scores2=pcaScores(pokemon2),pcLabels=scores1.map((_,i)=>"PC"+(i+1));
     const pcaExtent=Math.max(1,...scores1.map(Math.abs),...scores2.map(Math.abs))*1.15;
     const pcaRadar1=scores1.map(v=>v+pcaExtent),pcaRadar2=scores2.map(v=>v+pcaExtent);
-    const pcaTickMin=Math.ceil(-pcaExtent*4)/4,pcaTickMax=Math.floor(pcaExtent*4)/4;
-    const pcaValueTicks=Array.from({length:Math.max(1,Math.round((pcaTickMax-pcaTickMin)*4)+1)},(_,i)=>Number((pcaTickMin+i*0.25).toFixed(2)));
+    const pcaTickMin=Math.ceil(-pcaExtent*2)/2,pcaTickMax=Math.floor(pcaExtent*2)/2;
+    const pcaValueTicks=Array.from({length:Math.max(1,Math.round((pcaTickMax-pcaTickMin)*2)+1)},(_,i)=>Number((pcaTickMin+i*0.5).toFixed(2)));
     const pcaRadarTicks=pcaValueTicks.map(v=>v+pcaExtent);
     const pcaTickText=pcaValueTicks.map(v=>Math.abs(v-Math.round(v))<1e-8?String(Math.round(v)):"");
     const pcaRadar=[
@@ -1690,8 +1690,8 @@ function renderSinglePokemonProfile(data){
     ];
     const pcaBarExtent=Math.max(1,...pcaValues.map(Math.abs),...pcaMeanValues.map(Math.abs))*1.15;
     const pcaRadarOffset=pcaBarExtent,pcaRadarValues=pcaValues.map(v=>v+pcaRadarOffset),pcaRadarMean=pcaMeanValues.map(v=>v+pcaRadarOffset);
-    const pcaTickMin=Math.ceil(-pcaBarExtent*4)/4,pcaTickMax=Math.floor(pcaBarExtent*4)/4;
-    const pcaValueTicks=Array.from({length:Math.max(1,Math.round((pcaTickMax-pcaTickMin)*4)+1)},(_,i)=>Number((pcaTickMin+i*0.25).toFixed(2)));
+    const pcaTickMin=Math.ceil(-pcaBarExtent*2)/2,pcaTickMax=Math.floor(pcaBarExtent*2)/2;
+    const pcaValueTicks=Array.from({length:Math.max(1,Math.round((pcaTickMax-pcaTickMin)*2)+1)},(_,i)=>Number((pcaTickMin+i*0.5).toFixed(2)));
     const pcaRadarTicks=pcaValueTicks.map(v=>v+pcaRadarOffset);
     const pcaTickText=pcaValueTicks.map(v=>Math.abs(v-Math.round(v))<1e-8?String(Math.round(v)):"");
     const pcaRadar=[
