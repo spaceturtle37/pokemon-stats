@@ -67,7 +67,7 @@
                     <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Stat Profile · Radar</h3></div></div><div id="profile-stats-radar" class="profile-chart" role="img" aria-label="Radar chart of the selected Pokémon's six base stats"></div></article>
                     <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Base Stats · Horizontal Bars</h3></div></div><div id="profile-stats-bar" class="profile-chart" role="img" aria-label="Bar chart of the selected Pokémon's six base stats"></div></article>
                     <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>PCA Profile · Radar</h3></div></div><div id="profile-pca-radar" class="profile-chart" role="img" aria-label="Radar chart of the selected Pokémon's six PCA component scores"></div></article>
-                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>PCA Scores · Horizontal Bars</h3></div></div><div id="profile-pca-bar" class="profile-chart" role="img" aria-label="Bar chart of the selected Pokémon's six PCA component scores"></div></article>
+                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>|PCA| Norm · Horizontal Bars</h3></div></div><div id="profile-pca-bar" class="profile-chart" role="img" aria-label="Mirrored horizontal bar chart of the selected Pokémon PCA component magnitudes"></div></article>
                 </div>
             </section>
             <section id="single-variable-explorer" class="categorical-section single-variable-section">
@@ -88,7 +88,7 @@
             <section id="single-categorical-explorer" class="categorical-section single-categorical-section">
                 <div class="categorical-intro"><p class="eyebrow">ONE-DIMENSIONAL ANALYSIS</p><h2>Single Categorical Variable</h2><p>Compare how many Pokémon fall into each category of one discrete feature.</p></div>
                 <div class="single-variable-controls">
-                    <div class="control-group"><label for="single-categorical-field">Categorical Variable</label><select id="single-categorical-field"></select></div>
+                    <div class="control-group"><label for="single-categorical-field">X Variable (Categorical)</label><select id="single-categorical-field"></select></div>
                     <span id="single-categorical-population" class="population-fraction">— Pokémon</span>
                 </div>
                 <div class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">CATEGORY FREQUENCIES</p><h3 id="single-categorical-title">Pokémon by Primary Type</h3></div></div><div id="single-categorical-chart" class="categorical-chart" role="img" aria-label="Frequency chart for one categorical Pokémon variable"></div><p class="chart-caption" id="single-categorical-caption">Each bar represents the number of Pokémon in a category.</p></div>
@@ -267,7 +267,7 @@
             <div class="categorical-intro"><p class="eyebrow">PAIRWISE RELATIONSHIPS</p><h2>Pairplot</h2><p>Choose a statistic group to compare its variables pairwise. The diagonal shows each variable's distribution.</p></div>
             <div class="advanced-plot-controls pairplot-controls">
                 
-                <div class="control-group"><label for="pairplot-variable-set">Variables</label><select id="pairplot-variable-set">
+                <div class="control-group"><label for="pairplot-variable-set">Variable Set</label><select id="pairplot-variable-set">
                     <option value="base">Base Stats</option>
                     <option value="Combined Attributes">Combined Attributes</option>
                     <option value="Specialization Differences">Differentials / Specialization</option>
