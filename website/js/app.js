@@ -44,7 +44,113 @@ let suppressSelectionEvents = false;
 let renderGeneration = 0;
 let isStandardizedView = false;
 let scatterLayerMode = "points";
-let referencePopulationMode = "full";
+let standardizationMethod = "subset";
+let activeExplorerPage = "single-variable-explorer";
+
+const EXPLORER_PAGE_IDS = new Set([
+    "pokemon-profile-explorer",
+    "single-pokemon-explorer",
+    "single-variable-explorer",
+    "single-categorical-explorer",
+    "quantitative-explorer",
+    "categorical-explorer",
+    "mixed-explorer",
+    "facetgrid",
+    "pairplot"
+]);
+
+function initializeFilterTabs() {
+    const tabs = [...document.querySelectorAll("[data-filter-tab]")];
+    const activate = key => {
+        tabs.forEach(tab => {
+            const selected = tab.dataset.filterTab === key;
+            tab.classList.toggle("active", selected);
+            tab.setAttribute("aria-selected", String(selected));
+            const panel = document.querySelector('[data-filter-panel="' + tab.dataset.filterTab + '"]');
+            if (panel) { panel.hidden = !selected; panel.classList.toggle("active", selected); }
+        });
+        const panel = document.querySelector('[data-filter-panel="' + key + '"]');
+        panel?.querySelectorAll(".js-filter-placeholder").forEach(node => node.remove());
+    };
+    tabs.forEach(tab => tab.addEventListener("click", () => activate(tab.dataset.filterTab)));
+    activate("type");
+}
+
+function initializeFilterPanelResize() {
+    const layout = document.querySelector('.stat-lab-layout');
+    const panel = layout?.querySelector('.control-panel');
+    const handle = layout?.querySelector('.filter-resize-handle');
+    if (!layout || !panel || !handle) return;
+    const minWidth = 220, maxWidth = 480, storageKey = 'pokemon-stat-lab-filter-width';
+    const applyWidth = value => {
+        const bounded = Math.max(minWidth, Math.min(maxWidth, value));
+        layout.style.setProperty('--filter-panel-width', bounded + 'px');
+        handle.setAttribute('aria-valuenow', String(Math.round(bounded)));
+        return bounded;
+    };
+    let width = 280;
+    try { const saved = Number(localStorage.getItem(storageKey)); if (Number.isFinite(saved) && saved > 0) width = saved; } catch (_) {}
+    width = applyWidth(width);
+    let pointerX = 0, startWidth = width;
+    const onPointerMove = event => { width = applyWidth(startWidth + event.clientX - pointerX); };
+    const stopDragging = () => {
+        if (!handle.classList.contains('is-dragging')) return;
+        handle.classList.remove('is-dragging');
+        document.body.style.removeProperty('cursor');
+        document.body.style.removeProperty('user-select');
+        try { localStorage.setItem(storageKey, String(width)); } catch (_) {}
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', stopDragging);
+        window.removeEventListener('pointercancel', stopDragging);
+    };
+    handle.addEventListener('pointerdown', event => {
+        if (window.matchMedia('(max-width: 800px)').matches) return;
+        event.preventDefault();
+        pointerX = event.clientX;
+        startWidth = panel.getBoundingClientRect().width;
+        handle.classList.add('is-dragging');
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', stopDragging);
+        window.addEventListener('pointercancel', stopDragging);
+    });
+    handle.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        width = applyWidth(panel.getBoundingClientRect().width + (event.key === 'ArrowRight' ? 16 : -16));
+        try { localStorage.setItem(storageKey, String(width)); } catch (_) {}
+    });
+}
+
+function initializeExplorerNavigation() {
+    const applyPage = (shouldRender = true) => {
+        const requested = window.location.hash.slice(1);
+        activeExplorerPage = EXPLORER_PAGE_IDS.has(requested)
+            ? requested
+            : "pokemon-profile-explorer";
+
+        document.querySelectorAll(".analysis-content > section[id]").forEach(section => {
+            section.hidden = section.id !== activeExplorerPage;
+        });
+        document.querySelectorAll(".topbar nav a").forEach(link => {
+            if (link.hash.slice(1) === activeExplorerPage) {
+                link.setAttribute("aria-current", "page");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+
+        if (!window.location.hash) {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search + "#" + activeExplorerPage);
+        }
+        if (shouldRender) updateChart();
+    };
+
+    window.addEventListener("hashchange", () => applyPage(true));
+    applyPage(false);
+}
+
 let standardizationReference = null;
 let standardizationReferenceInfo = {
     label: "Full dataset",
@@ -56,31 +162,24 @@ let standardizationReferenceInfo = {
 // STAT DEFINITIONS
 // =========================================
 
-const STAT_FIELDS = {
-    "Total": "total",
-    "HP": "hp",
-    "Attack": "attack",
-    "Defense": "defense",
-    "Sp. Atk": "sp_atk",
-    "Sp. Def": "sp_def",
-    "Speed": "speed"
-};
+const STAT_FIELDS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS, ...PCA_6X6_STAT_FIELDS };
 
-const STAT_COLUMNS = Object.keys(STAT_FIELDS);
-const STAT_DISPLAY_LABELS = { Total: "Total Stats" };
+// PCA score fields are quantitative axes, but are derived after the base-stat PCA is fit.
+const STAT_COLUMNS = [...Object.keys(BASE_STAT_FIELDS), ...Object.keys(CALCULATED_STAT_FIELDS)];
+const STAT_DISPLAY_LABELS = {};
 function statDisplayLabel(stat) { return STAT_DISPLAY_LABELS[stat] || stat; }
 
-// Total is derived from the six base stats.
+// Mean Stats is derived from the six base stats.
 // PCA itself uses only these six features.
-const PCA_FEATURES = STAT_COLUMNS.slice(1);
+const PCA_FEATURES = Object.keys(BASE_STAT_FIELDS).filter(stat => stat !== "Mean Stats");
 
 const PC_COLORS = [
-    "#F59E0B",
-    "#A78BFA",
-    "#65D6D1",
-    "#FF6B81",
-    "#60A5FA",
-    "#F472B6"
+    "#BB70F3",
+    "#647AEF",
+    "#68BEF3",
+    "#F28062",
+    "#CFBA6E",
+    "#74EC8F"
 ];
 
 
@@ -106,6 +205,8 @@ async function loadDashboardData() {
             pokemonResponse.json(),
             colorsResponse.json()
         ]);
+
+        populateCalculatedPokemonStats(pokemonData);
 
         pokemonData.forEach((pokemon, index) => {
             pokemonRowIds.set(pokemon, index);
@@ -133,8 +234,8 @@ async function loadDashboardData() {
 
 function initializeDashboard() {
 
-    populateSelect("x-axis", STAT_COLUMNS);
-    populateSelect("y-axis", STAT_COLUMNS);
+    addQuantitativeStatOptions(document.getElementById("x-axis"));
+    addQuantitativeStatOptions(document.getElementById("y-axis"));
 
     document.getElementById("x-axis").value = "Attack";
     document.getElementById("y-axis").value = "Defense";
@@ -143,45 +244,31 @@ function initializeDashboard() {
         .filter(type => type[0] === type[0].toUpperCase())
         .sort();
 
-    populateSelect("type-filter", types, true);
-    populateSelect("secondary-type-filter", types);
-    document.getElementById("secondary-type-filter").add(new Option("Any Type", "all"), 0);
+    populateCheckboxGroup("pokemon-type-filter", types.map(type => ({ value: type, label: type })));
+    document.getElementById("clear-pokemon-types").addEventListener("click", () => {
+        const buttons = [...document.querySelectorAll("#pokemon-type-filter .filter-chip")];
+        const allActive = buttons.every(button => button.getAttribute("aria-pressed") === "true");
+        buttons.forEach(button => button.setAttribute("aria-pressed", String(!allActive)));
+        syncPokemonTypeToggleButton();
+        updateChart();
+    });
+    syncPokemonTypeToggleButton();
     populateCheckboxFilters();
     populateCheckboxGroup("type-count-filter", [{ value: "1", label: "Single Type" }, { value: "2", label: "Dual Type" }]);
-    populateCheckboxGroup("mega-filter", [{ value: "non-mega", label: "Non-Mega" }, { value: "mega", label: "Mega" }]);
-    ["evolution-stage-filter", "legendary-filter", "regional-form-filter"].forEach(id => {
+    populateEvolutionFormFilters();
+    populateParadoxFilter();
+    populateUltraBeastFilter();
+    populateNumberOfFormsFilter();
+    populateStatsRangeFilters();
+    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "evolution-form-filter"].forEach(id => {
         document.getElementById(id).addEventListener("change", updateChart);
     });
     document.getElementById("color-by").addEventListener("change", updateChart);
     document.getElementById("quantitative-plot-type").addEventListener("change", updateChart);
 
-    document.getElementById("type-filter").value = "all";
-    document.getElementById("secondary-type-filter").value = "all";
-    syncTypeFilterSelectStyles();
-
-    [
-        "secondary-type-filter",
-        "type-filter",
-        "x-axis",
-        "y-axis"
-    ].forEach(id => {
-        document.getElementById(id)
-            .addEventListener("change", updateChart);
+    ["x-axis", "y-axis"].forEach(id => {
+        document.getElementById(id).addEventListener("change", updateChart);
     });
-    ["type-filter", "secondary-type-filter"].forEach(id => {
-        document.getElementById(id).addEventListener("change", syncTypeFilterSelectStyles);
-    });
-
-    document.getElementById("min-total").addEventListener(
-        "input",
-        event => {
-
-            document.getElementById("min-total-value").textContent =
-                event.target.value;
-
-            updateChart();
-        }
-    );
 
     document.getElementById("search").addEventListener(
         "input",
@@ -195,26 +282,8 @@ function initializeDashboard() {
     document.getElementById("undo-filter-button").addEventListener("click", undoFilterChange);
     document.getElementById("redo-filter-button").addEventListener("click", redoFilterChange);
 
-    document.getElementById("full-reference-button").addEventListener("click", () => {
-        setReferencePopulationMode("full");
-    });
-    document.getElementById("subset-reference-button").addEventListener("click", () => {
-        setReferencePopulationMode("subset");
-    });
-
-    document.getElementById("raw-view-button").addEventListener("click", () => {
-        setDisplayMode(false);
-    });
-
-    document.getElementById("standard-view-button").addEventListener("click", () => {
-        setDisplayMode(true);
-    });
-    [
-        ["mixed-raw-view-button", false], ["mixed-z-view-button", true],
-        ["facet-raw-view-button", false], ["facet-z-view-button", true],
-        ["pairplot-raw-view-button", false], ["pairplot-z-view-button", true]
-    ].forEach(([id, standardized]) => {
-        document.getElementById(id)?.addEventListener("click", () => setDisplayMode(standardized));
+    document.querySelectorAll("[data-display-scale-select]").forEach(select => {
+        select.addEventListener("change", () => setDisplayMode(select.value));
     });
 
     document.getElementById("points-layer-button").addEventListener("click", () => {
@@ -231,38 +300,33 @@ function initializeDashboard() {
     };
 
     initializeCategoricalExplorer();
+    initializeExplorerNavigation();
+    initializeFilterTabs();
+    initializeFilterPanelResize();
     lastFilterSnapshot = captureFilterSnapshot();
     updateFilterHistoryButtons();
     updateChart();
 }
 
 
-function setDisplayMode(standardized) {
-    if (isStandardizedView === standardized) return;
-    isStandardizedView = standardized;
+function setDisplayMode(mode = "raw") {
+    const nextMode = ["subset", "full"].includes(mode) ? mode : "raw";
+    const nextStandardized = nextMode !== "raw";
+    isStandardizedView = nextStandardized;
+    standardizationMethod = nextMode === "full" ? "full" : "subset";
 
-    [
-        ["raw-view-button", "standard-view-button"],
-        ["single-raw-view-button", "single-z-view-button"],
-        ["mixed-raw-view-button", "mixed-z-view-button"],
-        ["facet-raw-view-button", "facet-z-view-button"],
-        ["pairplot-raw-view-button", "pairplot-z-view-button"]
-    ].forEach(([rawId, zId]) => {
-        const rawButton = document.getElementById(rawId);
-        const zButton = document.getElementById(zId);
-        if (rawButton) {
-            rawButton.classList.toggle("active", !standardized);
-            rawButton.setAttribute("aria-pressed", String(!standardized));
-        }
-        if (zButton) {
-            zButton.classList.toggle("active", standardized);
-            zButton.setAttribute("aria-pressed", String(standardized));
-        }
+    document.querySelectorAll("[data-display-scale-select]").forEach(select => {
+        select.value = nextMode;
     });
-    document.getElementById("view-description").textContent = standardized
-        ? "Z-scores relative to the selected standardization reference"
-        : "Original Pokémon base-stat values";
 
+    const description = document.getElementById("view-description");
+    if (description) {
+        description.textContent = nextMode === "raw"
+            ? "Original Pokémon base-stat values"
+            : nextMode === "subset"
+                ? "Z-scores relative to the currently selected Pokémon subset"
+                : "Z-scores relative to the full Pokédex";
+    }
     updateChart();
 }
 
@@ -289,36 +353,14 @@ function setScatterLayerMode(mode) {
 // SELECT HELPER
 // =========================================
 
-function syncTypeFilterSelectStyles() {
-    ["type-filter", "secondary-type-filter"].forEach(id => {
-        const select = document.getElementById(id);
-        const color = palettes?.types?.[select.value];
-        select.style.backgroundColor = color || "#0e1928";
-        select.style.color = color ? "#101827" : "#e8eef6";
-        select.style.borderColor = color || "#3a5069";
-    });
+function populateSelect(elementId, options) {
+    const select = document.getElementById(elementId);
+    select.replaceChildren();
+    options.forEach(option => select.add(new Option(statDisplayLabel(option), option)));
 }
 
-function populateSelect(elementId, options, preserveDefault = false) {
-
-    const select = document.getElementById(elementId);
-
-    if (!preserveDefault) {
-        select.innerHTML = "";
-    }
-
-    options.forEach(option => {
-        const entry = new Option(statDisplayLabel(option), option);
-        if (elementId === "type-filter" || elementId === "secondary-type-filter") {
-            const color = palettes?.types?.[option];
-            if (color) {
-                entry.style.backgroundColor = color;
-                entry.style.color = "#101827";
-                entry.style.fontWeight = "700";
-            }
-        }
-        select.add(entry);
-    });
+function getSelectedPokemonTypes() {
+    return getCheckedFilterValues("pokemon-type-filter");
 }
 
 
@@ -326,44 +368,67 @@ function populateSelect(elementId, options, preserveDefault = false) {
 // POKEMON DISPLAY TYPE
 // =========================================
 
-function getDisplayType(pokemon, selectedPrimary = "all", selectedSecondary = "all") {
+function getDisplayType(pokemon) {
     const type1 = pokemon.type_1;
     const type2 = pokemon.type_2;
+    const selectedTypes = getSelectedPokemonTypes();
 
-    // With both filters active, every included Pokémon has both types.
-    // Use the first selected type as its stable display category.
-    if (selectedPrimary !== "all" && selectedSecondary !== "all") {
-        return selectedPrimary;
-    }
-    const selected = selectedPrimary !== "all" ? selectedPrimary : selectedSecondary;
-    if (selected !== "all") {
-        if (type1 === selected) return type2 || type1;
-        if (type2 === selected) return type1;
+    // When exactly one type is actively selected, use the other type for
+    // dual-type Pokémon. Otherwise retain the primary type as the default.
+    if (selectedTypes.length === 1 && type2) {
+        if (type1 === selectedTypes[0]) return type2;
+        if (type2 === selectedTypes[0]) return type1;
     }
     return type1 || type2 || "Unknown";
 }
 function populateCheckboxGroup(containerId, options) {
     const root = document.getElementById(containerId);
     root.replaceChildren();
-    options.forEach(option => {
+    root.style.setProperty("--filter-option-count", String(options.length));
+    const regionalColors=containerId==="regional-form-filter"
+        ? new Map(options.map((option,index)=>[option.value,CATEGORY_COLORS[index % CATEGORY_COLORS.length]]))
+        : null;
+    options.forEach((option, index) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "filter-chip";
         button.dataset.value = option.value;
         button.textContent = option.label;
         button.setAttribute("aria-pressed", "true");
+        if (containerId === "pokemon-type-filter") {
+            const color = palettes?.types?.[option.value] || "#64748b";
+            button.style.backgroundColor = color;
+            button.style.borderColor = color;
+            button.style.color = "#ffffff";
+        } else {
+            const color = containerId === "regional-form-filter"
+                ? (regionalColors?.get(option.value) || CATEGORY_COLORS[index % CATEGORY_COLORS.length])
+                : (option.value === "none" ? "#0072B2" : CATEGORY_COLORS[index % CATEGORY_COLORS.length]);
+            button.style.setProperty("--filter-choice-color", color);
+            button.style.backgroundColor = color;
+            button.style.borderColor = color;
+            button.style.color = "#ffffff";
+        }
         button.addEventListener("click", () => {
             const active = button.getAttribute("aria-pressed") === "true";
             button.setAttribute("aria-pressed", String(!active));
+            if (containerId === "pokemon-type-filter") syncPokemonTypeToggleButton();
             updateChart();
         });
         root.appendChild(button);
     });
 }
 function syncFilterChipGroup(root) {
-    // The absence of a selection means every option is enabled; no "All" chip is needed.
     const choices = [...root.querySelectorAll(".filter-chip")];
     root.dataset.activeCount = String(choices.filter(button => button.getAttribute("aria-pressed") === "true").length);
+}
+function syncPokemonTypeToggleButton() {
+    const button = document.getElementById("clear-pokemon-types");
+    const choices = [...document.querySelectorAll("#pokemon-type-filter .filter-chip")];
+    if (!button || !choices.length) return;
+    const allActive = choices.every(choice => choice.getAttribute("aria-pressed") === "true");
+    button.textContent = allActive ? "Clear all" : "Select all";
+    button.setAttribute("aria-label", allActive ? "Clear all Pokémon types" : "Select all Pokémon types");
 }
 function getCheckedFilterValues(id) {
     const root = document.getElementById(id);
@@ -373,12 +438,199 @@ function getCheckedFilterValues(id) {
     return active.length ? active : ["__none__"];
 }
 function populateCheckboxFilters(){
-    const stages=[...new Set(pokemonData.filter(p=>p.stage!==null&&p.stage!==undefined&&p.stage!=="").map(p=>Number(p.stage)).filter(Number.isFinite))].sort((a,b)=>a-b);
-    populateCheckboxGroup("evolution-stage-filter",stages.map(stage=>({value:String(stage),label:`Stage ${stage}`})));
+    populateStagePyramid();
     populateCheckboxGroup("legendary-filter",[{value:"standard",label:"Non-legendary / non-mythical"},{value:"legendary",label:"Legendary"},{value:"mythical",label:"Mythical"}]);
-    const forms=[...new Set(pokemonData.map(p=>String(p.regional_form||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    const forms=[...new Set(pokemonData.map(p=>String(p.regional_form||"").trim()).filter(Boolean))];
     populateCheckboxGroup("regional-form-filter",[{value:"none",label:"No regional variant"},...forms.map(form=>({value:form.toLowerCase(),label:form}))]);
 }
+function populateParadoxFilter() {
+    const ancient = new Set([
+        "great-tusk", "scream-tail", "brute-bonnet", "flutter-mane", "slither-wing",
+        "sandy-shocks", "roaring-moon", "walking-wake", "gouging-fire", "raging-bolt"
+    ]);
+    const future = new Set([
+        "iron-treads", "iron-bundle", "iron-hands", "iron-jugulis", "iron-moth",
+        "iron-thorns", "iron-valiant", "iron-leaves", "iron-boulder", "iron-crown"
+    ]);
+    window.paradoxPokemonIds = { ancient, future };
+    populateCheckboxGroup("paradox-filter", [
+        { value: "non-paradox", label: "Non-paradox" },
+        { value: "ancient", label: "Ancient Paradox" },
+        { value: "future", label: "Future Paradox" }
+    ]);
+}
+
+function populateUltraBeastFilter() {
+    const ultraBeastIds = new Set([
+        "nihilego", "buzzwole", "pheromosa", "xurkitree", "celesteela",
+        "kartana", "guzzlord", "poipole", "naganadel", "stakataka", "blacephalon"
+    ]);
+    window.ultraBeastPokemonIds = ultraBeastIds;
+    populateCheckboxGroup("ultra-beast-filter", [
+        { value: "pokemon", label: "Pokémon" },
+        { value: "ultra-beast", label: "Ultra Beast" }
+    ]);
+}
+
+function populateNumberOfFormsFilter() {
+    const formCounts = new Map();
+    pokemonData.forEach(pokemon => {
+        if (pokemon.is_mega === true || ["kyogre-primal", "groudon-primal"].includes(String(pokemon.pokemon_id || "").toLowerCase()) || String(pokemon.regional_form || "").trim()) return;
+        const speciesId = String(pokemon.species_id ?? pokemon.species ?? pokemon.pokemon_id);
+        if (!formCounts.has(speciesId)) formCounts.set(speciesId, new Set());
+        formCounts.get(speciesId).add(String(pokemon.pokemon_id));
+    });
+    window.pokemonNonRegionalFormCounts = formCounts;
+    populateCheckboxGroup("number-of-forms-filter", [
+        { value: "one", label: "1 Form" },
+        { value: "multiple", label: "Multiple Forms" }
+    ]);
+}
+
+function populateEvolutionFormFilters() {
+    const root = document.getElementById("evolution-form-filter");
+    if (!root) return;
+    const options = [
+        { value: "non-mega", label: "Standard Form" },
+        { value: "mega", label: "Mega" },
+        { value: "primal", label: "Primal Reversion" }
+    ];
+    populateCheckboxGroup("evolution-form-filter", options);
+}
+
+function updateStatSubsetSummaries(data) {
+    const stats = [["hp",1,255],["attack",1,255],["defense",1,255],["sp_atk",1,255],["sp_def",1,255],["speed",1,255],["mean_stats",1,255]];
+    stats.forEach(([key, sliderMin, sliderMax]) => {
+        const track = document.querySelector("#stat-" + key + "-min")?.parentElement?.querySelector(".dual-range-track");
+        if (!track) return;
+        track.querySelectorAll(".stat-reference-marker,.stat-boxplot-whisker,.stat-boxplot-box").forEach(marker=>marker.remove());
+        const values=data.map(p=>key==="mean_stats"?["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,field)=>sum+Number(p[field]||0),0)/6:Number(p[key])).filter(Number.isFinite);
+        if(!values.length)return;
+        const sorted=[...values].sort((a,b)=>a-b);
+        const quantile=p=>{const position=(sorted.length-1)*p,lo=Math.floor(position),hi=Math.ceil(position);return sorted[lo]+(sorted[hi]-sorted[lo])*(position-lo);};
+        const summary=[{label:"Minimum",value:sorted[0],kind:"min"},{label:"First quartile",value:quantile(.25),kind:"q1"},{label:"Median",value:quantile(.5),kind:"median"},{label:"Third quartile",value:quantile(.75),kind:"q3"},{label:"Maximum",value:sorted.at(-1),kind:"max"}];
+        const pct=value=>Math.max(0,Math.min(100,(value-sliderMin)/(sliderMax-sliderMin)*100));
+        const whisker=document.createElement("span");whisker.className="stat-boxplot-whisker";whisker.style.left=pct(summary[0].value)+"%";whisker.style.width=Math.max(0,pct(summary[4].value)-pct(summary[0].value))+"%";track.appendChild(whisker);
+        const box=document.createElement("span");box.className="stat-boxplot-box";box.style.left=pct(summary[1].value)+"%";box.style.width=Math.max(0,pct(summary[3].value)-pct(summary[1].value))+"%";
+        box.title="Q1 "+summary[1].value.toFixed(1)+" · Median "+summary[2].value.toFixed(1)+" · Q3 "+summary[3].value.toFixed(1);track.appendChild(box);
+        summary.forEach(item=>{const marker=document.createElement("span");marker.className="stat-reference-marker stat-reference-"+item.kind;marker.style.left=pct(item.value)+"%";marker.title=item.label+": "+item.value.toFixed(1);marker.setAttribute("aria-label",marker.title);track.appendChild(marker);});
+    });
+}
+
+function populateStatsRangeFilters() {
+    const root = document.getElementById("stats-range-filters");
+    if (!root) return;
+    const stats = [
+        {key:"hp",label:"HP",min:1,max:255,color:"#448F0C"},
+        {key:"attack",label:"Attack",min:1,max:255,color:"#9B8510"},
+        {key:"defense",label:"Defense",min:1,max:255,color:"#97410C"},
+        {key:"sp_atk",label:"Sp. Atk",min:1,max:255,color:"#0D7F9D"},
+        {key:"sp_def",label:"Sp. Def",min:1,max:255,color:"#304591"},
+        {key:"speed",label:"Speed",min:1,max:255,color:"#8B1370"},
+        {key:"mean_stats",label:"Mean Base Stats",min:1,max:255,color:"#34475E"}
+    ];
+    root.replaceChildren();
+    stats.forEach(stat => {
+        const row = document.createElement("div");
+        row.className = "stat-range-row";
+        const heading = document.createElement("div");
+        heading.className = "stat-range-heading";
+        const name = document.createElement("span");
+        name.textContent = stat.label;
+        row.style.setProperty("--stat-color",stat.color);
+        heading.append(name);
+        row.appendChild(heading);
+        const slider = document.createElement("div");
+        slider.className = "dual-range-slider";
+        const track = document.createElement("div");
+        track.className = "dual-range-track";
+        const fill = document.createElement("div");
+        fill.className = "dual-range-fill";
+        const minLabel=document.createElement("output");minLabel.className="stat-handle-label stat-min-label";
+        const maxLabel=document.createElement("output");maxLabel.className="stat-handle-label stat-max-label";
+        const minInput = document.createElement("input");
+        minInput.type = "range";
+        minInput.id = "stat-" + stat.key + "-min";
+        minInput.className = "dual-range-input dual-range-min";
+        minInput.min = String(stat.min); minInput.max = String(stat.max); minInput.step = "1"; minInput.value = String(stat.min);
+        minInput.setAttribute("aria-label", stat.label + " minimum");
+        const maxInput = document.createElement("input");
+        maxInput.type = "range";
+        maxInput.id = "stat-" + stat.key + "-max";
+        maxInput.className = "dual-range-input dual-range-max";
+        maxInput.min = String(stat.min); maxInput.max = String(stat.max); maxInput.step = "1"; maxInput.value = String(stat.max);
+        maxInput.setAttribute("aria-label", stat.label + " maximum");
+        const sync = changed => {
+            if (Number(minInput.value) > Number(maxInput.value)) {
+                if (changed === minInput) maxInput.value = minInput.value;
+                else minInput.value = maxInput.value;
+            }
+            const low = Number(minInput.value), high = Number(maxInput.value);
+            const span = stat.max - stat.min;
+            fill.style.left = (span ? (low - stat.min) / span * 100 : 0) + "%";
+            fill.style.width = (span ? (high - low) / span * 100 : 100) + "%";
+            minLabel.textContent=low;maxLabel.textContent=high;
+            minLabel.style.left=(span?(low-stat.min)/span*100:0)+"%";
+            maxLabel.style.left=(span?(high-stat.min)/span*100:100)+"%";
+            updateChart();
+        };
+        minInput.addEventListener("input", () => sync(minInput));
+        maxInput.addEventListener("input", () => sync(maxInput));
+        track.append(fill,minLabel,maxLabel);
+        slider.append(track, minInput, maxInput);
+        row.append(slider);
+        root.appendChild(row);
+        fill.style.left = "0%";
+        fill.style.width = "100%";
+        minLabel.textContent=stat.min;maxLabel.textContent=stat.max;
+        minLabel.style.left="0%";maxLabel.style.left="100%";
+    });
+}
+function populateStagePyramid() {
+    const root = document.getElementById("evolution-stage-filter");
+    if (!root) return;
+    root.replaceChildren();
+    const rows = [
+        { stages: 1, label: "Single-stage lines", values: [1] },
+        { stages: 2, label: "Two-stage lines", values: [1, 2] },
+        { stages: 3, label: "Three-stage lines", values: [1, 2, 3] }
+    ];
+    rows.forEach(rowConfig => {
+        const row = document.createElement("div");
+        row.className = "stage-pyramid-row";
+        const heading = document.createElement("span");
+        heading.className = "stage-pyramid-label";
+        heading.textContent = rowConfig.label;
+        const buttons = document.createElement("div");
+        buttons.className = "stage-pyramid-buttons";
+        rowConfig.values.forEach(stage => {
+            const exists = pokemonData.some(p =>
+                Number(p.number_of_stages) === rowConfig.stages && Number(p.stage) === stage
+            );
+            if (!exists) return;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "filter-chip";
+            button.dataset.value = rowConfig.stages + ":" + stage;
+            button.textContent = "Stage " + stage;
+            button.style.setProperty("--filter-choice-color", CATEGORY_COLORS[(stage - 1) % CATEGORY_COLORS.length]);
+            button.style.backgroundColor = CATEGORY_COLORS[(stage - 1) % CATEGORY_COLORS.length];
+            button.style.borderColor = CATEGORY_COLORS[(stage - 1) % CATEGORY_COLORS.length];
+            button.style.color = "#ffffff";
+            button.setAttribute("aria-pressed", "true");
+            button.addEventListener("click", () => {
+                button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+                syncFilterChipGroup(root);
+                updateChart();
+            });
+            buttons.appendChild(button);
+        });
+        row.append(heading, buttons);
+        root.appendChild(row);
+    });
+    syncFilterChipGroup(root);
+}
+
 function getColorCategory(p,mode,primary,secondary){
     switch(mode){
         case "type":return getDisplayType(p,primary,secondary)||"Unknown";
@@ -442,13 +694,11 @@ function quantitativeColorbar(mode, scale = getQuantitativeColorScale(mode)) {
     };
 }
 function populateColorLegend(data, mode, primary, secondary) {
-    const root = document.getElementById("pokemon-type-legend");
     const categories = [...new Set(
         data.map(p => getColorCategory(p, mode, primary, secondary))
     )].sort((a, b) => a.localeCompare(b));
     const categoryColors = getCategoryColorMap(mode, primary, secondary);
-
-    const makeGroup = (label, values, interactive = false) => {
+    const makeCategoryGroup = (label, values) => {
         const group = document.createElement("div");
         group.className = "type-legend-group";
         const heading = document.createElement("div");
@@ -456,47 +706,22 @@ function populateColorLegend(data, mode, primary, secondary) {
         heading.textContent = label;
         const items = document.createElement("div");
         items.className = "type-legend-items";
-
+        const legendRows = values.length > 12 ? 3 : 2;
+        items.style.display = "grid";
+        items.style.gridTemplateColumns = `repeat(${Math.max(1, Math.ceil(values.length / legendRows))}, minmax(0, 1fr))`;
         values.forEach(value => {
-            const item = document.createElement(interactive ? "button" : "span");
-            if (interactive) {
-                item.type = "button";
-                item.className = "pokemon-type-badge type-legend-button";
-                const hidden = hiddenPokemonTypes.has(value);
-                item.classList.toggle("is-hidden", hidden);
-                item.setAttribute("aria-pressed", String(!hidden));
-                item.setAttribute("aria-label", `${value}: ${hidden ? "hidden" : "visible"}. Toggle visibility`);
-                item.addEventListener("click", () => {
-                    hiddenPokemonTypes.has(value)
-                        ? hiddenPokemonTypes.delete(value)
-                        : hiddenPokemonTypes.add(value);
-                    updateChart();
-                });
-            } else {
-                item.className = "pokemon-type-badge color-category-badge";
-            }
-
-            item.textContent = interactive ? value.toUpperCase() : value;
-            // Type-filter badges always use the canonical Pokémon type palette.
-            item.style.backgroundColor = interactive
-                ? (palettes.types[value] || "#777777")
-                : getCategoryColor(value, mode, categoryColors);
+            const item = document.createElement("span");
+            item.className = "pokemon-type-badge color-category-badge";
+            const normalized = String(value).toLowerCase();
+            item.textContent = normalized.charAt(0).toUpperCase() + normalized.slice(1);
+            item.style.backgroundColor = getCategoryColor(value, mode, categoryColors);
             items.appendChild(item);
         });
-
         group.append(heading, items);
         return group;
     };
 
-    const typeCategories = [...new Set(
-        data.map(p => getDisplayType(p, primary, secondary))
-    )].sort((a, b) => a.localeCompare(b));
-    const typeGroups = [
-        makeGroup("Visible Types", typeCategories.filter(x => !hiddenPokemonTypes.has(x)), true),
-        makeGroup("Hidden Types", typeCategories.filter(x => hiddenPokemonTypes.has(x)), true)
-    ];
-
-    root.replaceChildren(...typeGroups);
+    // Pokémon types are already included in the Point Categories legend.
     const categoryRoot = document.getElementById("color-category-legend");
     if (categoryRoot) {
         if (mode === "type") categoryRoot.replaceChildren();
@@ -515,24 +740,24 @@ function populateColorLegend(data, mode, primary, secondary) {
             bounds.textContent = scale.min + " — " + scale.max;
             wrap.append(heading, gradient, bounds);
             categoryRoot.replaceChildren(wrap);
-        } else categoryRoot.replaceChildren(makeGroup("Point Categories", categories));
+        } else categoryRoot.replaceChildren(makeCategoryGroup("Point Categories", categories));
     }
-
-
 }
 
 function captureFilterSnapshot() {
     const chipGroups = {};
-    ["type-count-filter", "evolution-stage-filter", "legendary-filter", "regional-form-filter", "mega-filter"]
+    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "evolution-form-filter"]
         .forEach(id => {
             chipGroups[id] = [...document.querySelectorAll("#" + id + " .filter-chip")]
                 .map(button => [button.dataset.value, button.getAttribute("aria-pressed") === "true"]);
         });
     return {
-        type: document.getElementById("type-filter").value,
-        secondaryType: document.getElementById("secondary-type-filter").value,
         chipGroups,
-        minTotal: document.getElementById("min-total").value,
+        statRanges: Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "mean_stats"].map(stat => [
+            stat,
+            [document.getElementById("stat-" + stat + "-min")?.value ?? "0",
+             document.getElementById("stat-" + stat + "-max")?.value ?? "0"]
+        ])),
         search: document.getElementById("search").value,
         hiddenTypes: [...hiddenPokemonTypes].sort(),
         selectedPokemonIds: selectedPokemonIds === null ? null : [...selectedPokemonIds].sort((a, b) => a - b)
@@ -563,8 +788,6 @@ function trackFilterHistory() {
 }
 
 function restoreFilterSnapshot(snapshot) {
-    document.getElementById("type-filter").value = snapshot.type;
-    document.getElementById("secondary-type-filter").value = snapshot.secondaryType;
     Object.entries(snapshot.chipGroups).forEach(([id, values]) => {
         const root = document.getElementById(id);
         const states = new Map(values);
@@ -573,15 +796,28 @@ function restoreFilterSnapshot(snapshot) {
         });
         syncFilterChipGroup(root);
     });
-    document.getElementById("min-total").value = snapshot.minTotal;
-    document.getElementById("min-total-value").textContent = snapshot.minTotal;
+    syncPokemonTypeToggleButton();
+    Object.entries(snapshot.statRanges || {}).forEach(([stat, bounds]) => {
+        const minInput = document.getElementById("stat-" + stat + "-min");
+        const maxInput = document.getElementById("stat-" + stat + "-max");
+        if (!minInput || !maxInput) return;
+        minInput.value = bounds[0];
+        maxInput.value = bounds[1];
+        const fill = minInput.parentElement.querySelector(".dual-range-fill");
+        const minLabel=minInput.parentElement.querySelector(".stat-min-label"),maxLabel=minInput.parentElement.querySelector(".stat-max-label");
+        if(minLabel){minLabel.textContent=bounds[0];minLabel.style.left=((Number(bounds[0])-Number(minInput.min))/(Number(minInput.max)-Number(minInput.min))*100)+"%";}
+        if(maxLabel){maxLabel.textContent=bounds[1];maxLabel.style.left=((Number(bounds[1])-Number(maxInput.min))/(Number(maxInput.max)-Number(maxInput.min))*100)+"%";}
+        const minimum = Number(minInput.min) || 0;
+        const span = Number(maxInput.max) - minimum;
+        fill.style.left = ((Number(minInput.value) - minimum) / span * 100) + "%";
+        fill.style.width = ((Number(maxInput.value) - Number(minInput.value)) / span * 100) + "%";
+    });
     document.getElementById("search").value = snapshot.search;
     hiddenPokemonTypes.clear();
     snapshot.hiddenTypes.forEach(type => hiddenPokemonTypes.add(type));
     selectedPokemonIds = snapshot.selectedPokemonIds === null
         ? null
         : new Set(snapshot.selectedPokemonIds);
-    syncTypeFilterSelectStyles();
 }
 
 function applyFilterHistorySnapshot(snapshot) {
@@ -607,24 +843,25 @@ function redoFilterChange() {
 
 function getFilteredPokemon() {
 
-    const selectedType =
-        document.getElementById("type-filter").value;
-
-    const selectedSecondaryType =
-        document.getElementById("secondary-type-filter").value;
-
+    const selectedTypes = getSelectedPokemonTypes();
     const selectedTypeCounts = getCheckedFilterValues("type-count-filter");
-
-    const minTotal = Number(
-        document.getElementById("min-total").value
-    );
+    const selectedStatRanges = Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "mean_stats"].map(stat => {
+        const minInput = document.getElementById("stat-" + stat + "-min");
+        const maxInput = document.getElementById("stat-" + stat + "-max");
+        // A missing slider should not prevent the dashboard from initializing.
+        if (!minInput || !maxInput) return [stat, [1, 255]];
+        return [stat, [Number(minInput.value), Number(maxInput.value)]];
+    }));
 
     const search = document.getElementById("search")
         .value.trim().toLowerCase();
     const selectedStages=getCheckedFilterValues("evolution-stage-filter");
     const legendaryModes=getCheckedFilterValues("legendary-filter");
     const regionalForms=getCheckedFilterValues("regional-form-filter");
-    const megaModes=getCheckedFilterValues("mega-filter");
+    const evolutionForms = getCheckedFilterValues("evolution-form-filter");
+    const paradoxModes = getCheckedFilterValues("paradox-filter");
+    const ultraBeastModes = getCheckedFilterValues("ultra-beast-filter");
+    const numberOfFormsModes = getCheckedFilterValues("number-of-forms-filter");
 
     return pokemonData.filter(pokemon => {
 
@@ -633,26 +870,44 @@ function getFilteredPokemon() {
             selectedTypeCounts.length === 0 ||
             selectedTypeCounts.includes(String(pokemon.number_of_types));
 
-        const matchesTotal =
-            pokemon.total >= minTotal;
+        const matchesStats = Object.entries(selectedStatRanges).every(([stat, bounds]) => {
+            const value = stat === "mean_stats"
+                ? ["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,key)=>sum+Number(pokemon[key]||0),0)/6
+                : Number(pokemon[stat]);
+            return Number.isFinite(value) && value >= bounds[0] && value <= bounds[1];
+        });
 
         const matchesSearch = String(pokemon.name || "").toLowerCase().includes(search);
-        const stage=String(pokemon.stage);
-        const matchesStage=selectedStages.length===0||selectedStages.includes(stage);
+        const stageKey = Number.isFinite(Number(pokemon.number_of_stages)) && Number.isFinite(Number(pokemon.stage))
+            ? Number(pokemon.number_of_stages) + ":" + Number(pokemon.stage) : "";
+        const matchesStage = selectedStages.length === 0 || selectedStages.includes(stageKey);
         const legendaryCategory=pokemon.is_legendary===true?"legendary":pokemon.is_mythical===true?"mythical":"standard";
         const matchesLegendary=legendaryModes.length===0||legendaryModes.includes(legendaryCategory);
         const form=String(pokemon.regional_form||"").trim().toLowerCase();
         const matchesRegionalForm=regionalForms.length===0||regionalForms.includes(form||"none");
-        const megaCategory = pokemon.is_mega === true ? "mega" : "non-mega";
-        const matchesMega = megaModes.length === 0 || megaModes.includes(megaCategory);
+        const isMega = pokemon.is_mega === true;
+        const isPrimal = ["kyogre-primal", "groudon-primal"].includes(String(pokemon.pokemon_id || "").toLowerCase());
+        const evolutionFormCategory = isMega ? "mega" : isPrimal ? "primal" : "non-mega";
+        const matchesEvolutionForm = evolutionForms.length === 0 ||
+            evolutionForms.includes(evolutionFormCategory);
+        const paradoxId = String(pokemon.pokemon_id || "").toLowerCase();
+        const paradoxCategory = window.paradoxPokemonIds?.ancient.has(paradoxId)
+            ? "ancient"
+            : window.paradoxPokemonIds?.future.has(paradoxId) ? "future" : "non-paradox";
+        const matchesParadox = paradoxModes.length === 0 || paradoxModes.includes(paradoxCategory);
+        const isUltraBeast = window.ultraBeastPokemonIds?.has(paradoxId) === true;
+        const matchesUltraBeast = ultraBeastModes.length === 0 ||
+            ultraBeastModes.includes(isUltraBeast ? "ultra-beast" : "pokemon");
+        const speciesId = String(pokemon.species_id ?? pokemon.species ?? pokemon.pokemon_id);
+        const nonRegionalFormCount = window.pokemonNonRegionalFormCounts?.get(speciesId)?.size || 1;
+        const matchesNumberOfForms = numberOfFormsModes.length === 0 ||
+            numberOfFormsModes.includes(nonRegionalFormCount > 1 ? "multiple" : "one");
+        const matchesType = selectedTypes.length === 0 ||
+            selectedTypes.some(type => types.includes(type));
 
-        // Each selected type must be present; either Pokémon type slot can satisfy it.
-        const matchesType =
-            (selectedType === "all" || types.includes(selectedType)) &&
-            (selectedSecondaryType === "all" || types.includes(selectedSecondaryType));
-
-        return matchesType && matchesTypeCount && matchesTotal && matchesSearch &&
-            matchesStage && matchesLegendary && matchesRegionalForm && matchesMega;
+        return matchesType && matchesTypeCount && matchesStats && matchesSearch &&
+            matchesStage && matchesLegendary && matchesParadox && matchesUltraBeast &&
+            matchesNumberOfForms && matchesRegionalForm && matchesEvolutionForm;
     });
 }
 
@@ -663,11 +918,8 @@ function getFilteredPokemon() {
 
 function getAnalysisPokemon(visualData) {
 
-    const selectedPrimary =
-        document.getElementById("type-filter").value;
-
-    const selectedSecondary =
-        document.getElementById("secondary-type-filter").value;
+    const selectedPrimary = getSelectedPokemonTypes()[0] || "all";
+    const selectedSecondary = "all";
 
     return visualData.filter(pokemon => {
 
@@ -704,7 +956,7 @@ function getAnalysisPokemon(visualData) {
 // Calculate means and population standard deviations
 // using the active analysis population.
 //
-// We include Total for plotting, but PCA itself uses
+// Mean Stats is derived from the six base stats; PCA itself uses
 // only the six individual base stats.
 
 function calculateStandardization(data) {
@@ -728,7 +980,7 @@ function calculateStandardization(data) {
             ? values.reduce(
                 (sum, value) => sum + (value - mean) ** 2,
                 0
-            ) / values.length
+            ) / Math.max(1, values.length)
             : 0;
 
         const standardDeviation = Math.sqrt(variance);
@@ -743,26 +995,6 @@ function calculateStandardization(data) {
     return statistics;
 }
 
-
-
-function setReferencePopulationMode(mode) {
-    if (mode !== "full" && mode !== "subset") return;
-
-    const analysisData = getAnalysisPokemon(getFilteredPokemon());
-    if (mode === "subset" && analysisData.length === 0) return;
-
-    referencePopulationMode = mode;
-
-    const fullButton = document.getElementById("full-reference-button");
-    const subsetButton = document.getElementById("subset-reference-button");
-
-    fullButton.classList.toggle("active", mode === "full");
-    fullButton.setAttribute("aria-pressed", String(mode === "full"));
-    subsetButton.classList.toggle("active", mode === "subset");
-    subsetButton.setAttribute("aria-pressed", String(mode === "subset"));
-
-    updateChart();
-}
 
 
 function getStandardizedValue(pokemon, stat, statistics) {
@@ -1045,10 +1277,8 @@ function calculateGlobalPCA(data, statistics) {
 // For ordinary stats, projection is the corresponding
 // coordinate of the six-dimensional eigenvector.
 //
-// Total is a derived coordinate. Since Total is the sum
-// of the six raw stats, its standardized projection is:
-//
-// sum(sigma_j * v_j) / sigma_Total
+// Mean Stats is the average of the six raw stats. Its standardized
+// projection is unchanged by the common 1/6 scaling factor.
 
 function getComponentProjection(
     stat,
@@ -1061,10 +1291,10 @@ function getComponentProjection(
         return eigenvector[PCA_FEATURES.indexOf(stat)];
     }
 
-    if (stat === "Total") {
+    if (stat === "Mean Stats") {
 
         const totalSD =
-            statistics.Total.standardDeviation;
+            6 * statistics["Mean Stats"].standardDeviation;
 
         return PCA_FEATURES.reduce(
             (sum, feature, index) => {
@@ -1089,7 +1319,7 @@ function createPCAOverlayTraces(
     statistics
 ) {
 
-    if (!pca) return [];
+    if (!pca || !["Mean Stats", ...PCA_FEATURES].includes(xStat) || !["Mean Stats", ...PCA_FEATURES].includes(yStat)) return [];
 
     const traces = [];
 
@@ -1149,7 +1379,7 @@ function createPCAOverlayTraces(
             mode: "lines",
             type: "scatter",
 
-            legend: "legend2",
+            legend: "legend3",
 
             name:
                 index === 0
@@ -1174,7 +1404,7 @@ function createPCAOverlayTraces(
 // coordinate plane. This is computed from the 6x6 covariance matrix,
 // independently of the selected 2x2 subsystem.
 function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistics) {
-    if (!pca) return [];
+    if (!pca || !["Mean Stats", ...PCA_FEATURES].includes(xStat) || !["Mean Stats", ...PCA_FEATURES].includes(yStat)) return [];
 
     const projection = stat => {
         if (PCA_FEATURES.includes(stat)) {
@@ -1182,10 +1412,10 @@ function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistic
             v[PCA_FEATURES.indexOf(stat)] = 1;
             return v;
         }
-        if (stat === "Total") {
+        if (stat === "Mean Stats") {
             return PCA_FEATURES.map(feature =>
                 statistics[feature].standardDeviation /
-                statistics.Total.standardDeviation
+                (6 * statistics["Mean Stats"].standardDeviation)
             );
         }
         return Array(6).fill(0);
@@ -1227,7 +1457,7 @@ function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistic
         }
         traces.push({
             meta: { visualFeature: `pca6Ellipse${sigma}` },
-            x, y, mode: "lines", type: "scatter", legend: "legend3",
+            x, y, mode: "lines", type: "scatter", legend: "legend4",
             name: `${coverageLabels[index]} Confidence Projection`,
             line: { color: colors[index], width: 1.8, dash: dashes[index] },
             hoverinfo: "skip"
@@ -1311,8 +1541,8 @@ function getSixDimensionalProjectionRange(pca, stat, statistics) {
     if (!pca) return null;
     const vector = PCA_FEATURES.includes(stat)
         ? PCA_FEATURES.map(feature => feature === stat ? 1 : 0)
-        : stat === "Total"
-            ? PCA_FEATURES.map(feature => statistics[feature].standardDeviation / statistics.Total.standardDeviation)
+        : stat === "Mean Stats"
+            ? PCA_FEATURES.map(feature => statistics[feature].standardDeviation / (6 * statistics["Mean Stats"].standardDeviation))
             : null;
     if (!vector) return null;
     const variance = vector.reduce((sum, ai, i) =>
@@ -1337,7 +1567,7 @@ function createTwoDimensionalPCAOverlayTraces(pca) {
     if (!pca) return [];
 
     const traces = [];
-    const ellipseColors = ["#F59E0B", "#A78BFA", "#65D6D1"];
+    const ellipseColors = PC_COLORS.slice(0, 3);
     const ellipseDash = ["dot", "dash", "solid"];
 
     // Chi-square radii corresponding to 68.3%, 95.4%, and 99.7% coverage in 2D.
@@ -1409,7 +1639,7 @@ function createTwoDimensionalPCAOverlayTraces(pca) {
             ],
             mode: "lines",
             type: "scatter",
-            legend: "legend4",
+            legend: "legend2",
             name: `PC${index + 1} (scaled to 3σ)`,
             line: {
                 color: index === 0 ? "#FFFFFF" : "#94A3B8",
@@ -1491,52 +1721,14 @@ function getCoordinateRange(
 }
 
 
-function renderPokemonTypeLegend(visualData, selectedPrimary, selectedSecondary) {
-    const root = document.getElementById("pokemon-type-legend");
-    if (!root) return;
-    const types = [...new Set(visualData.map(p => getDisplayType(p, selectedPrimary, selectedSecondary)))].sort();
-    const makeGroup = (label, groupTypes) => {
-        const group = document.createElement("div");
-        group.className = "type-legend-group";
-        const heading = document.createElement("div");
-        heading.className = "type-legend-heading";
-        heading.textContent = label;
-        const items = document.createElement("div");
-        items.className = "type-legend-items";
-        groupTypes.forEach(type => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "pokemon-type-badge type-legend-button";
-            button.textContent = type.toUpperCase();
-            button.style.backgroundColor = palettes.types[type] || "#777777";
-            const hidden = hiddenPokemonTypes.has(type);
-            button.classList.toggle("is-hidden", hidden);
-            button.setAttribute("aria-pressed", String(!hidden));
-            button.setAttribute("aria-label", `${type}: ${hidden ? "hidden" : "visible"}. Toggle visibility`);
-            button.addEventListener("click", () => {
-                if (hiddenPokemonTypes.has(type)) hiddenPokemonTypes.delete(type);
-                else hiddenPokemonTypes.add(type);
-                updateChart();
-            });
-            items.appendChild(button);
-        });
-        group.append(heading, items);
-        return group;
-    };
-    root.replaceChildren(
-        makeGroup("Visible Types", types.filter(t => !hiddenPokemonTypes.has(t))),
-        makeGroup("Hidden Types", types.filter(t => hiddenPokemonTypes.has(t)))
-    );
-}
-
 // =========================================
 // POKEMON SCATTER TRACES
 // =========================================
 
 function createPokemonTraces(visualData, xStat, yStat, statistics, standardized) {
     const hoverCoordinateFormat = standardized ? ".2f" : ".0f";
-    const primary = document.getElementById("type-filter").value;
-    const secondary = document.getElementById("secondary-type-filter").value;
+    const primary = getSelectedPokemonTypes()[0] || "all";
+    const secondary = "all";
     const mode = document.getElementById("color-by").value;
     if (isQuantitativeColorMode(mode)) {
         const scale = getQuantitativeColorScale(mode);
@@ -1728,7 +1920,7 @@ function drawMarginalHistogram(
     trace.marker = { color, line: { color: "#152338", width: 1 } };
     trace.opacity = 0.88;
 
-    const sharedMargins = { l: 55, r: 18, t: 12, b: 285 };
+    const sharedMargins = { l: 5, r: 5, t: 12, b: 265 };
     const layout = {
         autosize: true,
         paper_bgcolor: "transparent",
@@ -1780,8 +1972,8 @@ function createScatterLayout(
             family: "Manrope, sans-serif"
         },
 
-        // Reserve space for the five statistical legend rows.
-        margin: { l: 55, r: 18, t: 12, b: 285, autoexpand: false },
+        // Compact legend rows leave more room for the actual scatter axes.
+        margin: { l: 55, r: 18, t: 12, b: 265, autoexpand: false },
 
         xaxis: {
             title: { text: "" },
@@ -1806,27 +1998,27 @@ function createScatterLayout(
 
         legend: {
             title: { text: "2×2 Subsystem · Means & Linear Fit" },
-            orientation: "h", x: 0, y: -0.06,
+            orientation: "h", x: 0, y: -0.04,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend2: {
-            title: { text: "6×6 PCA Projections" },
-            orientation: "h", x: 0, y: -0.54,
+            title: { text: "2×2 PCA Components" },
+            orientation: "h", x: 0, y: -0.14,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend3: {
-            title: { text: "6×6 Confidence Regions" },
-            orientation: "h", x: 0, y: -0.70,
+            title: { text: "6×6 PCA Projection Components" },
+            orientation: "h", x: 0, y: -0.34,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend4: {
-            title: { text: "2×2 PCA Components · Scaled to 3σ" },
-            orientation: "h", x: 0, y: -0.22,
+            title: { text: "6×6 PCA Projection Confidence Regions" },
+            orientation: "h", x: 0, y: -0.44,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
         legend5: {
-            title: { text: "2×2 Confidence Regions" },
-            orientation: "h", x: 0, y: -0.38,
+            title: { text: "2×2 PCA Confidence Regions" },
+            orientation: "h", x: 0, y: -0.24,
             bgcolor: "rgba(0,0,0,0)", font: { color: "#c5d0de", size: 10 }
         },
 
@@ -1956,12 +2148,88 @@ function drawScatter(
     const layout = createScatterLayout(
         xStat, yStat, xRange, yRange, standardized, statistics, analysisMeans
     );
+    const pearsonR = regression?.r;
+    layout.annotations = [{
+        text: "r = " + (Number.isFinite(pearsonR) ? pearsonR.toFixed(3) : "—"),
+        xref: "paper", yref: "paper", x: 0.97, y: 0.97,
+        xanchor: "right", yanchor: "top", showarrow: false,
+        bgcolor: "rgba(8,18,31,.82)", bordercolor: "#34475e",
+        borderwidth: 1, borderpad: 4,
+        font: { size: 10, color: "#f1f5fb" }
+    }];
 
-    return Plotly.react(chartId, traces, layout, {
+    const chartElement = document.getElementById(chartId);
+    if (!chartElement) return Promise.resolve();
+    const chartContainer = chartElement.closest(".scatter-container");
+    if (chartContainer) {
+        chartContainer.style.display = "block";
+        chartContainer.style.width = "100%";
+        chartContainer.style.height = "560px";
+        chartContainer.style.minHeight = "560px";
+    }
+    chartElement.style.display = "block";
+    chartElement.style.position = "relative";
+    chartElement.style.width = "100%";
+    chartElement.style.height = "560px";
+    chartElement.style.minHeight = "560px";
+    const measuredWidth = chartElement.getBoundingClientRect().width ||
+        chartContainer?.getBoundingClientRect().width ||
+        chartElement.parentElement?.getBoundingClientRect().width || 800;
+    return Plotly.react(chartElement, traces, {
+        ...layout,
+        autosize: false,
+        width: Math.max(320, Math.floor(measuredWidth)),
+        height: 560
+    }, {
         responsive: true,
         displaylogo: false,
         modeBarButtonsToAdd: ["select2d", "lasso2d"]
-    });
+    }).then(() => new Promise(resolve => requestAnimationFrame(() => {
+        if (window.Plotly?.Plots) Plotly.Plots.resize(chartElement);
+        resolve();
+    })));
+}
+
+function updateNoResultsOverlay(isEmpty) {
+    document.querySelectorAll(".no-results-overlay").forEach(overlay => overlay.remove());
+    document.querySelectorAll(".no-results-host").forEach(host => host.classList.remove("no-results-host"));
+    if (!isEmpty) return;
+    const section = document.getElementById(activeExplorerPage);
+    if (!section) return;
+    let host = null;
+    if (activeExplorerPage === "single-variable-explorer") {
+        host = section.querySelector(".single-variable-charts");
+    } else if (activeExplorerPage === "single-categorical-explorer") {
+        host = section.querySelector(".categorical-chart-panel");
+    } else if (activeExplorerPage === "quantitative-explorer") {
+        const mode = document.getElementById("quantitative-plot-type")?.value || "marginal";
+        host = mode === "marginal" || mode === "scatter"
+            ? section.querySelector(".marginal-chart")
+            : section.querySelector(".quantitative-chart-panel");
+    } else {
+        host = section.querySelector("#facet-grid-panels") ||
+            section.querySelector(".categorical-chart-panel") ||
+            section.querySelector(".categorical-workspace") ||
+            section.querySelector(".facetgrid-chart") ||
+            section.querySelector(".pairplot-chart");
+    }
+    if (!host) return;
+    host.classList.add("no-results-host");
+    const overlay = document.createElement("div");
+    overlay.className = "no-results-overlay";
+    overlay.setAttribute("role", "status");
+    const image = document.createElement("img");
+    image.src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png";
+    image.alt = "Pikachu";
+    const message = document.createElement("div");
+    message.className = "no-results-message";
+    const heading = document.createElement("strong");
+    heading.textContent = "No Pokémon match these filters";
+    const detail = document.createElement("span");
+    detail.textContent = "Try adjusting or clearing one or more filters.";
+    message.append(heading, detail);
+    overlay.append(image, message);
+    host.appendChild(overlay);
 }
 
 // =========================================
@@ -1972,13 +2240,26 @@ function updateChart() {
     trackFilterHistory();
     const generation = ++renderGeneration;
     suppressSelectionEvents = true;
+    if (activeExplorerPage === "pokemon-profile-explorer") {
+        updateCategoricalExplorer(pokemonData, activeExplorerPage);
+        suppressSelectionEvents = false;
+        return;
+    }
 
     const visualData = getFilteredPokemon();
     const analysisData = getAnalysisPokemon(visualData);
+    updateStatSubsetSummaries(analysisData);
+    const globalCount = document.getElementById("global-selected-count");
+    if (globalCount) globalCount.textContent = `${analysisData.length.toLocaleString()} / ${pokemonData.length.toLocaleString()}`;
     const fractionLabel = document.getElementById("population-fraction");
     if (fractionLabel) {
         fractionLabel.textContent = `${analysisData.length.toLocaleString()} / ${pokemonData.length.toLocaleString()} Pokémon`;
         fractionLabel.title = "Pokémon in the active analysis subset / total Pokémon in the dataset";
+    }
+    updateNoResultsOverlay(analysisData.length === 0);
+    if (analysisData.length === 0 && activeExplorerPage !== "single-pokemon-explorer") {
+        suppressSelectionEvents = false;
+        return;
     }
 
     const xStat = document.getElementById("x-axis").value;
@@ -1987,38 +2268,34 @@ function updateChart() {
 
     // Use one reference population consistently for z-scores, mean lines,
     // regression coordinates, and both PCA systems.
-    if (referencePopulationMode === "subset" && analysisData.length > 0) {
-        standardizationReference = calculateStandardization(analysisData);
-        standardizationReferenceInfo = {
-            label: "Current subset",
-            count: analysisData.length
-        };
-    } else if (!standardizationReference || referencePopulationMode === "full") {
-        standardizationReference = calculateStandardization(pokemonData);
-        standardizationReferenceInfo = {
-            label: "Full population",
-            count: pokemonData.length
-        };
+    const referenceData = standardizationMethod === "full"
+        ? pokemonData
+        : (analysisData.length ? analysisData : pokemonData);
+    standardizationReference = calculateStandardization(referenceData);
+    standardizationReferenceInfo = {
+        label: standardizationMethod === "full" ? "Full Pokédex" : "Current filtered subset",
+        count: referenceData.length
+    };
+    if (typeof ensurePca6x6Scores === "function") ensurePca6x6Scores(analysisData);
+
+    if (activeExplorerPage !== "quantitative-explorer") {
+        if (typeof updateCategoricalExplorer === "function") {
+            updateCategoricalExplorer(analysisData, activeExplorerPage);
+        }
+        suppressSelectionEvents = false;
+        return;
     }
 
-    if (typeof updateCategoricalExplorer === "function") {
-        updateCategoricalExplorer(analysisData);
-    }
     const statistics = standardizationReference;
     const analysisMeans = statistics;
     const pca6 = calculateGlobalPCA(analysisData, statistics);
     const pca2 = calculateTwoDimensionalPCA(analysisData, xStat, yStat, statistics);
 
     const status = document.getElementById("standardization-status");
-    if (status) {
-        status.textContent = referencePopulationMode === "full"
-            ? `Using all ${pokemonData.length.toLocaleString()} Pokémon`
-            : `Using ${analysisData.length.toLocaleString()} Pokémon in current subset`;
-    }
-    document.getElementById("subset-reference-button").disabled = analysisData.length === 0;
+    if (status) status.textContent = standardizationMethod === "full" ? "Full Pokédex reference" : "Current subset reference";
 
-    const selectedPrimary=document.getElementById("type-filter").value;
-    const selectedSecondary=document.getElementById("secondary-type-filter").value;
+    const selectedPrimary = getSelectedPokemonTypes()[0] || "all";
+    const selectedSecondary = "all";
     const colorMode=document.getElementById("color-by").value;
     populateColorLegend(visualData,colorMode,selectedPrimary,selectedSecondary);
 
@@ -2027,12 +2304,29 @@ function updateChart() {
     const alternateView = document.getElementById("quantitative-chart-panel");
     const scatterOnly = quantitativeMode === "scatter";
     const useScatter = quantitativeMode === "marginal" || scatterOnly;
-    marginalView.style.display = useScatter ? "" : "none";
+    marginalView.style.display = useScatter ? "grid" : "none";
     marginalView.classList.toggle("scatter-only", scatterOnly);
-    alternateView.style.display = useScatter ? "none" : "";
+    alternateView.style.display = useScatter ? "none" : "block";
     if (!useScatter) {
-        renderQuantitativeExplorer(analysisData);
-        suppressSelectionEvents = false;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (generation !== renderGeneration || activeExplorerPage !== "quantitative-explorer") return;
+            const chart = document.getElementById("quantitative-chart");
+            alternateView.style.display = "block";
+            chart.style.display = quantitativeMode === "residuals" ? "none" : "block";
+            chart.style.width = "100%";
+            chart.style.height = "550px";
+            Promise.resolve(renderQuantitativeExplorer(analysisData)).then(() => {
+                if (generation !== renderGeneration) return;
+                ["quantitative-chart","residual-original-chart","residual-vs-x-chart"].forEach(id => {
+                    const element=document.getElementById(id);
+                    if(element&&element._fullLayout) Plotly.Plots.resize(element);
+                });
+                suppressSelectionEvents=false;
+            }).catch(error => {
+                console.error("Quantitative visualization failed:",error);
+                if(generation===renderGeneration)suppressSelectionEvents=false;
+            });
+        }));
         return;
     }
 
@@ -2046,19 +2340,51 @@ function updateChart() {
         visualData, xStat, yStat, statistics, standardized, pca2, pca6
     );
 
-    const histogramPromises = quantitativeMode === "marginal" ? [
-        drawMarginalHistogram("raw-x-histogram", analysisData, xStat, statistics, standardized, "v", ranges.xRange),
-        drawMarginalHistogram("raw-y-histogram", analysisData, yStat, statistics, standardized, "h", ranges.yRange)
-    ] : [];
+    // Wait until the explorer is visible before creating any Plotly surface.
+    // Rendering even the marginal histograms while their parent is hidden can
+    // leave Plotly with a zero-sized SVG that a later resize does not repair.
+    const scatterPromise = new Promise((resolve, reject) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (generation !== renderGeneration || activeExplorerPage !== "quantitative-explorer") {
+                resolve();
+                return;
+            }
+            const scatter=document.getElementById("raw-scatter");
+            const container=scatter?.closest(".scatter-container");
+            if(container) {
+                container.style.display="block";
+                container.style.width="100%";
+                container.style.height="560px";
+            }
+            if(scatter) {
+                scatter.style.display="block";
+                scatter.style.width="100%";
+                scatter.style.height="560px";
+            }
+            const histogramPromises = quantitativeMode === "marginal" ? [
+                drawMarginalHistogram("raw-x-histogram", analysisData, xStat, statistics, standardized, "v", ranges.xRange),
+                drawMarginalHistogram("raw-y-histogram", analysisData, yStat, statistics, standardized, "h", ranges.yRange)
+            ] : [];
+            Promise.all([
+                ...histogramPromises,
+                drawScatter(
+                    "raw-scatter", visualData, analysisData, statistics,
+                    standardized, pca6, pca2, analysisMeans, ranges
+                )
+            ]).then(resolve, reject);
+        }));
+    });
 
-    const scatterPromise = drawScatter(
-        "raw-scatter", visualData, analysisData, statistics,
-        standardized, pca6, pca2, analysisMeans, ranges
-    );
-
-    Promise.all([...histogramPromises, scatterPromise])
+    Promise.all([scatterPromise])
         .then(() => {
             if (generation !== renderGeneration) return;
+            if (window.Plotly?.Plots) {
+                Plotly.Plots.resize(document.getElementById("raw-scatter"));
+                if (quantitativeMode === "marginal") {
+                    Plotly.Plots.resize(document.getElementById("raw-x-histogram"));
+                    Plotly.Plots.resize(document.getElementById("raw-y-histogram"));
+                }
+            }
             initializePokemonHover();
             initializeChartInteractions("raw-scatter");
             suppressSelectionEvents = false;
@@ -2278,16 +2604,12 @@ function initializePokemonHoverForChart(chartId) {
 
 function resetFilters() {
 
-    document.getElementById("type-filter").value="all";
-    document.getElementById("secondary-type-filter").value="all";
-    syncTypeFilterSelectStyles();
-    document.querySelectorAll("#type-count-filter .filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
-    syncFilterChipGroup(document.getElementById("type-count-filter"));
-    ["evolution-stage-filter","legendary-filter","regional-form-filter","mega-filter"].forEach(id=>{
+    ["pokemon-type-filter","type-count-filter","evolution-stage-filter","evolution-form-filter","legendary-filter","paradox-filter","ultra-beast-filter","number-of-forms-filter","regional-form-filter"].forEach(id=>{
         const root=document.getElementById(id);
         root.querySelectorAll(".filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
         syncFilterChipGroup(root);
     });
+    syncPokemonTypeToggleButton();
     document.getElementById("color-by").value="type";
     scatterLayerMode = "points";
     [["points", "points-layer-button"], ["centroids", "centroids-layer-button"]]
@@ -2298,29 +2620,36 @@ function resetFilters() {
             button.setAttribute("aria-pressed", String(active));
         });
 
-    document.getElementById("min-total").value = 0;
-    document.getElementById("min-total-value").textContent = "0";
+    ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "mean_stats"].forEach(stat => {
+        const minInput = document.getElementById("stat-" + stat + "-min");
+        const maxInput = document.getElementById("stat-" + stat + "-max");
+        if (!minInput || !maxInput) return;
+        minInput.value = minInput.min;
+        maxInput.value = maxInput.max;
+        const fill = minInput.parentElement.querySelector(".dual-range-fill");
+        const minLabel=minInput.parentElement.querySelector(".stat-min-label"),maxLabel=minInput.parentElement.querySelector(".stat-max-label");
+        if(minLabel){minLabel.textContent=minInput.value;minLabel.style.left="0%";}
+        if(maxLabel){maxLabel.textContent=maxInput.value;maxLabel.style.left="100%";}
+        const minimum = Number(minInput.min) || 0;
+        const span = (Number(maxInput.max) || 1) - minimum;
+        fill.style.left = ((Number(minInput.value) - minimum) / span * 100) + "%";
+        fill.style.width = ((Number(maxInput.value) - Number(minInput.value)) / span * 100) + "%";
+    });
 
     document.getElementById("search").value = "";
 
     document.getElementById("x-axis").value = "Attack";
     document.getElementById("y-axis").value = "Defense";
     isStandardizedView = false;
-    document.getElementById("raw-view-button").classList.add("active");
-    document.getElementById("raw-view-button").setAttribute("aria-pressed", "true");
-    document.getElementById("standard-view-button").classList.remove("active");
-    document.getElementById("standard-view-button").setAttribute("aria-pressed", "false");
+    standardizationMethod = "subset";
+    document.querySelectorAll("[data-display-scale-select]").forEach(select => { select.value = "raw"; });
     document.getElementById("view-description").textContent = "Original Pokémon base-stat values";
 
     hiddenPokemonTypes.clear();
     selectedPokemonIds = null;
 
     // Reset the statistical reference population to the complete Pokédex.
-    referencePopulationMode = "full";
-    document.getElementById("full-reference-button").classList.add("active");
-    document.getElementById("full-reference-button").setAttribute("aria-pressed", "true");
-    document.getElementById("subset-reference-button").classList.remove("active");
-    document.getElementById("subset-reference-button").setAttribute("aria-pressed", "false");
+    standardizationMethod = "subset";
     standardizationReference = calculateStandardization(pokemonData);
     standardizationReferenceInfo = {
         label: "Full dataset",

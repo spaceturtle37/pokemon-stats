@@ -1452,13 +1452,11 @@ footer {
 #legendary-filter .filter-chip:nth-child(1) { --chip-hue: 195; }
 #legendary-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
 #legendary-filter .filter-chip:nth-child(3) { --chip-hue: 285; }
-#regional-form-filter .filter-chip:nth-child(1) { --chip-hue: 215; }
-#regional-form-filter .filter-chip:nth-child(2) { --chip-hue: 330; }
-#regional-form-filter .filter-chip:nth-child(3) { --chip-hue: 145; }
-#regional-form-filter .filter-chip:nth-child(4) { --chip-hue: 35; }
-#regional-form-filter .filter-chip:nth-child(5) { --chip-hue: 265; }
-#regional-form-filter .filter-chip:nth-child(6) { --chip-hue: 185; }
-#regional-form-filter .filter-chip:nth-child(7) { --chip-hue: 5; }
+
+
+
+
+
 
 
 /* Each global filter family has its own distinct, multi-color button palette. */
@@ -1470,13 +1468,13 @@ footer {
 #legendary-filter .filter-chip:nth-child(1) { --chip-hue: 180; }
 #legendary-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
 #legendary-filter .filter-chip:nth-child(3) { --chip-hue: 285; }
-#regional-form-filter .filter-chip:nth-child(1) { --chip-hue: 215; }
-#regional-form-filter .filter-chip:nth-child(2) { --chip-hue: 330; }
-#regional-form-filter .filter-chip:nth-child(3) { --chip-hue: 145; }
-#regional-form-filter .filter-chip:nth-child(4) { --chip-hue: 35; }
-#regional-form-filter .filter-chip:nth-child(5) { --chip-hue: 265; }
-#regional-form-filter .filter-chip:nth-child(6) { --chip-hue: 185; }
-#regional-form-filter .filter-chip:nth-child(7) { --chip-hue: 5; }
+
+
+
+
+
+
+
 #mega-filter .filter-chip:nth-child(1) { --chip-hue: 205; }
 #mega-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
 #type-count-filter .filter-chip[aria-pressed="true"],
@@ -1644,4 +1642,1066 @@ footer {
     .facet-grid-panels { grid-template-columns: 1fr; }
     .advanced-plot-controls, .pairplot-controls { grid-template-columns: 1fr; }
     .pairplot-chart { height: 620px; min-height: 0; aspect-ratio: auto; }
+}
+
+
+/* Explorer navigation: show one analysis page at a time and render it on demand. */
+.analysis-content > section[hidden] {
+    display: none !important;
+}
+.topbar nav a[aria-current="page"] {
+    color: var(--cyan);
+    border-bottom: 1px solid var(--cyan);
+    padding-bottom: 4px;
+}
+
+/* Pairplot variable-set control and horizontal continuous color scale. */
+.pairplot-controls { grid-template-columns: minmax(170px,1fr) minmax(190px,1fr) minmax(220px,1.4fr) auto; }
+.pairplot-controls select { width:100%; }
+.pairplot-chart { min-height:900px; }
+@media (max-width:1000px) { .pairplot-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:650px) { .pairplot-controls { grid-template-columns:1fr; } }
+
+/* Evolution-stage controls arranged as a three-level pyramid. */
+#evolution-stage-filter { display:flex; flex-direction:column; align-items:center; gap:9px; }
+.stage-pyramid-row { width:100%; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.stage-pyramid-label { color:var(--soft); font-size:9px; font-weight:700; letter-spacing:.25px; }
+.stage-pyramid-buttons { display:flex; justify-content:center; gap:6px; }
+.stage-pyramid-buttons .filter-chip { min-width:66px; }
+.stage-pyramid-row:nth-child(1) .filter-chip { --chip-hue:205; }
+.stage-pyramid-row:nth-child(2) .filter-chip { --chip-hue:48; }
+.stage-pyramid-row:nth-child(3) .filter-chip { --chip-hue:135; }
+
+/* Evolution-form filter palette. */
+#evolution-form-filter .filter-chip:nth-child(1) { --chip-hue:48; }
+#evolution-form-filter .filter-chip:nth-child(2) { --chip-hue:205; }
+#evolution-form-filter .filter-chip:nth-child(3) { --chip-hue:135; }
+#evolution-form-filter .filter-chip:nth-child(4) { --chip-hue:285; }
+#evolution-form-filter .filter-chip:nth-child(5) { --chip-hue:190; }
+#evolution-form-filter .filter-chip:nth-child(6) { --chip-hue:25; }
+
+/* Keep the evolution-stage groups in one vertical stack. */
+#evolution-stage-filter {
+    display:flex !important;
+    flex-direction:column !important;
+    flex-wrap:nowrap !important;
+    align-items:stretch !important;
+    width:100%;
+    gap:12px;
+}
+#evolution-stage-filter .stage-pyramid-row {
+    display:flex;
+    flex:0 0 100%;
+    width:100%;
+    flex-direction:column;
+    align-items:center;
+}
+#evolution-stage-filter .stage-pyramid-buttons {
+    display:flex;
+    flex-direction:row;
+    justify-content:center;
+    width:100%;
+}
+
+
+/* User-resizable global filter rail. */
+.stat-lab-layout { --filter-panel-width: 280px; grid-template-columns: minmax(220px, var(--filter-panel-width)) 8px minmax(0, 1fr); gap: 0 10px; }
+.stat-lab-layout > .control-panel { width:100%; min-width:0; max-height:none; overflow:visible; }
+.filter-resize-handle { position:relative; align-self:stretch; min-height:100%; cursor:col-resize; touch-action:none; border-radius:5px; outline:none; }
+.filter-resize-handle::before { content:""; position:absolute; top:0; bottom:0; left:3px; width:2px; border-radius:2px; background:#34475e; transition:background .15s,width .15s,left .15s; }
+.filter-resize-handle:hover::before,.filter-resize-handle:focus-visible::before,.filter-resize-handle.is-dragging::before { left:2px; width:4px; background:var(--cyan); }
+#type-count-filter,#evolution-stage-filter,#legendary-filter,#regional-form-filter,#evolution-form-filter { width:100%; }
+#type-count-filter,#legendary-filter,#regional-form-filter,#evolution-form-filter { display:grid; grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); align-items:stretch; gap:6px; }
+#type-count-filter .filter-chip,#legendary-filter .filter-chip,#regional-form-filter .filter-chip,#evolution-form-filter .filter-chip { width:100%; min-width:0; text-align:center; }
+#evolution-stage-filter { max-height:none !important; overflow:visible !important; padding:10px; }
+#evolution-stage-filter .stage-pyramid-row { flex:0 0 auto; }
+#evolution-stage-filter .stage-pyramid-buttons { width:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(66px,1fr)); }
+#evolution-stage-filter .stage-pyramid-buttons .filter-chip { width:100%; min-width:0; }
+#evolution-form-filter .filter-chip:nth-child(5) { --chip-hue:25; }
+@media (max-width:800px) { .stat-lab-layout { grid-template-columns:minmax(0,1fr); gap:12px; } .filter-resize-handle { display:none; } .stat-lab-layout > .control-panel { position:relative; top:auto; max-height:none; overflow:visible; } }
+
+
+/* Compact, color-coded global Pokémon type filters and per-stat ranges. */
+#pokemon-type-filter { display:grid; grid-template-columns:repeat(auto-fit,minmax(58px,1fr)); gap:6px; }
+#pokemon-type-filter .filter-chip { width:100%; padding:7px 4px; border-color:transparent; color:#101827; text-align:center; font-size:9px; font-weight:800; }
+#pokemon-type-filter .filter-chip[aria-pressed="false"] { background:#101a29 !important; border-color:#34475e !important; color:#718096 !important; opacity:.65; }
+#pokemon-type-filter .filter-chip:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+.stats-range-filters { display:flex; flex-direction:column; gap:11px; }
+.stat-range-row { padding:8px 9px; border:1px solid #263b52; border-radius:8px; background:rgba(8,18,31,.34); }
+.stat-range-heading { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:5px; color:#dce6f2; font-size:10px; font-weight:800; }
+.stat-range-heading output { color:var(--cyan); font:700 10px monospace; white-space:nowrap; }
+.stat-range-controls { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.stat-range-control { display:flex !important; flex-direction:column; gap:2px; margin:0 !important; color:var(--muted) !important; font-size:9px !important; }
+.stat-range-control input[type="range"] { width:100%; min-width:0; margin:3px 0; accent-color:var(--cyan); }
+
+
+/* Header identity, compact project note, and streamlined filter controls. */
+.brand { white-space: nowrap; }
+.brand strong { letter-spacing: .04em; }
+.filter-group-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; }
+.filter-group-heading > label { margin:0; }
+.filter-clear-button { padding:4px 8px; border:1px solid #40536a; border-radius:6px; background:#172638; color:#b9c8d8; font:700 10px Manrope,sans-serif; cursor:pointer; }
+.filter-clear-button:hover { border-color:var(--cyan); color:var(--cyan); }
+#regional-form-filter { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+#regional-form-filter .filter-chip { min-height:34px; padding:7px 5px; font-size:10px; }
+#evolution-form-filter { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#evolution-form-filter .filter-chip { min-height:34px; }
+.about-inline { display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:12px; white-space:nowrap; }
+.about-inline h2,.about-inline p { margin:0; }
+.about-inline h2 { flex:0 0 auto; }
+.about-inline p { flex:0 1 auto; }
+.about-inline a { flex:0 0 auto; }
+.dual-range-slider { position:relative; height:27px; margin:2px 4px 0; }
+.dual-range-track { position:absolute; top:11px; left:0; right:0; height:5px; border-radius:5px; background:#34475e; pointer-events:none; }
+.dual-range-fill { position:absolute; top:0; height:5px; border-radius:5px; background:var(--cyan); }
+.dual-range-input { appearance:none; -webkit-appearance:none; position:absolute; inset:0; width:100%; height:27px; margin:0; background:transparent; pointer-events:none; }
+.dual-range-input::-webkit-slider-runnable-track { height:5px; background:transparent; }
+.dual-range-input::-moz-range-track { height:5px; background:transparent; }
+.dual-range-input::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:14px; height:14px; margin-top:-4.5px; border:2px solid #0c1422; border-radius:50%; background:var(--cyan); box-shadow:0 0 0 1px var(--cyan); pointer-events:auto; cursor:ew-resize; }
+.dual-range-input::-moz-range-thumb { width:10px; height:10px; border:2px solid #0c1422; border-radius:50%; background:var(--cyan); box-shadow:0 0 0 1px var(--cyan); pointer-events:auto; cursor:ew-resize; }
+.dual-range-min { z-index:3; }
+.dual-range-max { z-index:2; }
+@media (max-width:800px) {
+  .about-inline { flex-wrap:wrap; white-space:normal; }
+}
+@media (max-width:430px) {
+  #regional-form-filter { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+
+/* Center the explorer tabs independently of the brand at the left. */
+.topbar { position: relative; }
+.topbar nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: clamp(9px, 1.35vw, 18px);
+    white-space: nowrap;
+}
+.topbar nav a { font-size: clamp(9px, .82vw, 12px); }
+@media (max-width: 1050px) {
+    .topbar nav { gap: 8px; }
+    .topbar nav a { font-size: 9px; }
+}
+@media (max-width: 800px) {
+    .topbar { height: auto; min-height: 78px; flex-wrap: wrap; justify-content: center; padding: 10px 0; gap: 8px; }
+    .topbar .brand { margin-right: auto; }
+    .topbar nav {
+        position: static;
+        transform: none;
+        width: 100%;
+        height: auto;
+        justify-content: center;
+        flex-wrap: wrap;
+        white-space: normal;
+        gap: 5px 13px;
+    }
+    .topbar nav a { height: auto; padding: 5px 0; font-size: 10px; }
+}
+
+/* Dark no-results state with a single Pikachu overlay per active explorer. */
+.no-results-host { position: relative; isolation: isolate; background: #0c1422 !important; }
+.no-results-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 240px;
+    padding: 22px;
+    border: 1px solid #34475e;
+    border-radius: 10px;
+    background: rgba(12, 20, 34, .96);
+    text-align: center;
+}
+.no-results-overlay img { width: clamp(100px, 18%, 180px); max-height: 190px; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,.32)); }
+.no-results-message { display: flex; flex-direction: column; gap: 5px; }
+.no-results-message strong { color: #f5d66f; font-size: clamp(14px, 1.6vw, 19px); }
+.no-results-message span { color: #a9b8ca; font-size: 11px; }
+
+
+/* Keep Facet Grid and Pairplot category/type badges in balanced rows. */
+#facet-color-legend .type-legend-items,
+#pairplot-color-legend .type-legend-items {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+    align-items: stretch;
+}
+#facet-color-legend .pokemon-type-badge,
+#pairplot-color-legend .pokemon-type-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    text-align: center;
+}
+@media (max-width: 900px) {
+    #facet-color-legend .type-legend-items,
+    #pairplot-color-legend .type-legend-items {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+@media (max-width: 560px) {
+    #facet-color-legend .type-legend-items,
+    #pairplot-color-legend .type-legend-items {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+
+/* Filter-button groups use a consistent equal-width grid based on option count. */
+.control-panel .checkbox-filter:not(#pokemon-type-filter):not(#evolution-stage-filter) {
+    display: grid;
+    grid-template-columns: repeat(var(--filter-option-count, 2), minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+}
+.control-panel .checkbox-filter:not(#pokemon-type-filter):not(#evolution-stage-filter) .filter-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    padding: 7px 5px;
+    text-align: center;
+    line-height: 1.25;
+    white-space: normal;
+}
+#regional-form-filter { grid-template-columns: repeat(var(--filter-option-count, 3), minmax(0, 1fr)) !important; }
+#ultra-beast-filter .filter-chip, #number-of-forms-filter .filter-chip { min-height: 36px; }
+
+#quantitative-chart-panel { width: 100%; min-width: 0; }
+#quantitative-chart { display: block; width: 100%; min-width: 0; height: 550px; min-height: 550px; }
+#residual-diagnostic-view { width: 100%; min-width: 0; }
+
+
+/* Filter tabs keep the global rail compact while preserving shared filter state. */
+.filter-utility-controls { margin: 10px 0 14px; }
+.filter-utility-controls > label { display:block; margin-bottom:6px; color:var(--muted); font-size:10px; font-weight:700; }
+.filter-utility-controls input { width:100%; }
+.filter-tab-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin:0 0 13px; padding:4px; border:1px solid #263b52; border-radius:9px; background:#0a1422; }
+.filter-tab { min-width:0; padding:8px 4px; border:1px solid transparent; border-radius:6px; background:transparent; color:#9eafc3; font:700 10px Manrope,sans-serif; cursor:pointer; }
+.filter-tab.active { background:#254052; border-color:#477487; color:#72ded8; }
+.filter-tab-panel[hidden] { display:none !important; }
+.filter-tab-panel > .control-group { margin-bottom:14px; }
+.stat-subset-summary { margin:0 0 6px; color:#8fa2b8; font:9px Manrope,sans-serif; font-variant-numeric:tabular-nums; }
+#facet-color-legend .type-legend-items,
+#pairplot-color-legend .type-legend-items { grid-template-columns:repeat(6,minmax(0,1fr)); }
+@media (max-width:900px) {
+ #facet-color-legend .type-legend-items,#pairplot-color-legend .type-legend-items { grid-template-columns:repeat(6,minmax(0,1fr)); }
+}
+@media (max-width:560px) {
+ #facet-color-legend .type-legend-items,#pairplot-color-legend .type-legend-items { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+
+
+/* Search field, shared filter palette, and subset reference marks on stat sliders. */
+.filter-utility-controls input[type="search"] {
+    height:42px; min-height:42px; padding:0 12px;
+    border:1px solid #2d4663; border-radius:8px;
+    background:#10243a; color:#f1f5fb; color-scheme:dark;
+    font:500 12px Manrope,sans-serif;
+}
+.filter-utility-controls input[type="search"]::placeholder { color:#8295ac; opacity:1; }
+.filter-utility-controls input[type="search"]:focus { outline:2px solid #65d6d1; outline-offset:1px; border-color:#65d6d1; }
+.filter-categories-label { margin-top:10px; padding-top:9px; border-top:1px solid #29394f; color:#a9b9cb; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+#pokemon-type-filter .filter-chip { color:#fff !important; text-shadow:0 1px 2px rgba(0,0,0,.65); }
+#pokemon-type-filter .filter-chip[aria-pressed="false"] { color:#8293a7 !important; text-shadow:none; }
+.filter-tab-panel .filter-chip[aria-pressed="true"] { color:#fff; background:var(--filter-choice-color,#0072B2); border-color:var(--filter-choice-color,#0072B2); text-shadow:0 1px 2px rgba(0,0,0,.45); }
+.filter-tab-panel .filter-chip[aria-pressed="false"] { background:#101a29 !important; border-color:#34475e !important; color:#8293a7 !important; text-shadow:none; }
+.stat-range-row .stat-subset-summary { display:none; }
+.dual-range-track { z-index:1; }
+.stat-reference-marker { position:absolute; top:-5px; width:3px; height:15px; border:1px solid rgba(255,255,255,.75); border-radius:1px; transform:translateX(-50%); z-index:6; pointer-events:auto; box-shadow:0 0 3px rgba(0,0,0,.85); }
+.stat-reference-min,.stat-reference-max { height:13px; top:-4px; }
+.stat-reference-mean { height:17px; top:-6px; width:4px; }
+.dual-range-input { z-index:2; }
+.dual-range-min { z-index:5; }
+.dual-range-max { z-index:4; }
+#quantitative-chart-panel { display:block; width:100%; min-width:0; }
+#quantitative-chart { width:100%; min-width:0; min-height:550px; height:550px; }
+#residual-diagnostic-view:not([hidden]) { display:flex; }
+
+.stat-reference-marker { pointer-events:none; }
+
+.stat-range-row { background:var(--stat-color,#34475E); border-color:rgba(255,255,255,.18); color:#fff; padding:10px 10px 8px; }
+.stat-range-heading { color:#fff; margin-bottom:16px; font-size:11px; }
+.stat-range-heading output { display:none; }
+.stat-range-row .dual-range-track { background:rgba(0,0,0,.28); }
+.stat-range-row .dual-range-fill { background:rgba(255,255,255,.72); }
+.stat-range-row .dual-range-input::-webkit-slider-thumb { background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.35); }
+.stat-range-row .dual-range-input::-moz-range-thumb { background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.35); }
+.stat-reference-marker { background:#080808 !important; width:3px; height:15px; top:-5px; border:1px solid rgba(255,255,255,.85); }
+.stat-handle-label { position:absolute; top:-18px; transform:translateX(-50%); color:#fff; background:rgba(0,0,0,.72); border:1px solid rgba(255,255,255,.25); border-radius:4px; padding:1px 4px; min-width:20px; text-align:center; font:700 9px monospace; line-height:13px; white-space:nowrap; z-index:8; pointer-events:none; }
+.stat-range-row .dual-range-slider { margin-top:5px; }
+
+.about-repository-link { display:block; flex-basis:100%; margin-top:4px; }
+.marginal-chart { grid-template-columns:115px minmax(0,1fr); grid-template-rows:115px 560px 30px; }
+.marginal-chart .x-histogram { grid-column:2; grid-row:1; }
+.marginal-chart .y-histogram { grid-column:1; grid-row:2; height:560px; }
+.marginal-chart .scatter-container { grid-column:2; grid-row:2; height:560px; }
+.marginal-chart .x-axis-label { grid-column:2; grid-row:3; }
+.marginal-chart .scatter-plot { width:100%; height:560px; }
+#quantitative-chart-panel { display:block; width:100%; min-width:0; overflow:visible; }
+#quantitative-chart { display:block; width:100%; height:550px; min-height:550px; }
+
+
+/* Keep the two-quantitative marginal layout in one consistent row order:
+   X histogram, scatter + Y histogram, then the X-axis label. */
+#quantitative-marginal-view.marginal-chart {
+    grid-template-columns: 115px minmax(0, 1fr);
+    grid-template-rows: 115px 560px 30px;
+    align-items: stretch;
+}
+#quantitative-marginal-view .x-histogram { grid-column: 2; grid-row: 1; }
+#quantitative-marginal-view .y-histogram { grid-column: 1; grid-row: 2; height: 560px; }
+#quantitative-marginal-view .scatter-container { grid-column: 2; grid-row: 2; height: 560px; min-height: 560px; }
+#quantitative-marginal-view .scatter-plot { width: 100%; height: 560px; min-height: 560px; }
+#quantitative-marginal-view .x-axis-label { grid-column: 2; grid-row: 3; }
+@media (max-width: 550px) {
+    #quantitative-marginal-view.marginal-chart {
+        grid-template-columns: 75px minmax(0, 1fr);
+        grid-template-rows: 90px 480px 30px;
+    }
+    #quantitative-marginal-view .y-histogram,
+    #quantitative-marginal-view .scatter-container,
+    #quantitative-marginal-view .scatter-plot { height: 480px; min-height: 480px; }
+}
+
+.profile-identity{display:flex;align-items:center;gap:18px;margin:18px 0;padding:14px 18px;background:rgba(8,18,31,.45);border:1px solid var(--line);border-radius:12px}
+.profile-identity img{width:112px;height:112px;object-fit:contain}
+.profile-identity h3{margin:0 0 6px;color:#f1f5fb}
+.profile-identity p{margin:0;display:flex;gap:6px;flex-wrap:wrap}
+.profile-chart-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.profile-chart-grid .categorical-chart-panel{min-width:0;padding:10px}
+.profile-chart-grid .categorical-chart-heading{margin-bottom:2px}
+.profile-chart{display:block;width:100%;height:340px;min-width:0}
+.gaussian-toggle{display:flex;align-items:center;gap:7px;color:#c5d0de;font-size:.78rem;white-space:nowrap}
+.gaussian-toggle input{accent-color:#f5d66f}
+.stat-boxplot-whisker{position:absolute;top:50%;height:2px;background:#e2e8f0;transform:translateY(-50%);pointer-events:none;z-index:3}
+.stat-boxplot-box{position:absolute;top:50%;height:12px;min-width:2px;background:rgba(101,214,209,.55);border:1px solid #65d6d1;transform:translateY(-50%);pointer-events:none;z-index:4}
+.stat-reference-q1,.stat-reference-q3{background:#f1f5fb}
+.stat-reference-median{height:16px;width:3px;background:#f5d66f;z-index:5}
+.stat-reference-min,.stat-reference-max{height:9px;width:2px;background:#f1f5fb;z-index:5}
+@media(max-width:1100px){.profile-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-chart{height:330px}}@media(max-width:620px){.profile-chart-grid{grid-template-columns:1fr}.profile-chart{height:320px}}
+
+
+/* Shared horizontal control-row convention for all explorer tabs. */
+.categorical-workspace { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.categorical-controls {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
+    align-items:end;
+    gap:10px;
+    padding:12px 14px;
+}
+.categorical-controls .control-group { min-width:0; margin:0; }
+.categorical-controls .control-group label { display:block; min-height:2.2em; }
+.categorical-controls select { width:100%; min-width:0; }
+.categorical-control-note { grid-column:1/-1; margin:0; }
+@media(max-width:650px) {
+    .categorical-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:430px) {
+    .categorical-controls { grid-template-columns:minmax(0,1fr); }
+    .categorical-controls .control-group label { min-height:0; }
+}
+
+/* Show all eighteen types at once in the global filter panel. */
+#pokemon-type-filter {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-auto-rows:32px;
+    gap:6px;
+    max-height:none !important;
+    height:auto;
+    overflow:visible !important;
+}
+#pokemon-type-filter .filter-chip {
+    width:100%;
+    min-width:0;
+    min-height:32px;
+    padding:5px 3px;
+    font-size:9px;
+}
+
+/* Regional filter colors are assigned from the rendered left-to-right option order. */
+#regional-form-filter { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+
+/* Pokémon comparison controls and radar labels need a little extra breathing room. */
+.profile-controls {
+    display:grid;
+    grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(190px,1fr) auto;
+    align-items:end;
+}
+.profile-controls .control-group { width:100%; min-width:0; }
+.profile-controls .view-toggle { display:flex; width:100%; }
+.profile-controls .view-toggle button { flex:1 1 0; white-space:nowrap; }
+.profile-chart { height:370px; }
+@media(max-width:900px) {
+    .profile-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:520px) {
+    .profile-controls { grid-template-columns:minmax(0,1fr); }
+}
+
+/* Put the X-axis caption directly below the top marginal histogram, above the scatter. */
+#quantitative-marginal-view.marginal-chart {
+    grid-template-columns:115px minmax(0,1fr);
+    grid-template-rows:115px 30px 560px;
+}
+#quantitative-marginal-view .x-histogram { grid-column:2; grid-row:1; }
+#quantitative-marginal-view .x-axis-label { grid-column:2; grid-row:2; }
+#quantitative-marginal-view .y-histogram { grid-column:1; grid-row:3; height:560px; }
+#quantitative-marginal-view .scatter-container { grid-column:2; grid-row:3; height:560px; min-height:560px; }
+#quantitative-marginal-view .scatter-plot { width:100%; height:560px; min-height:560px; }
+@media(max-width:550px) {
+    #quantitative-marginal-view.marginal-chart { grid-template-columns:75px minmax(0,1fr); grid-template-rows:90px 30px 480px; }
+    #quantitative-marginal-view .y-histogram,
+    #quantitative-marginal-view .scatter-container,
+    #quantitative-marginal-view .scatter-plot { height:480px; min-height:480px; }
+}
+
+
+/* Five controls in the two-quantitative explorer follow the shared left-to-right order. */
+.scatter-axis-controls {
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:end;
+}
+.scatter-axis-controls .control-group { min-width:0; margin:0; }
+.scatter-axis-controls .control-group label { min-height:2.2em; }
+.scatter-axis-controls select { width:100%; min-width:0; }
+@media(max-width:1050px) {
+    .scatter-axis-controls { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:650px) {
+    .scatter-axis-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:430px) {
+    .scatter-axis-controls { grid-template-columns:minmax(0,1fr); }
+    .scatter-axis-controls .control-group label { min-height:0; }
+}
+
+
+/* Facet Grid and Pairplot controls also remain in a single horizontal row on desktop. */
+#facetgrid .advanced-plot-controls { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.pairplot-controls { grid-template-columns:repeat(3,minmax(160px,1fr)); align-items:end; }
+@media(max-width:1050px) {
+    #facetgrid .advanced-plot-controls { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .pairplot-controls { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:650px) {
+    #facetgrid .advanced-plot-controls,.pairplot-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:430px) {
+    #facetgrid .advanced-plot-controls,.pairplot-controls { grid-template-columns:minmax(0,1fr); }
+}
+
+.profile-identity .profile-type-entry { display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; margin-right:10px; }
+.profile-identity .profile-type-entry strong { color:#f1f5fb; font-size:10px; }
+
+.single-variable-charts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.single-variable-charts > .categorical-chart-panel:nth-child(1),
+.single-variable-charts > .categorical-chart-panel:nth-child(2) { grid-column:1 / -1; }
+.single-variable-charts .categorical-chart { width:100%; }
+#single-qq-chart, #single-pp-chart { width:100%; }
+.profile-comparison-identities { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+.profile-identity-side { display:flex;align-items:center;gap:14px;min-width:0; }
+.profile-identity-side img { width:104px;height:104px;flex:0 0 104px;object-fit:contain; }
+.profile-identity-right { flex-direction:row-reverse;text-align:right; }
+.profile-identity-right p { justify-content:flex-end; }
+@media(max-width:620px) {
+  .profile-comparison-identities { grid-template-columns:1fr; }
+  .profile-identity-right { flex-direction:row;text-align:left; }
+  .profile-identity-right p { justify-content:flex-start; }
+  .single-variable-charts { grid-template-columns:1fr; }
+  .single-variable-charts > .categorical-chart-panel:nth-child(1),
+  .single-variable-charts > .categorical-chart-panel:nth-child(2) { grid-column:1; }
+}
+
+/* Single quantitative explorer displays one selected visualization at a time. */
+.single-variable-charts { grid-template-columns:minmax(0,1fr); }
+.single-variable-chart-panel { grid-column:1 / -1; }
+.single-variable-charts .categorical-chart { height:560px; }
+@media(max-width:550px) {
+  .single-variable-charts .categorical-chart { height:430px; }
+}
+.single-profile-controls {
+    grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(240px,1.2fr) auto;
+}
+.single-profile-controls .reference-population-controls { align-self:end; }
+.single-profile-identity .profile-identity-right { justify-content:flex-end; }
+@media(max-width:900px) {
+  .single-profile-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:520px) {
+  .single-profile-controls { grid-template-columns:minmax(0,1fr); }
+}
+
+.single-variable-section .single-variable-controls {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
+    align-items:end;
+    gap:12px;
+}
+.single-variable-section .single-variable-controls .control-group {
+    width:100%;
+    min-width:0;
+}
+.single-variable-section .single-variable-controls .reference-population-controls {
+    align-self:end;
+}
+
+
+/* Selected Pokémon count is the prominent summary at the top of Global Filters. */
+.global-selected-count {
+    margin: 8px 0 18px;
+    color: #f5d66f;
+    font: 800 clamp(24px, 2.2vw, 34px)/1.1 Manrope, sans-serif;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Use the identity row's remaining width for a compact Pokédex fact sheet. */
+.single-profile-identity { align-items: center; }
+.single-profile-identity .profile-identity-left { flex: 0 0 32%; min-width: 250px; }
+.single-pokedex-details { display: block; flex: 1 1 auto; min-width: 0; text-align: left; }
+.single-pokedex-details > div { width: 100%; }
+.single-pokedex-details h3 { margin-bottom: 10px; }
+#single-profile-pokedex-details {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 16px;
+    margin: 0;
+}
+#single-profile-pokedex-details > div { min-width: 0; }
+#single-profile-pokedex-details dt {
+    color: #8fa2b8;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+#single-profile-pokedex-details dd {
+    margin: 3px 0 0;
+    color: #f1f5fb;
+    font-size: 11px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+@media(max-width:900px) {
+    .single-profile-identity .profile-identity-left { flex-basis: 38%; min-width: 210px; }
+    #single-profile-pokedex-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media(max-width:620px) {
+    .single-profile-identity .profile-identity-left { min-width: 0; }
+    #single-profile-pokedex-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Square Q-Q and P-P plotting regions expand with the available page width. */
+.single-variable-chart-panel[data-single-plot="qq"],
+.single-variable-chart-panel[data-single-plot="pp"] {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+}
+#single-qq-chart, #single-pp-chart {
+    display: block;
+    width: 100%;
+    height: min(82vw, 900px);
+    min-height: 680px;
+    margin-left: 0;
+}
+@media(max-width:700px) {
+    #single-qq-chart, #single-pp-chart { height: 88vw; min-height: 360px; }
+}
+
+/* The two-categorical chart uses the full analysis column width. */
+#categorical-explorer .categorical-workspace,
+#categorical-explorer .categorical-chart-panel,
+#categorical-chart {
+    width: 100%;
+    min-width: 0;
+}
+#categorical-chart { height: 640px; }
+.display-scale-toggle { flex-wrap: wrap; }
+.display-scale-toggle button { flex: 1 1 auto; min-width: 112px; }
+
+
+/* Group sizes are summarized once in Global Filters, not repeated in chart headings. */
+.population-fraction:not(#profile-pokemon-number) { display: none !important; }
+#profile-pokemon-number { display: inline-flex; }
+
+
+/* Display Scale is a single, synchronized reference-dataset selector. */
+.display-scale-select {
+    width: 100%;
+    min-width: 190px;
+    background: #111e30;
+    color: #e8eef7;
+    border: 1px solid #34475e;
+    border-radius: 8px;
+    padding: 9px 32px 9px 11px;
+    font: 600 11px Manrope, sans-serif;
+}
+
+/* Evolution relatives use compact artwork cards beside the Pokédex facts. */
+.evolution-chain-section {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #29394f;
+}
+.evolution-chain-section h4 {
+    margin: 0 0 10px;
+    color: #c5d0de;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.evolution-chain-group + .evolution-chain-group { margin-top: 12px; }
+.evolution-chain-group h5 {
+    margin: 0 0 7px;
+    color: #8fa2b8;
+    font-size: 10px;
+    font-weight: 700;
+}
+.evolution-chain-card-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+.evolution-chain-card {
+    display: flex;
+    flex: 0 1 112px;
+    min-width: 90px;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 7px;
+    background: rgba(17,30,48,.72);
+    border: 1px solid #29394f;
+    border-radius: 9px;
+    text-align: center;
+}
+.evolution-chain-card img {
+    width: 66px;
+    height: 66px;
+    object-fit: contain;
+}
+.evolution-chain-card strong {
+    color: #f1f5fb;
+    font-size: 10px;
+    line-height: 1.2;
+}
+.evolution-chain-types {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+.evolution-chain-types .pokemon-type-badge {
+    padding: 3px 5px;
+    font-size: 8px;
+}
+.evolution-chain-empty {
+    margin: 0;
+    color: #8293a7;
+    font-size: 10px;
+}
+
+/* Category/type legends use an even grid rather than Plotly's uneven text wrapping. */
+.type-legend-items {
+    width: 100%;
+    align-items: stretch;
+}
+.type-legend-items .pokemon-type-badge {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+#single-dotplot-color-legend { margin-top: 8px; }
+#single-dotplot-color-legend:empty { display: none; }
+
+
+/* Keep the Pokédex fact sheet and evolutionary data side by side. */
+.profile-identity-right.single-profile-information { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(180px,1fr); gap:18px; align-items:start; flex:1 1 auto; min-width:0; text-align:left; flex-direction:initial; }
+.single-profile-information > section { min-width:0; }
+.single-profile-information .evolution-chain-section { margin:0; padding:0 0 0 16px; border-left:1px solid #29394f; }
+.single-profile-information .evolution-chain-section h3 { margin:0 0 10px; }
+.single-profile-information .evolution-chain-cards { display:flex; flex-direction:column; gap:10px; max-height:300px; overflow-y:auto; }
+.single-profile-information .evolution-chain-card-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(76px,1fr)); gap:7px; }
+.single-profile-information .evolution-chain-card { min-width:0; }
+@media(max-width:900px) { .single-profile-information { grid-template-columns:minmax(0,1fr); } .single-profile-information .evolution-chain-section { border-left:0; border-top:1px solid #29394f; padding:14px 0 0; } }
+
+/* Q-Q and P-P panels use a square plotting region while occupying the full row. */
+.single-variable-chart-panel[data-single-plot="qq"], .single-variable-chart-panel[data-single-plot="pp"] { width:100%; min-width:0; }
+#single-qq-chart, #single-pp-chart { width:100%; max-width:1000px; height:min(80vw,1000px); min-height:650px; margin:0; }
+@media(max-width:700px) { #single-qq-chart, #single-pp-chart { height:88vw; min-height:340px; } }
+
+/* Give the two-quantitative scatter and its marginal histograms the full page column. */
+#stat-lab .chart-view, #stat-lab #quantitative-marginal-view { width:100%; max-width:none; }
+#stat-lab #quantitative-marginal-view.marginal-chart { grid-template-columns:115px minmax(0,1fr); }
+#stat-lab .marginal-chart .scatter-container, #stat-lab .marginal-chart .scatter-plot { width:100%; min-width:0; }
+
+/* Normality plots remain square, retain their full previous size, and align left. */
+.evolution-chain-section { margin-top:0; padding-top:0; border-top:0; }
+
+.single-profile-information .evolution-chain-section {
+    border-left: 0;
+    padding-left: 0;
+}
+.single-categorical-controls { justify-content: flex-start; }
+
+
+/* Use the full analysis-column width for the square normality plots. */
+#single-qq-chart, #single-pp-chart {
+    width: 100%;
+    max-width: none;
+    height: min(92vw, 1200px);
+    min-height: 720px;
+    margin: 0;
+}
+@media (max-width: 700px) {
+    #single-qq-chart, #single-pp-chart { height: 92vw; min-height: 360px; }
+}
+
+/* Reserve enough chart height and lower margin for every scatter legend row. */
+#raw-scatter { width: 100%; min-width: 0; height: 760px; min-height: 760px; }
+.scatter-container { height: 760px; min-height: 760px; }
+
+
+/* Final sizing rules for the single-variable normality plots: each square plot
+   uses the full analysis-column width instead of shrinking into a narrow grid. */
+.single-variable-charts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    width: 100%;
+    min-width: 0;
+    gap: 18px;
+}
+.single-variable-chart-panel {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+}
+.single-variable-chart-panel[data-single-plot="qq"],
+.single-variable-chart-panel[data-single-plot="pp"] {
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
+}
+#single-qq-chart, #single-pp-chart {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    margin: 0;
+}
+
+/* Keep the Y marginal histogram's plotting domain aligned with the scatter's
+   reduced plotting domain (the scatter reserves room for its multi-row legend). */
+#quantitative-marginal-view .y-histogram {
+    height: 560px;
+    min-height: 560px;
+}
+#quantitative-marginal-view .scatter-container,
+#quantitative-marginal-view .scatter-plot,
+#raw-scatter {
+    height: 560px;
+    min-height: 560px;
+}
+.scatter-container { height: 560px; min-height: 560px; }
+
+/* Navigation tabs are grouped by analysis family with distinct, restrained colors. */
+.topbar nav { gap: 8px; }
+.topbar nav a.nav-tab:nth-child(3),
+.topbar nav a.nav-tab:nth-child(5),
+.topbar nav a.nav-tab:nth-child(8) { margin-left: 10px; }
+.topbar nav a.nav-tab {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    height: auto;
+    min-height: 42px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.topbar nav a.nav-tab .nav-tab-subtitle {
+    font-size: .92em;
+    font-weight: 600;
+    opacity: .88;
+}
+.topbar nav a.nav-tab-profile {
+    color: #f2c879;
+    background: rgba(180, 125, 48, .12);
+    border-color: rgba(242, 200, 121, .24);
+}
+.topbar nav a.nav-tab-single {
+    color: #76d9ce;
+    background: rgba(62, 160, 151, .12);
+    border-color: rgba(118, 217, 206, .24);
+}
+.topbar nav a.nav-tab-pair {
+    color: #c2a6ff;
+    background: rgba(139, 110, 210, .13);
+    border-color: rgba(194, 166, 255, .25);
+}
+.topbar nav a.nav-tab-advanced {
+    color: #8fc5f5;
+    background: rgba(72, 132, 190, .13);
+    border-color: rgba(143, 197, 245, .25);
+}
+.topbar nav a.nav-tab:hover,
+.topbar nav a.nav-tab.active,
+.topbar nav a.nav-tab[aria-current="page"] {
+    filter: brightness(1.16);
+    border-color: currentColor;
+    box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+}
+@media (max-width: 1050px) {
+    .topbar nav { gap: 8px; }
+    .topbar nav a.nav-tab { padding: 5px 7px; }
+}
+@media (max-width: 800px) {
+     .topbar nav { gap: 7px 10px; }
+    .topbar nav a.nav-tab { min-height: 38px; }
+    .topbar nav a.nav-tab:nth-child(3),
+    .topbar nav a.nav-tab:nth-child(5),
+    .topbar nav a.nav-tab:nth-child(8) { margin-left: 0; }
+}
+
+
+/* Active analysis tab: stronger selected outline with a distinct underline. */
+.topbar nav a.nav-tab[aria-current="page"] {
+    border: 3px solid currentColor;
+    border-bottom-width: 5px;
+    padding-bottom: 6px;
+    box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 18%, transparent);
+    filter: brightness(1.2);
+}
+
+/* Let normality plots use the entire analysis column, without inherited
+   max-widths, centering, or grid sizing constraining their panel. */
+.stat-lab-layout > .analysis-content {
+    grid-column: 3;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+#single-variable-explorer,
+#single-variable-explorer .single-variable-charts,
+#single-variable-explorer .single-variable-chart-panel[data-single-plot="qq"],
+#single-variable-explorer .single-variable-chart-panel[data-single-plot="pp"] {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+#single-variable-explorer .single-variable-charts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+}
+#single-variable-explorer .single-variable-chart-panel[data-single-plot="qq"],
+#single-variable-explorer .single-variable-chart-panel[data-single-plot="pp"] {
+    grid-column: 1;
+    justify-self: stretch;
+    align-self: stretch;
+    margin-inline: 0;
+    box-sizing: border-box;
+}
+#single-qq-chart,
+#single-pp-chart {
+    display: block;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 1 / 1;
+    margin: 0 !important;
+}
+@media (max-width: 700px) {
+    #single-qq-chart,
+    #single-pp-chart {
+        aspect-ratio: 1 / 1;
+    }
+}
+
+
+/* Match the vertical breathing room used by the other analysis tabs. */
+#single-pokemon-explorer {
+    margin-top: 34px !important;
+}
+
+/* Keep the Pokédex facts directly beside the selected Pokémon, reserving
+   the remaining width for two side-by-side evolution groups. */
+.single-profile-identity {
+    display: grid;
+    grid-template-columns: minmax(155px, .68fr) minmax(235px, 1fr) minmax(0, 1.8fr);
+    align-items: start;
+    gap: 12px;
+}
+.single-profile-identity .profile-identity-left {
+    min-width: 0;
+    width: 100%;
+    flex: none;
+    gap: 9px;
+}
+.single-profile-identity .profile-identity-left img {
+    width: 82px;
+    height: 82px;
+    flex: 0 0 82px;
+}
+.single-profile-information {
+    display: contents;
+}
+.single-profile-information .single-pokedex-details {
+    grid-column: 2;
+    min-width: 0;
+    text-align: left;
+}
+.single-profile-information .evolution-chain-section {
+    grid-column: 3;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+#single-profile-pokedex-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+}
+.single-profile-information .evolution-chain-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px;
+    max-height: none;
+    overflow: visible;
+}
+.single-profile-information .evolution-chain-group {
+    min-width: 0;
+    margin: 0;
+}
+.single-profile-information .evolution-chain-group + .evolution-chain-group {
+    margin-top: 0;
+}
+.single-profile-information .evolution-chain-card-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+    gap: 6px;
+}
+@media (max-width: 900px) {
+    .single-profile-identity {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .single-profile-information .single-pokedex-details,
+    .single-profile-information .evolution-chain-section {
+        grid-column: 1;
+    }
+    .single-profile-information .evolution-chain-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Q-Q and P-P plotting boxes now use 80% of the available square area. */
+#single-qq-chart,
+#single-pp-chart {
+    width: 80% !important;
+    max-width: 80% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto !important;
+}
+
+
+/* Keep profile-tab control labels consistent with the other analysis tabs. */
+.profile-controls .control-group label {
+    color: #c5d0de !important;
+}
+
+
+/* Remove the leftover gap between the two-quantitative introduction and controls. */
+#quantitative-explorer > .categorical-intro { margin-bottom: 0; }
+#quantitative-explorer > #stat-lab { margin-top: 0; }
+
+/* Starter portraits sit directly beneath their profile-tab titles. */
+.topbar nav a.nav-tab-profile { gap: 5px; }
+.nav-tab-portrait {
+    display: block;
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 1px solid rgba(242,200,121,.48);
+}
+.nav-tab-portrait-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+.nav-tab-portrait-pair .nav-tab-portrait {
+    width: 38px;
+    height: 38px;
+}
+
+/* Stack the selected Pokémon's name and types beneath a larger portrait. */
+.single-profile-identity {
+    grid-template-columns: minmax(190px, .82fr) minmax(235px, 1fr) minmax(0, 1.8fr);
+}
+.single-profile-identity .profile-identity-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    gap: 7px;
+}
+.single-profile-identity .profile-identity-left img {
+    width: 158px;
+    height: 158px;
+    flex: 0 0 158px;
+    object-fit: contain;
+}
+.single-profile-identity .profile-identity-left > div {
+    width: 100%;
+}
+.single-profile-identity .profile-identity-left h3 {
+    margin: 0;
+    text-align: center;
+}
+.single-profile-identity .profile-identity-left p {
+    justify-content: center;
+    margin: 4px 0 0;
+}
+
+/* Evolution cards show each related Pokémon's National Pokédex number. */
+.evolution-chain-dex-number {
+    color: #8fa2b8;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .04em;
+}
+@media (max-width: 900px) {
+    .single-profile-identity {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
