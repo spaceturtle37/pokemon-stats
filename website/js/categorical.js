@@ -1445,8 +1445,8 @@ function renderPairplot(data) {
                 showgrid:true,gridcolor:"#29394f",zeroline:false,showticklabels:true,tickfont:{size:8},automargin:false,side:"bottom"};
             const yAxis={domain:yDomain,...(diagonal?{range:[0,histogramMaxCount*1.08],rangemode:"tozero"}:{range:isPca6x6Set?ranges[row].exactRange:ranges[row].range}),showgrid:true,gridcolor:"#29394f",zeroline:false,
                 showticklabels:true,tickfont:{size:8},automargin:false};
-            if(row>0)xAxis.matches=axisRef("x",col+1);
-            if(col>0&&!diagonal&&row>0)yAxis.matches=axisRef("y",row*dimensionCount+1);
+            if(!isPca6x6Set&&row>0)xAxis.matches=axisRef("x",col+1);
+            if(!isPca6x6Set&&col>0&&!diagonal&&row>0)yAxis.matches=axisRef("y",row*dimensionCount+1);
             if(!diagonal&&!isPca6x6Set){yAxis.tickmode="array";yAxis.tickvals=ranges[row].tickvals;yAxis.ticktext=ranges[row].ticktext;}
             if(row===dimensionCount-1)xAxis.title={text:explorerStatAxisLabel(stats[col]),font:{size:9},standoff:8};
             if(row===0)layout.annotations.push({text:explorerStatAxisLabel(stats[col]),xref:"paper",yref:"paper",
