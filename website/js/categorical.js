@@ -603,7 +603,7 @@ function renderSingleVariableExplorer(data) {
     if(sd>0){
         const curveX=Array.from({length:121},(_,i)=>mean-3*sd+6*sd*i/120);
         const curveY=curveX.map(x=>count*binSize/(sd*Math.sqrt(2*Math.PI))*Math.exp(-.5*((x-mean)/sd)**2));
-        gaussianTrace.push({type:"scatter",mode:"lines",name:"Gaussian fit",x:curveX,y:curveY,line:{color:"#f5d66f",width:2,dash:"dot"},hovertemplate:"Gaussian fit: %{y:.1f}<extra></extra>"});
+        gaussianTrace.push({type:"scatter",mode:"lines",name:"Gaussian Fit",x:curveX,y:curveY,line:{color:"#f5d66f",width:2,dash:"dot"},hovertemplate:"Gaussian fit: %{y:.1f}<extra></extra>"});
     }
     const histPromise=Plotly.react(histogram,[histTrace,...referenceLines(histMax),...gaussianTrace],{
         ...base,barmode:"stack",xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:isStandardizedView?".2f":"d"},
