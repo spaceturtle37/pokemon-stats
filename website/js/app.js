@@ -1641,7 +1641,7 @@ function createTwoDimensionalPCAOverlayTraces(pca) {
     if (!pca) return [];
 
     const traces = [];
-    const ellipseColors = ["#F59E0B", "#A78BFA", "#65D6D1"];
+    const ellipseColors = PC_COLORS.slice(0, 3);
     const ellipseDash = ["dot", "dash", "solid"];
 
     // Chi-square radii corresponding to 68.3%, 95.4%, and 99.7% coverage in 2D.
