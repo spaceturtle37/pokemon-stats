@@ -41,8 +41,8 @@
                     <div class="control-group"><label>Evolution Forms</label><div id="evolution-form-filter" class="checkbox-filter" aria-label="Standard, Mega, and Primal Reversion filters"></div></div>
                 </section>
                 <section class="filter-tab-panel" id="filter-panel-forms" role="tabpanel" aria-labelledby="filter-tab-forms" data-filter-panel="forms" hidden>
-                    <div class="control-group"><label>Legendary Status</label><div id="legendary-filter" class="checkbox-filter"></div></div>
                     <div class="control-group"><label>Regional Variant</label><div id="regional-form-filter" class="checkbox-filter regional-form-filter"></div></div>
+                    <div class="control-group"><label>Legendary Status</label><div id="legendary-filter" class="checkbox-filter"></div></div>
                     <div class="control-group"><label>Paradox Pokémon</label><div id="paradox-filter" class="checkbox-filter" aria-label="Paradox Pokémon filters"></div></div>
                     <div class="control-group"><label>Ultra Beast</label><div id="ultra-beast-filter" class="checkbox-filter" aria-label="Pokémon and Ultra Beast filters"></div></div>
                     <div class="control-group"><label>Number of Forms</label><div id="number-of-forms-filter" class="checkbox-filter" aria-label="One or multiple non-regional forms"></div></div>
@@ -56,7 +56,12 @@
             <div class="analysis-content">
             <section id="pokemon-profile-explorer" class="categorical-section pokemon-profile-section">
                 <div class="categorical-intro"><p class="eyebrow">INDIVIDUAL POKÉMON ANALYSIS</p><h2>Pokémon Profile</h2><p>Explore one Pokémon's six base stats and how its profile projects onto the population's principal components.</p></div>
-                <div class="single-variable-controls"><div class="control-group"><label for="profile-pokemon-select">Select Pokémon</label><select id="profile-pokemon-select"></select></div><span id="profile-pokemon-number" class="population-fraction">—</span></div>
+                <div class="single-variable-controls profile-controls">
+                    <div class="control-group"><label for="profile-pokemon-select">Pokémon 1</label><select id="profile-pokemon-select"></select></div>
+                    <div class="control-group"><label for="profile-pokemon-select-2">Pokémon 2</label><select id="profile-pokemon-select-2"></select></div>
+                    <div class="control-group"><label>Display Scale</label><div class="view-toggle" role="group" aria-label="Profile display scale"><button id="profile-raw-view-button" type="button" class="active" aria-pressed="true">Raw Data</button><button id="profile-z-view-button" type="button" aria-pressed="false">Z-Scores</button></div></div>
+                    <span id="profile-pokemon-number" class="population-fraction">—</span>
+                </div>
                 <div class="profile-identity"><img id="profile-pokemon-image" alt="Selected Pokémon artwork"><div><h3 id="profile-pokemon-name">Select a Pokémon</h3><p id="profile-pokemon-types"></p></div></div>
                 <div class="profile-chart-grid">
                     <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Stat Profile · Radar</h3></div></div><div id="profile-stats-radar" class="profile-chart" role="img" aria-label="Radar chart of the selected Pokémon's six base stats"></div></article>
@@ -167,8 +172,7 @@
                 <p>Explore relationships between two discrete variables using bubble matrices, heatmaps, and stacked bars. This section uses the same global filters and Pokémon selection as the other explorers.</p>
             </div>
             <div class="categorical-workspace">
-                <aside class="categorical-controls">
-                    <h3>Plot Controls</h3>
+                <div class="categorical-controls">
                     <div class="control-group">
                         <label for="categorical-plot-type">Visualization</label>
                         <select id="categorical-plot-type">
@@ -193,7 +197,7 @@
                         </select>
                     </div>
                     <p class="categorical-control-note" id="categorical-plot-note">Each bubble represents the number of Pokémon in an X/Y category combination.</p>
-                </aside>
+                </div>
                 <div class="categorical-chart-panel">
                     <div class="categorical-chart-heading">
                         <div>
@@ -214,8 +218,7 @@
                 <p>Compare a quantitative Pokémon stat across discrete categories. Beeswarm plots show individual Pokémon; box plots summarize each group's distribution.</p>
             </div>
             <div class="categorical-workspace">
-                <aside class="categorical-controls">
-                    <h3>Plot Controls</h3>
+                <div class="categorical-controls">
                     <div class="control-group">
                         <label for="mixed-plot-type">Visualization</label>
                         <select id="mixed-plot-type">
@@ -237,7 +240,7 @@
                     </div>
                     <div class="control-group"><label>Display Scale</label><div class="view-toggle" role="group" aria-label="Mixed-variable display scale"><button id="mixed-raw-view-button" type="button" class="active" aria-pressed="true">Raw Data</button><button id="mixed-z-view-button" type="button" aria-pressed="false">Z-Scores</button></div></div>
                     <p class="categorical-control-note">Both visualizations use the same active Pokémon filters and selection as the other explorers.</p>
-                </aside>
+                </div>
                 <div class="categorical-chart-panel">
                     <div class="categorical-chart-heading">
                         <div>
@@ -254,11 +257,11 @@
         <section id="facetgrid" class="categorical-section advanced-plot-section">
             <div class="categorical-intro"><p class="eyebrow">SMALL MULTIPLES</p><h2>Facet Grid</h2><p>Compare the same pair of quantitative variables across categories. Each panel uses the active global filters.</p></div>
             <div class="advanced-plot-controls">
-                <div class="control-group"><label for="facet-by">Facet By</label><select id="facet-by"></select></div>
-                <div class="control-group"><label for="facet-x">X Variable</label><select id="facet-x"></select></div>
-                <div class="control-group"><label for="facet-y">Y Variable</label><select id="facet-y"></select></div>
-                <div class="control-group"><label>Display Scale</label><div class="view-toggle" role="group" aria-label="Facet grid display scale"><button id="facet-raw-view-button" type="button" class="active" aria-pressed="true">Raw Data</button><button id="facet-z-view-button" type="button" aria-pressed="false">Z-Scores</button></div></div>
+                <div class="control-group"><label for="facet-x">X Variable (Quantitative)</label><select id="facet-x"></select></div>
+                <div class="control-group"><label for="facet-y">Y Variable (Quantitative)</label><select id="facet-y"></select></div>
+                <div class="control-group"><label for="facet-by">Facet By (Categorical)</label><select id="facet-by"></select></div>
                 <div class="control-group"><label for="facet-color-by">Color By</label><select id="facet-color-by"><optgroup label="Categorical"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></optgroup><optgroup label="Base Stats"><option value="stat:Mean Stats">Mean Stats</option><option value="stat:HP">HP</option><option value="stat:Attack">Attack</option><option value="stat:Defense">Defense</option><option value="stat:Sp. Atk">Sp. Atk</option><option value="stat:Sp. Def">Sp. Def</option><option value="stat:Speed">Speed</option></optgroup><optgroup label="Combined Attributes"><option value="stat:Total Attack">Total Attack</option><option value="stat:Total Defense">Total Defense</option><option value="stat:Offensive Pressure">Offensive Pressure</option><option value="stat:Defensive Bulk">Defensive Bulk</option><option value="stat:Physical Stats">Physical Stats</option><option value="stat:Special Stats">Special Stats</option><option value="stat:Vitality–Speed">Vitality–Speed</option></optgroup><optgroup label="Specialization Differences"><option value="stat:Attack − Defense">Attack − Defense</option><option value="stat:Sp. Atk − Sp. Def">Sp. Atk − Sp. Def</option><option value="stat:Physical–Special Offense Differential">Physical–Special Offense Differential</option><option value="stat:Physical–Special Defense Differential">Physical–Special Defense Differential</option><option value="stat:Total Attack − Total Defense">Total Attack − Total Defense</option><option value="stat:Offensive Pressure − Defensive Bulk">Offensive Pressure − Defensive Bulk</option></optgroup><optgroup label="Balance Measures"><option value="stat:Stat Range">Stat Range</option><option value="stat:Stat Standard Deviation">Stat Standard Deviation</option><option value="stat:Top Stat Gap">Top Stat Gap</option><option value="stat:Stat Half-IQR">Stat Half-IQR</option><option value="stat:Stat MAD">Stat MAD</option><option value="stat:Bottom Stat Gap">Bottom Stat Gap</option></optgroup></select></div>
+                <div class="control-group"><label>Display Scale</label><div class="view-toggle" role="group" aria-label="Facet grid display scale"><button id="facet-raw-view-button" type="button" class="active" aria-pressed="true">Raw Data</button><button id="facet-z-view-button" type="button" aria-pressed="false">Z-Scores</button></div></div>
             </div>
             <div id="facet-color-legend" class="color-category-legend"></div>
             <div id="facet-grid-panels" class="facet-grid-panels"><p class="chart-caption">Facet panels will appear here.</p></div>
@@ -266,14 +269,14 @@
         <section id="pairplot" class="categorical-section advanced-plot-section">
             <div class="categorical-intro"><p class="eyebrow">PAIRWISE RELATIONSHIPS</p><h2>Pairplot</h2><p>Choose a statistic group to compare its variables pairwise. The diagonal shows each variable's distribution.</p></div>
             <div class="advanced-plot-controls pairplot-controls">
-                <div class="control-group"><label>Display Scale</label><div class="view-toggle" role="group" aria-label="Pairplot display scale"><button id="pairplot-raw-view-button" type="button" class="active" aria-pressed="true">Raw Data</button><button id="pairplot-z-view-button" type="button" aria-pressed="false">Z-Scores</button></div></div>
+                
                 <div class="control-group"><label for="pairplot-variable-set">Variables</label><select id="pairplot-variable-set">
                     <option value="base">Base Stats</option>
                     <option value="Combined Attributes">Combined Attributes</option>
                     <option value="Specialization Differences">Differentials / Specialization</option>
                     <option value="Balance Measures">Balance Measures</option>
                 </select></div>
-                <div class="control-group"><label for="pairplot-color-by">Color By</label><select id="pairplot-color-by"><optgroup label="Categorical"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></optgroup><optgroup label="Base Stats"><option value="stat:Mean Stats">Mean Stats</option><option value="stat:HP">HP</option><option value="stat:Attack">Attack</option><option value="stat:Defense">Defense</option><option value="stat:Sp. Atk">Sp. Atk</option><option value="stat:Sp. Def">Sp. Def</option><option value="stat:Speed">Speed</option></optgroup><optgroup label="Combined Attributes"><option value="stat:Total Attack">Total Attack</option><option value="stat:Total Defense">Total Defense</option><option value="stat:Offensive Pressure">Offensive Pressure</option><option value="stat:Defensive Bulk">Defensive Bulk</option><option value="stat:Physical Stats">Physical Stats</option><option value="stat:Special Stats">Special Stats</option><option value="stat:Vitality–Speed">Vitality–Speed</option></optgroup><optgroup label="Specialization Differences"><option value="stat:Attack − Defense">Attack − Defense</option><option value="stat:Sp. Atk − Sp. Def">Sp. Atk − Sp. Def</option><option value="stat:Physical–Special Offense Differential">Physical–Special Offense Differential</option><option value="stat:Physical–Special Defense Differential">Physical–Special Defense Differential</option><option value="stat:Total Attack − Total Defense">Total Attack − Total Defense</option><option value="stat:Offensive Pressure − Defensive Bulk">Offensive Pressure − Defensive Bulk</option></optgroup><optgroup label="Balance Measures"><option value="stat:Stat Range">Stat Range</option><option value="stat:Stat Standard Deviation">Stat Standard Deviation</option><option value="stat:Top Stat Gap">Top Stat Gap</option><option value="stat:Stat Half-IQR">Stat Half-IQR</option><option value="stat:Stat MAD">Stat MAD</option><option value="stat:Bottom Stat Gap">Bottom Stat Gap</option></optgroup></select></div>
+                <div class="control-group"><label for="pairplot-color-by">Color By</label><select id="pairplot-color-by"><optgroup label="Categorical"><option value="type">Pokémon Type</option><option value="stage">Evolution Stage</option><option value="legendary">Legendary Status</option><option value="regional">Regional Variant</option><option value="generation">Generation Introduced</option><option value="type-count">Number of Types</option></optgroup><optgroup label="Base Stats"><option value="stat:Mean Stats">Mean Stats</option><option value="stat:HP">HP</option><option value="stat:Attack">Attack</option><option value="stat:Defense">Defense</option><option value="stat:Sp. Atk">Sp. Atk</option><option value="stat:Sp. Def">Sp. Def</option><option value="stat:Speed">Speed</option></optgroup><optgroup label="Combined Attributes"><option value="stat:Total Attack">Total Attack</option><option value="stat:Total Defense">Total Defense</option><option value="stat:Offensive Pressure">Offensive Pressure</option><option value="stat:Defensive Bulk">Defensive Bulk</option><option value="stat:Physical Stats">Physical Stats</option><option value="stat:Special Stats">Special Stats</option><option value="stat:Vitality–Speed">Vitality–Speed</option></optgroup><optgroup label="Specialization Differences"><option value="stat:Attack − Defense">Attack − Defense</option><option value="stat:Sp. Atk − Sp. Def">Sp. Atk − Sp. Def</option><option value="stat:Physical–Special Offense Differential">Physical–Special Offense Differential</option><option value="stat:Physical–Special Defense Differential">Physical–Special Defense Differential</option><option value="stat:Total Attack − Total Defense">Total Attack − Total Defense</option><option value="stat:Offensive Pressure − Defensive Bulk">Offensive Pressure − Defensive Bulk</option></optgroup><optgroup label="Balance Measures"><option value="stat:Stat Range">Stat Range</option><option value="stat:Stat Standard Deviation">Stat Standard Deviation</option><option value="stat:Top Stat Gap">Top Stat Gap</option><option value="stat:Stat Half-IQR">Stat Half-IQR</option><option value="stat:Stat MAD">Stat MAD</option><option value="stat:Bottom Stat Gap">Bottom Stat Gap</option></optgroup></select></div><div class="control-group"><label>Display Scale</label><div class="view-toggle" role="group" aria-label="Pairplot display scale"><button id="pairplot-raw-view-button" type="button" class="active" aria-pressed="true">Raw Data</button><button id="pairplot-z-view-button" type="button" aria-pressed="false">Z-Scores</button></div></div>
                 <span id="pairplot-population" class="population-fraction">— Pokémon</span>
             </div>
             <div id="pairplot-color-legend" class="color-category-legend"></div>
