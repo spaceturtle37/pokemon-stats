@@ -1166,6 +1166,9 @@ function renderExplorerColorLegend(rootId, data, mode, primary, secondary) {
     heading.textContent = "Point categories";
     const items = document.createElement("div");
     items.className = "type-legend-items";
+    const legendRows = categories.length > 12 ? 3 : 2;
+    items.style.display = "grid";
+    items.style.gridTemplateColumns = `repeat(${Math.max(1, Math.ceil(categories.length / legendRows))}, minmax(0, 1fr))`;
     categories.forEach(category => {
         const badge = document.createElement("span");
         badge.className = "pokemon-type-badge color-category-badge";
