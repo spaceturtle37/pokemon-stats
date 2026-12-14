@@ -2342,7 +2342,7 @@ footer {
 
 /* Q-Q and P-P panels use a square plotting region while occupying the full row. */
 .single-variable-chart-panel[data-single-plot="qq"], .single-variable-chart-panel[data-single-plot="pp"] { width:100%; min-width:0; }
-#single-qq-chart, #single-pp-chart { width:100%; max-width:840px; height:min(78vw,840px); min-height:600px; margin:0; }
+#single-qq-chart, #single-pp-chart { width:100%; max-width:1000px; height:min(80vw,1000px); min-height:650px; margin:0; }
 @media(max-width:700px) { #single-qq-chart, #single-pp-chart { height:88vw; min-height:340px; } }
 
 /* Give the two-quantitative scatter and its marginal histograms the full page column. */
