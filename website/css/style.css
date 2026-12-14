@@ -1452,13 +1452,11 @@ footer {
 #legendary-filter .filter-chip:nth-child(1) { --chip-hue: 195; }
 #legendary-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
 #legendary-filter .filter-chip:nth-child(3) { --chip-hue: 285; }
-#regional-form-filter .filter-chip:nth-child(1) { --chip-hue: 205; }
-#regional-form-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
-#regional-form-filter .filter-chip:nth-child(3) { --chip-hue: 135; }
-#regional-form-filter .filter-chip:nth-child(4) { --chip-hue: 35; }
-#regional-form-filter .filter-chip:nth-child(5) { --chip-hue: 330; }
-#regional-form-filter .filter-chip:nth-child(6) { --chip-hue: 285; }
-#regional-form-filter .filter-chip:nth-child(7) { --chip-hue: 190; }
+
+
+
+
+
 
 
 /* Each global filter family has its own distinct, multi-color button palette. */
@@ -1470,13 +1468,13 @@ footer {
 #legendary-filter .filter-chip:nth-child(1) { --chip-hue: 180; }
 #legendary-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
 #legendary-filter .filter-chip:nth-child(3) { --chip-hue: 285; }
-#regional-form-filter .filter-chip:nth-child(1) { --chip-hue: 205; }
-#regional-form-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
-#regional-form-filter .filter-chip:nth-child(3) { --chip-hue: 135; }
-#regional-form-filter .filter-chip:nth-child(4) { --chip-hue: 35; }
-#regional-form-filter .filter-chip:nth-child(5) { --chip-hue: 330; }
-#regional-form-filter .filter-chip:nth-child(6) { --chip-hue: 285; }
-#regional-form-filter .filter-chip:nth-child(7) { --chip-hue: 190; }
+
+
+
+
+
+
+
 #mega-filter .filter-chip:nth-child(1) { --chip-hue: 205; }
 #mega-filter .filter-chip:nth-child(2) { --chip-hue: 48; }
 #type-count-filter .filter-chip[aria-pressed="true"],
@@ -1991,3 +1989,80 @@ footer {
 .stat-reference-median{height:16px;width:3px;background:#f5d66f;z-index:5}
 .stat-reference-min,.stat-reference-max{height:9px;width:2px;background:#f1f5fb;z-index:5}
 @media(max-width:1100px){.profile-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-chart{height:330px}}@media(max-width:620px){.profile-chart-grid{grid-template-columns:1fr}.profile-chart{height:320px}}
+
+
+/* Shared horizontal control-row convention for all explorer tabs. */
+.categorical-workspace { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.categorical-controls {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
+    align-items:end;
+    gap:10px;
+    padding:12px 14px;
+}
+.categorical-controls .control-group { min-width:0; margin:0; }
+.categorical-controls .control-group label { display:block; min-height:2.2em; }
+.categorical-controls select { width:100%; min-width:0; }
+.categorical-control-note { grid-column:1/-1; margin:0; }
+@media(max-width:650px) {
+    .categorical-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:430px) {
+    .categorical-controls { grid-template-columns:minmax(0,1fr); }
+    .categorical-controls .control-group label { min-height:0; }
+}
+
+/* Show all eighteen types at once in the global filter panel. */
+#pokemon-type-filter {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-auto-rows:32px;
+    gap:6px;
+    max-height:none !important;
+    height:auto;
+    overflow:visible !important;
+}
+#pokemon-type-filter .filter-chip {
+    width:100%;
+    min-width:0;
+    min-height:32px;
+    padding:5px 3px;
+    font-size:9px;
+}
+
+/* Regional filter colors are assigned from the rendered left-to-right option order. */
+#regional-form-filter { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+
+/* Pokémon comparison controls and radar labels need a little extra breathing room. */
+.profile-controls {
+    display:grid;
+    grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(190px,1fr) auto;
+    align-items:end;
+}
+.profile-controls .control-group { width:100%; min-width:0; }
+.profile-controls .view-toggle { display:flex; width:100%; }
+.profile-controls .view-toggle button { flex:1 1 0; white-space:nowrap; }
+.profile-chart { height:370px; }
+@media(max-width:900px) {
+    .profile-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:520px) {
+    .profile-controls { grid-template-columns:minmax(0,1fr); }
+}
+
+/* Put the X-axis caption directly below the top marginal histogram, above the scatter. */
+#quantitative-marginal-view.marginal-chart {
+    grid-template-columns:115px minmax(0,1fr);
+    grid-template-rows:115px 30px 560px;
+}
+#quantitative-marginal-view .x-histogram { grid-column:2; grid-row:1; }
+#quantitative-marginal-view .x-axis-label { grid-column:2; grid-row:2; }
+#quantitative-marginal-view .y-histogram { grid-column:1; grid-row:3; height:560px; }
+#quantitative-marginal-view .scatter-container { grid-column:2; grid-row:3; height:560px; min-height:560px; }
+#quantitative-marginal-view .scatter-plot { width:100%; height:560px; min-height:560px; }
+@media(max-width:550px) {
+    #quantitative-marginal-view.marginal-chart { grid-template-columns:75px minmax(0,1fr); grid-template-rows:90px 30px 480px; }
+    #quantitative-marginal-view .y-histogram,
+    #quantitative-marginal-view .scatter-container,
+    #quantitative-marginal-view .scatter-plot { height:480px; min-height:480px; }
+}
