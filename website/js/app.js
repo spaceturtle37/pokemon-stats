@@ -2722,6 +2722,14 @@ function resetFilters() {
     document.getElementById("y-axis").value = "Defense";
     isStandardizedView = false;
     standardizationMethod = "sample";
+    document.querySelectorAll(".display-scale-toggle").forEach(group => {
+        const buttons = [...group.querySelectorAll("button")];
+        buttons.forEach((button,index) => {
+            const active = index === 0;
+            button.classList.toggle("active",active);
+            button.setAttribute("aria-pressed",String(active));
+        });
+    });
     document.getElementById("raw-view-button").classList.add("active");
     document.getElementById("raw-view-button").setAttribute("aria-pressed", "true");
     document.getElementById("standard-view-button").classList.remove("active");
