@@ -1874,7 +1874,7 @@ function drawMarginalHistogram(
 
     // Fixed, zero-anchored bins keep comparisons stable across filters.
     // Raw stats use 10-point bins; z-scores and PCA scores use quarter-unit bins.
-    const isPcaScore = /^PC\\d+$/.test(String(stat));
+    const isPcaScore = /^PC\d+$/.test(String(stat));
     const binSize = (standardized || isPcaScore) ? 0.25 : 10;
     const binStart = Math.floor(axisRange[0] / binSize) * binSize;
     const binEnd = Math.ceil(axisRange[1] / binSize) * binSize;
@@ -1914,7 +1914,7 @@ function drawMarginalHistogram(
         width: binSize * 0.96,
         customdata: binDetails,
         orientation: "h",
-        hovertemplate: standardized
+        hovertemplate: (standardized || isPcaScore)
             ? `${stat}: [%{customdata[0]:.2f}, %{customdata[1]:.2f}]<br>Pokémon: %{customdata[2]}<extra></extra>`
             : `${stat}: [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>Pokémon: %{customdata[2]}<extra></extra>`
     };
