@@ -107,7 +107,7 @@ function explorerStatAxisLabel(stat) {
 let showResidualSegments = true;
 let lastQuantitativeData = null;
 
-const QUANTITATIVE_STATS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS };
+const QUANTITATIVE_STATS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS, ...PCA_6X6_STAT_FIELDS };
 
 function initializeQuantitativeExplorer() {
     const modeSelect = document.getElementById("quantitative-plot-type");
@@ -178,7 +178,7 @@ function renderQuantitativeExplorer(data) {
     const xName = document.getElementById("x-axis").value;
     const yName = document.getElementById("y-axis").value;
     const xField = QUANTITATIVE_STATS[xName], yField = QUANTITATIVE_STATS[yName];
-    const points = data.map(p => ({ pokemon: p, name: p.name || "Pokémon", x: Number(p[xField]), y: Number(p[yField]) }))
+    const points = data.map(p => ({ pokemon: p, name: p.name || "Pokémon", x: getExplorerStatValue(p, xName), y: getExplorerStatValue(p, yName) }))
         .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
     const xs = points.map(p => p.x), ys = points.map(p => p.y);
     const traces = [];
@@ -211,35 +211,36 @@ function renderQuantitativeExplorer(data) {
             colorscale: [[0, "#152338"], [0.35, "#247c91"], [1, "#65d6d1"]],
             contours: { coloring: "fill", showlines: true },
             colorbar: { title: "Density", tickfont: { color: "#c5d0de" } },
-            hovertemplate: xName + ": %{x:.0f}<br>" + yName + ": %{y:.0f}<br>Density: %{z}<extra></extra>"
+            hovertemplate: xName + ": %{x:"+(isStandardizedView || /^PC[1-6]$/.test(xName)?".2f":".0f")+"}<br>" + yName + ": %{y:"+(isStandardizedView || /^PC[1-6]$/.test(yName)?".2f":".0f")+"}<br>Density: %{z}<extra></extra>"
         });
         caption = "Smoothed 2D density contours show where Pokémon are concentrated. This is useful when individual scatter points overlap heavily.";
         title = "2D Density: " + yName + " vs " + xName;
     } else if (mode === "histogram2d") {
-        const binSize = 10;
-        const xStart = Math.floor(Math.min(...xs) / binSize) * binSize;
-        const yStart = Math.floor(Math.min(...ys) / binSize) * binSize;
-        const nx = Math.max(1, Math.ceil((Math.max(...xs) - xStart) / binSize) + 1);
-        const ny = Math.max(1, Math.ceil((Math.max(...ys) - yStart) / binSize) + 1);
+        const xBinSize = (isStandardizedView || /^PC[1-6]$/.test(xName)) ? 0.25 : 10;
+        const yBinSize = (isStandardizedView || /^PC[1-6]$/.test(yName)) ? 0.25 : 10;
+        const xStart = Math.floor(Math.min(...xs) / xBinSize) * xBinSize;
+        const yStart = Math.floor(Math.min(...ys) / yBinSize) * yBinSize;
+        const nx = Math.max(1, Math.ceil((Math.max(...xs) - xStart) / xBinSize) + 1);
+        const ny = Math.max(1, Math.ceil((Math.max(...ys) - yStart) / yBinSize) + 1);
         const z = Array.from({ length: ny }, () => Array(nx).fill(0));
         points.forEach(point => {
-            const ix = Math.min(nx - 1, Math.floor((point.x - xStart) / binSize));
-            const iy = Math.min(ny - 1, Math.floor((point.y - yStart) / binSize));
+            const ix = Math.min(nx - 1, Math.floor((point.x - xStart) / xBinSize));
+            const iy = Math.min(ny - 1, Math.floor((point.y - yStart) / yBinSize));
             z[iy][ix] += 1;
         });
-        const xCenters = Array.from({ length: nx }, (_, i) => xStart + (i + 0.5) * binSize);
-        const yCenters = Array.from({ length: ny }, (_, i) => yStart + (i + 0.5) * binSize);
+        const xCenters = Array.from({ length: nx }, (_, i) => xStart + (i + 0.5) * xBinSize);
+        const yCenters = Array.from({ length: ny }, (_, i) => yStart + (i + 0.5) * yBinSize);
         const custom = z.map((row, iy) => row.map((count, ix) => [
-            xStart + ix * binSize, xStart + (ix + 1) * binSize,
-            yStart + iy * binSize, yStart + (iy + 1) * binSize, count
+            xStart + ix * xBinSize, xStart + (ix + 1) * xBinSize,
+            yStart + iy * yBinSize, yStart + (iy + 1) * yBinSize, count
         ]));
         traces.push({
             type: "heatmap", x: xCenters, y: yCenters, z, customdata: custom,
             colorscale: [[0, "#152338"], [0.35, "#247c91"], [1, "#65d6d1"]],
             colorbar: { title: "Pokémon", tickfont: { color: "#c5d0de" } },
-            hovertemplate: xName + ": [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>" + yName + ": [%{customdata[2]:.0f}, %{customdata[3]:.0f}]<br>Pokémon: %{customdata[4]}<extra></extra>"
+            hovertemplate: xName + ": [%{customdata[0]:"+(isStandardizedView || /^PC[1-6]$/.test(xName)?".2f":".0f")+"}, %{customdata[1]:"+(isStandardizedView || /^PC[1-6]$/.test(xName)?".2f":".0f")+"}]<br>" + yName + ": [%{customdata[2]:"+(isStandardizedView || /^PC[1-6]$/.test(yName)?".2f":".0f")+"}, %{customdata[3]:"+(isStandardizedView || /^PC[1-6]$/.test(yName)?".2f":".0f")+"}]<br>Pokémon: %{customdata[4]}<extra></extra>"
         });
-        caption = "Each cell counts Pokémon in a fixed 10-point interval for each variable.";
+        caption = `Each cell counts Pokémon in fixed intervals (${xBinSize} on X, ${yBinSize} on Y).`;
         title = "2D Histogram: " + yName + " vs " + xName;
     } else if (mode === "residuals") {
         const n = points.length;
@@ -281,12 +282,12 @@ function renderQuantitativeExplorer(data) {
                 x: xs, y: ys, text: hoverNames,
                 customdata: points.map((p, i) => [p.x, p.y, p.pokemon.type_1, p.pokemon.type_2, p.pokemon.total, p.pokemon.hp, p.pokemon.attack, p.pokemon.defense, p.pokemon.sp_atk, p.pokemon.sp_def, p.pokemon.speed, p.pokemon.image_url || (p.pokemon.image_file_path ? "../" + p.pokemon.image_file_path : ""), p.pokemon.pokedex_number, pokemonRowIds?.get?.(p.pokemon) ?? -1]),
                 marker: { ...residualMarker },
-                hovertemplate: "%{text}<br>" + xName + ": %{x:.0f}<br>" + yName + ": %{y:.0f}<extra></extra>"
+                hovertemplate: "%{text}<br>" + xName + ": %{x:"+(isStandardizedView || /^PC[1-6]$/.test(xName)?".2f":".0f")+"}<br>" + yName + ": %{y:"+(isStandardizedView || /^PC[1-6]$/.test(yName)?".2f":".0f")+"}<extra></extra>"
             },
             {
                 type: "scatter", mode: "lines", name: "Linear fit",
                 x: lineX, y: lineY, line: { color: "#f5d66f", width: 2.5 },
-                hovertemplate: "Fitted " + yName + ": %{y:.0f}<extra></extra>"
+                hovertemplate: "Fitted " + yName + ": %{y:"+(isStandardizedView || /^PC[1-6]$/.test(yName)?".2f":".0f")+"}<extra></extra>"
             }
         ];
         if (showResidualSegments) topTraces.push({
@@ -300,7 +301,7 @@ function renderQuantitativeExplorer(data) {
                 x: xs, y: residuals, text: hoverNames,
                 customdata: points.map((p, i) => [p.x, p.y, fitted[i], p.pokemon.type_1, p.pokemon.type_2, p.pokemon.total, p.pokemon.hp, p.pokemon.attack, p.pokemon.defense, p.pokemon.sp_atk, p.pokemon.sp_def, p.pokemon.speed, p.pokemon.image_url || (p.pokemon.image_file_path ? "../" + p.pokemon.image_file_path : ""), p.pokemon.pokedex_number, pokemonRowIds?.get?.(p.pokemon) ?? -1]),
                 marker: { ...residualMarker },
-                hovertemplate: "%{text}<br>" + xName + ": %{x:.0f}<br>Fitted " + yName + ": %{customdata[2]:.0f}<br>Residual: %{y:.2f}<extra></extra>"
+                hovertemplate: "%{text}<br>" + xName + ": %{x:"+(isStandardizedView || /^PC[1-6]$/.test(xName)?".2f":".0f")+"}<br>Fitted " + yName + ": %{customdata[2]:"+(isStandardizedView || /^PC[1-6]$/.test(yName)?".2f":".0f")+"}<br>Residual: %{y:.2f}<extra></extra>"
             },
             {
                 type: "scatter", mode: "lines", name: "Zero residual",
@@ -341,7 +342,7 @@ function renderQuantitativeExplorer(data) {
             type: "scatter", mode: "markers", name: "Pokémon",
             x: xs, y: ys, text: points.map(p => p.name),
             marker: { color: points.map(p => palettes?.types?.[getDisplayType(p.pokemon)] || "#65d6d1"), size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } },
-            hovertemplate: "%{text}<br>" + xName + ": %{x:.0f}<br>" + yName + ": %{y:.0f}<extra></extra>"
+            hovertemplate: "%{text}<br>" + xName + ": %{x:"+(isStandardizedView || /^PC[1-6]$/.test(xName)?".2f":".0f")+"}<br>" + yName + ": %{y:"+(isStandardizedView || /^PC[1-6]$/.test(yName)?".2f":".0f")+"}<extra></extra>"
         });
         title = yName + " vs " + xName;
         caption = "Each point is one Pokémon. This view is useful for inspecting the relationship, clusters, outliers, and possible nonlinear patterns.";
@@ -608,7 +609,8 @@ function renderSingleVariableExplorer(data) {
         line:{color:def.color,dash:def.dash,width:def.width},hoverinfo:"skip",connectgaps:false,showlegend:showLegend
     })) : [];
 
-    const binSize=isStandardizedView?0.25:10,binStart=Math.floor(Math.min(...values)/binSize)*binSize;
+    const isPcaScore = /^PC[1-6]$/.test(String(stat));
+    const binSize=(isStandardizedView||isPcaScore)?0.25:10,binStart=Math.floor(Math.min(...values)/binSize)*binSize;
     const binEnd=Math.ceil(Math.max(...values)/binSize)*binSize+binSize;
     const binCount=Math.max(1,Math.ceil((binEnd-binStart)/binSize));
     const centers=Array.from({length:binCount},(_,i)=>binStart+(i+0.5)*binSize);
@@ -617,7 +619,7 @@ function renderSingleVariableExplorer(data) {
     const histTrace={type:"bar",name:"Pokémon",showlegend:false,x:centers,y:counts,width:binSize*0.96,
         customdata:counts.map((value,i)=>[binStart+i*binSize,binStart+(i+1)*binSize,value]),
         marker:{color:"#65d6d1",line:{color:"#0c1422",width:0.7}},
-        hovertemplate:statLabel+": [%{customdata[0]:"+(isStandardizedView?".2f":".0f")+"}, %{customdata[1]:"+(isStandardizedView?".2f":".0f")+"}]<br>Pokémon: %{customdata[2]}<extra></extra>"};
+        hovertemplate:statLabel+": [%{customdata[0]:"+(isStandardizedView||isPcaScore?".2f":".0f")+"}, %{customdata[1]:"+(isStandardizedView||isPcaScore?".2f":".0f")+"}]<br>Pokémon: %{customdata[2]}<extra></extra>"};
     const histMax=Math.max(1,...counts);
     const gaussianTrace=[];
     if(sd>0){
@@ -626,7 +628,7 @@ function renderSingleVariableExplorer(data) {
         gaussianTrace.push({type:"scatter",mode:"lines",name:"Gaussian Fit",x:curveX,y:curveY,line:{color:"#f5d66f",width:2,dash:"dot"},hovertemplate:"Gaussian fit: %{y:.1f}<extra></extra>"});
     }
     const histPromise=Plotly.react(histogram,[histTrace,...gaussianTrace,...referenceLines(histMax).reverse()],{
-        ...base,barmode:"stack",xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:isStandardizedView?".2f":"d"},
+        ...base,barmode:"stack",xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"auto",nticks:7,tickformat:(isStandardizedView||isPcaScore)?".2f":"d"},
         yaxis:{title:"Pokémon count",gridcolor:"#29394f",rangemode:"tozero"},
         showlegend:true,legend:{orientation:"h",y:-0.28,font:{size:9}}
     },config);
@@ -646,12 +648,12 @@ function renderSingleVariableExplorer(data) {
 
     const dotStacks=new Map(),dotGroups=new Map();
     observations.forEach(item=>{
-        // Stack only exactly equal observations; all distinct values retain their own x coordinate.
-        const stackKey=item.value,stack=dotStacks.get(stackKey)||0;
+        // Stack observations in fixed half-unit intervals, anchored at zero.
+        const stackKey=Math.floor(item.value/0.5),stack=dotStacks.get(stackKey)||0;
         dotStacks.set(stackKey,stack+1);
         const key=isQuantitativeColorMode(colorMode)?"Pokémon":item.category;
         if(!dotGroups.has(key))dotGroups.set(key,[]);
-        dotGroups.get(key).push({item,x:item.value,y:stack+1});
+        dotGroups.get(key).push({item,x:(stackKey+0.5)*0.5,y:stack+1});
     });
     const maxStack=Math.max(1,...dotStacks.values());
     const dotPlotHeight=dot.clientHeight||510;
@@ -1278,11 +1280,13 @@ function renderFacetGrid(data) {
     const rawZeroInDisplay = stat => isStandardizedView
         ? (0 - standardizationReference[stat].mean) / standardizationReference[stat].standardDeviation
         : 0;
-    const tightRange = (min,max) => {
-        if(min===max){const pad=Math.max(1,Math.abs(min)*0.02);return {range:[min-pad,max+pad],autorange:false};}
+    const xIsPca = /^PC[1-6]$/.test(xKey), yIsPca = /^PC[1-6]$/.test(yKey);
+    const tightRange = (min,max,isPca=false) => {
+        if(min===max){const pad=isPca?Math.max(Math.abs(min)*0.02,0.005):Math.max(1,Math.abs(min)*0.02);return {range:[min-pad,max+pad],autorange:false};}
         return {range:[min,max],autorange:false};
     };
-    const xAxisShared = tightRange(Math.min(xMin,rawZeroInDisplay(xKey)),xMax), yAxisShared = tightRange(Math.min(yMin,rawZeroInDisplay(yKey)),yMax);
+    const xAxisShared = {...tightRange(Math.min(xMin,rawZeroInDisplay(xKey)),xMax,xIsPca),nticks:7,tickformat:xIsPca?".2f":undefined};
+    const yAxisShared = {...tightRange(Math.min(yMin,rawZeroInDisplay(yKey)),yMax,yIsPca),nticks:7,tickformat:yIsPca?".2f":undefined};
     renderExplorerColorLegend("facet-color-legend", data, colorMode, primary, secondary);
     root.replaceChildren();
     if (!categories.length || !valid.length) { root.textContent = "No Pokémon match the active filters."; return; }
@@ -1326,7 +1330,7 @@ function renderFacetGrid(data) {
             ...categoricalBaseLayout(explorerStatAxisLabel(xKey),explorerStatAxisLabel(yKey)),
             margin:{l:52,r:index===0&&quantitative?58:12,t:8,b:48},showlegend:false,
             xaxis:{title:explorerStatAxisLabel(xKey),gridcolor:"#29394f",...xAxisShared},
-            yaxis:{title:explorerStatAxisLabel(yKey),gridcolor:"#29394f",...yAxisShared,scaleanchor:"x",scaleratio:1},
+            yaxis:{title:explorerStatAxisLabel(yKey),gridcolor:"#29394f",...yAxisShared,...(isStandardizedView || xIsPca===yIsPca?{scaleanchor:"x",scaleratio:1}:{})},
             annotations:[{text:"r = "+(Number.isFinite(correlation)?correlation.toFixed(3):"—"),xref:"paper",yref:"paper",x:.97,y:.97,xanchor:"right",yanchor:"top",showarrow:false,bgcolor:"rgba(8,18,31,.82)",bordercolor:"#34475e",borderwidth:1,borderpad:4,font:{size:10,color:"#f1f5fb"}}]
         },{responsive:true,displaylogo:false}).then(()=>initializePokemonHoverForChart(plot.id));
     });
