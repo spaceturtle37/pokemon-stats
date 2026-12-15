@@ -216,7 +216,7 @@ function renderQuantitativeExplorer(data) {
         caption = "Smoothed 2D density contours show where Pokémon are concentrated. This is useful when individual scatter points overlap heavily.";
         title = "2D Density: " + yName + " vs " + xName;
     } else if (mode === "histogram2d") {
-        const binSize = 10;
+        const binSize = isStandardizedView ? 0.25 : 10;
         const xStart = Math.floor(Math.min(...xs) / binSize) * binSize;
         const yStart = Math.floor(Math.min(...ys) / binSize) * binSize;
         const nx = Math.max(1, Math.ceil((Math.max(...xs) - xStart) / binSize) + 1);
@@ -237,9 +237,9 @@ function renderQuantitativeExplorer(data) {
             type: "heatmap", x: xCenters, y: yCenters, z, customdata: custom,
             colorscale: [[0, "#152338"], [0.35, "#247c91"], [1, "#65d6d1"]],
             colorbar: { title: "Pokémon", tickfont: { color: "#c5d0de" } },
-            hovertemplate: xName + ": [%{customdata[0]:.0f}, %{customdata[1]:.0f}]<br>" + yName + ": [%{customdata[2]:.0f}, %{customdata[3]:.0f}]<br>Pokémon: %{customdata[4]}<extra></extra>"
+            hovertemplate: xName + ": [%{customdata[0]:"+(isStandardizedView?".2f":".0f")+"}, %{customdata[1]:"+(isStandardizedView?".2f":".0f")+"]<br>" + yName + ": [%{customdata[2]:"+(isStandardizedView?".2f":".0f")+"}, %{customdata[3]:"+(isStandardizedView?".2f":".0f")+"]<br>Pokémon: %{customdata[4]}<extra></extra>"
         });
-        caption = "Each cell counts Pokémon in a fixed 10-point interval for each variable.";
+        caption = `Each cell counts Pokémon in a fixed ${binSize}-unit interval for each variable.`;
         title = "2D Histogram: " + yName + " vs " + xName;
     } else if (mode === "residuals") {
         const n = points.length;
@@ -647,11 +647,12 @@ function renderSingleVariableExplorer(data) {
     const dotStacks=new Map(),dotGroups=new Map();
     observations.forEach(item=>{
         // Stack only exactly equal observations; all distinct values retain their own x coordinate.
-        const stackKey=item.value,stack=dotStacks.get(stackKey)||0;
+        // Stack observations in fixed half-unit intervals, anchored at zero.
+        const stackKey=Math.floor(item.value/0.5),stack=dotStacks.get(stackKey)||0;
         dotStacks.set(stackKey,stack+1);
         const key=isQuantitativeColorMode(colorMode)?"Pokémon":item.category;
         if(!dotGroups.has(key))dotGroups.set(key,[]);
-        dotGroups.get(key).push({item,x:item.value,y:stack+1});
+        dotGroups.get(key).push({item,x:(stackKey+0.5)*0.5,y:stack+1});
     });
     const maxStack=Math.max(1,...dotStacks.values());
     const dotPlotHeight=dot.clientHeight||510;
