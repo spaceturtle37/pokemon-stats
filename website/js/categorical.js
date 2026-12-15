@@ -282,12 +282,12 @@ function renderQuantitativeExplorer(data) {
                 x: xs, y: ys, text: hoverNames,
                 customdata: points.map((p, i) => [p.x, p.y, p.pokemon.type_1, p.pokemon.type_2, p.pokemon.total, p.pokemon.hp, p.pokemon.attack, p.pokemon.defense, p.pokemon.sp_atk, p.pokemon.sp_def, p.pokemon.speed, p.pokemon.image_url || (p.pokemon.image_file_path ? "../" + p.pokemon.image_file_path : ""), p.pokemon.pokedex_number, pokemonRowIds?.get?.(p.pokemon) ?? -1]),
                 marker: { ...residualMarker },
-                hovertemplate: "%{text}<br>" + xName + ": %{x:.0f}<br>" + yName + ": %{y:.0f}<extra></extra>"
+                hovertemplate: "%{text}<br>" + xName + ": %{x:"+(isStandardizedView || /^PC[1-6]$/.test(xName)?".2f":".0f")+"}<br>" + yName + ": %{y:"+(isStandardizedView || /^PC[1-6]$/.test(yName)?".2f":".0f")+"}<extra></extra>"
             },
             {
                 type: "scatter", mode: "lines", name: "Linear fit",
                 x: lineX, y: lineY, line: { color: "#f5d66f", width: 2.5 },
-                hovertemplate: "Fitted " + yName + ": %{y:.0f}<extra></extra>"
+                hovertemplate: "Fitted " + yName + ": %{y:"+(isStandardizedView || /^PC[1-6]$/.test(yName)?".2f":".0f")+"}<extra></extra>"
             }
         ];
         if (showResidualSegments) topTraces.push({
@@ -301,7 +301,7 @@ function renderQuantitativeExplorer(data) {
                 x: xs, y: residuals, text: hoverNames,
                 customdata: points.map((p, i) => [p.x, p.y, fitted[i], p.pokemon.type_1, p.pokemon.type_2, p.pokemon.total, p.pokemon.hp, p.pokemon.attack, p.pokemon.defense, p.pokemon.sp_atk, p.pokemon.sp_def, p.pokemon.speed, p.pokemon.image_url || (p.pokemon.image_file_path ? "../" + p.pokemon.image_file_path : ""), p.pokemon.pokedex_number, pokemonRowIds?.get?.(p.pokemon) ?? -1]),
                 marker: { ...residualMarker },
-                hovertemplate: "%{text}<br>" + xName + ": %{x:.0f}<br>Fitted " + yName + ": %{customdata[2]:.0f}<br>Residual: %{y:.2f}<extra></extra>"
+                hovertemplate: "%{text}<br>" + xName + ": %{x:"+(isStandardizedView || /^PC[1-6]$/.test(xName)?".2f":".0f")+"}<br>Fitted " + yName + ": %{customdata[2]:"+(isStandardizedView || /^PC[1-6]$/.test(yName)?".2f":".0f")+"}<br>Residual: %{y:.2f}<extra></extra>"
             },
             {
                 type: "scatter", mode: "lines", name: "Zero residual",
@@ -342,7 +342,7 @@ function renderQuantitativeExplorer(data) {
             type: "scatter", mode: "markers", name: "Pokémon",
             x: xs, y: ys, text: points.map(p => p.name),
             marker: { color: points.map(p => palettes?.types?.[getDisplayType(p.pokemon)] || "#65d6d1"), size: 7, opacity: 0.68, line: { color: "#0c1422", width: 0.5 } },
-            hovertemplate: "%{text}<br>" + xName + ": %{x:.0f}<br>" + yName + ": %{y:.0f}<extra></extra>"
+            hovertemplate: "%{text}<br>" + xName + ": %{x:"+(isStandardizedView || /^PC[1-6]$/.test(xName)?".2f":".0f")+"}<br>" + yName + ": %{y:"+(isStandardizedView || /^PC[1-6]$/.test(yName)?".2f":".0f")+"}<extra></extra>"
         });
         title = yName + " vs " + xName;
         caption = "Each point is one Pokémon. This view is useful for inspecting the relationship, clusters, outliers, and possible nonlinear patterns.";
@@ -1280,12 +1280,13 @@ function renderFacetGrid(data) {
     const rawZeroInDisplay = stat => isStandardizedView
         ? (0 - standardizationReference[stat].mean) / standardizationReference[stat].standardDeviation
         : 0;
-    const tightRange = (min,max) => {
-        if(min===max){const pad=Math.max(1,Math.abs(min)*0.02);return {range:[min-pad,max+pad],autorange:false};}
+    const xIsPca = /^PC[1-6]$/.test(xKey), yIsPca = /^PC[1-6]$/.test(yKey);
+    const tightRange = (min,max,isPca=false) => {
+        if(min===max){const pad=isPca?Math.max(Math.abs(min)*0.02,0.005):Math.max(1,Math.abs(min)*0.02);return {range:[min-pad,max+pad],autorange:false};}
         return {range:[min,max],autorange:false};
     };
-    const xAxisShared = {...tightRange(Math.min(xMin,rawZeroInDisplay(xKey)),xMax),nticks:7,tickformat:/^PC[1-6]$/.test(xKey)?".2f":undefined};
-    const yAxisShared = {...tightRange(Math.min(yMin,rawZeroInDisplay(yKey)),yMax),nticks:7,tickformat:/^PC[1-6]$/.test(yKey)?".2f":undefined};
+    const xAxisShared = {...tightRange(Math.min(xMin,rawZeroInDisplay(xKey)),xMax,xIsPca),nticks:7,tickformat:xIsPca?".2f":undefined};
+    const yAxisShared = {...tightRange(Math.min(yMin,rawZeroInDisplay(yKey)),yMax,yIsPca),nticks:7,tickformat:yIsPca?".2f":undefined};
     renderExplorerColorLegend("facet-color-legend", data, colorMode, primary, secondary);
     root.replaceChildren();
     if (!categories.length || !valid.length) { root.textContent = "No Pokémon match the active filters."; return; }
@@ -1329,7 +1330,7 @@ function renderFacetGrid(data) {
             ...categoricalBaseLayout(explorerStatAxisLabel(xKey),explorerStatAxisLabel(yKey)),
             margin:{l:52,r:index===0&&quantitative?58:12,t:8,b:48},showlegend:false,
             xaxis:{title:explorerStatAxisLabel(xKey),gridcolor:"#29394f",...xAxisShared},
-            yaxis:{title:explorerStatAxisLabel(yKey),gridcolor:"#29394f",...yAxisShared,scaleanchor:"x",scaleratio:1},
+            yaxis:{title:explorerStatAxisLabel(yKey),gridcolor:"#29394f",...yAxisShared,...(isStandardizedView || xIsPca===yIsPca?{scaleanchor:"x",scaleratio:1}:{})},
             annotations:[{text:"r = "+(Number.isFinite(correlation)?correlation.toFixed(3):"—"),xref:"paper",yref:"paper",x:.97,y:.97,xanchor:"right",yanchor:"top",showarrow:false,bgcolor:"rgba(8,18,31,.82)",bordercolor:"#34475e",borderwidth:1,borderpad:4,font:{size:10,color:"#f1f5fb"}}]
         },{responsive:true,displaylogo:false}).then(()=>initializePokemonHoverForChart(plot.id));
     });
