@@ -237,7 +237,7 @@ function renderQuantitativeExplorer(data) {
             type: "heatmap", x: xCenters, y: yCenters, z, customdata: custom,
             colorscale: [[0, "#152338"], [0.35, "#247c91"], [1, "#65d6d1"]],
             colorbar: { title: "Pokémon", tickfont: { color: "#c5d0de" } },
-            hovertemplate: xName + ": [%{customdata[0]:"+(isStandardizedView?".2f":".0f")+"}, %{customdata[1]:"+(isStandardizedView?".2f":".0f")+"]<br>" + yName + ": [%{customdata[2]:"+(isStandardizedView?".2f":".0f")+"}, %{customdata[3]:"+(isStandardizedView?".2f":".0f")+"]<br>Pokémon: %{customdata[4]}<extra></extra>"
+            hovertemplate: xName + ": [%{customdata[0]:"+(isStandardizedView?".2f":".0f")+"}, %{customdata[1]:"+(isStandardizedView?".2f":".0f")+"}]<br>" + yName + ": [%{customdata[2]:"+(isStandardizedView?".2f":".0f")+"}, %{customdata[3]:"+(isStandardizedView?".2f":".0f")+"}]<br>Pokémon: %{customdata[4]}<extra></extra>"
         });
         caption = `Each cell counts Pokémon in a fixed ${binSize}-unit interval for each variable.`;
         title = "2D Histogram: " + yName + " vs " + xName;
@@ -646,7 +646,6 @@ function renderSingleVariableExplorer(data) {
 
     const dotStacks=new Map(),dotGroups=new Map();
     observations.forEach(item=>{
-        // Stack only exactly equal observations; all distinct values retain their own x coordinate.
         // Stack observations in fixed half-unit intervals, anchored at zero.
         const stackKey=Math.floor(item.value/0.5),stack=dotStacks.get(stackKey)||0;
         dotStacks.set(stackKey,stack+1);
