@@ -485,7 +485,7 @@ function renderSingleCategoricalExplorer(data) {
             marker:{color:sorted.map(item=>item.color),line:{color:"#0c1422",width:1}},
             customdata:sorted.map(item=>[item.category,item.count]),hoverinfo:"none"};
         extraTraces=[{type:"scatter",mode:"lines+markers",x:sorted.map(item=>item.category),y:cumulative,yaxis:"y2",
-            line:{color:"#f5d66f",width:3},marker:{size:7},name:"Cumulative %",hovertemplate:"Cumulative: %{y:.1f}%<extra></extra>"}];
+            line:{color:"#f5d66f",width:3},marker:{size:7},customdata:sorted.map(item=>[item.category,item.count]),name:"Cumulative %",hovertemplate:"%{x}<br>Cumulative: %{y:.1f}%<extra></extra>"}];
     }else if(visualization==="donut"){
         trace={type:"pie",labels:categories,values:categoryCounts,hole:.48,sort:false,
             marker:{colors,line:{color:"#0c1422",width:1}},customdata,textinfo:"label+percent",textposition:"inside",hoverinfo:"none"};
@@ -516,7 +516,7 @@ function renderSingleCategoricalExplorer(data) {
         yaxis: { title: label, type: "category", categoryorder: "array", categoryarray: [...categories].reverse(), automargin: true, gridcolor: "rgba(0,0,0,0)", tickfont: { color: "#f1f5fb" } }, showlegend: false
     } : visualization === "pareto" ? {
         ...categoricalBaseLayout(label,"Pokémon count"),margin:{l:72,r:68,t:20,b:105},
-        xaxis:{title:label,type:"category",categoryorder:"array",categoryarray:categories,tickangle:-35,automargin:true,gridcolor:"#29394f"},
+        xaxis:{title:label,type:"category",categoryorder:"total descending",tickangle:-35,automargin:true,gridcolor:"#29394f"},
         yaxis:{title:"Pokémon count",rangemode:"tozero",gridcolor:"#29394f"},
         yaxis2:{title:"Cumulative %",overlaying:"y",side:"right",range:[0,100],ticksuffix:"%",showgrid:false},showlegend:false
     } : {
