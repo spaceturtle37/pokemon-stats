@@ -2756,3 +2756,11 @@ footer {
 .single-variable-charts .categorical-chart-panel:nth-child(6) { grid-area: violin; }
 .single-variable-charts { grid-template-areas:"dot pp" "hist qq" "box violin"; }
 @media(max-width:1050px){.single-variable-charts{grid-template-areas:"dot" "pp" "hist" "qq" "box" "violin";}}
+
+
+/* Remove inherited sizing and grid constraints from every single-quantitative plot. */
+#single-variable-explorer .single-variable-charts{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;width:100%!important;max-width:none!important;min-width:0!important;}
+#single-variable-explorer .single-variable-chart-panel,#single-variable-explorer .single-variable-chart-panel[data-single-plot]{grid-area:auto!important;grid-column:1!important;display:none;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;justify-self:stretch!important;box-sizing:border-box!important;}
+#single-variable-explorer .single-variable-chart-panel .categorical-chart,#single-variable-explorer #single-boxplot-chart,#single-variable-explorer #single-violin-chart,#single-variable-explorer #single-qq-chart,#single-variable-explorer #single-pp-chart{display:block;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;}
+#single-variable-explorer .single-variable-chart-panel[data-single-plot=boxplot] .categorical-chart,#single-variable-explorer .single-variable-chart-panel[data-single-plot=violin] .categorical-chart{height:560px!important;}
+.cross-group-control{display:none;}#pairplot-chart{width:100%;min-width:0;}
