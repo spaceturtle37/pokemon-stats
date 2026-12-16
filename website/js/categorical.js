@@ -578,6 +578,8 @@ function renderSingleVariableExplorer(data) {
     const dot = document.getElementById("single-dotplot-chart");
     const pp = document.getElementById("single-pp-chart");
     if (!select || !histogram || !qq || !dot || !pp || !window.Plotly || !data) return;
+    // Make the selected panel measurable before Plotly computes its initial size.
+    applySingleVariablePlotVisibility();
     const stat = select.value, field = CATEGORICAL_STATS[stat];
     const colorMode = document.getElementById("single-variable-color-by")?.value || "type";
     const primary = document.getElementById("type-filter")?.value || "all";
@@ -1389,8 +1391,9 @@ function renderCrossGroupMultivariate(data, visualization) {
     const chart=document.getElementById("pairplot-chart");
     const xStats=resolveMultivariateStatSet(document.getElementById("pairplot-x-variable-set")?.value||"base");
     const yStats=resolveMultivariateStatSet(document.getElementById("pairplot-y-variable-set")?.value||"Combined Attributes");
-    const stats=[...new Set([...xStats,...yStats])];
-    const valid=data.filter(p=>stats.every(stat=>Number.isFinite(getExplorerStatValue(p,stat))));
+    const stats=[...xStats,...yStats];
+    const uniqueStats=[...new Set(stats)];
+    const valid=data.filter(p=>uniqueStats.every(stat=>Number.isFinite(getExplorerStatValue(p,stat))));
     const xValues=xStats.map(stat=>valid.map(p=>getExplorerStatValue(p,stat)));
     const yValues=yStats.map(stat=>valid.map(p=>getExplorerStatValue(p,stat)));
     const corr=(x,y)=>{
@@ -1475,7 +1478,7 @@ function renderPairplot(data) {
     const valid = data.filter(p=>fields.every(field=>Number.isFinite(Number(p[field]))));
     const isPca6x6Set = variableSet === "PCA 6x6 Stats";
     const colorControl = document.getElementById("pairplot-color-by")?.closest(".control-group");
-    if (colorControl) colorControl.style.display = visualization === "pairplot" ? "" : "none";
+    if (colorControl) colorControl.style.display = ["pairplot","radar","grouped-parallel"].includes(visualization) ? "" : "none";
     const ranges = fields.map(field=>{
         const stat=Object.keys(CATEGORICAL_STATS).find(key=>CATEGORICAL_STATS[key]===field);
         const vals=valid.map(p=>getExplorerStatValue(p,stat)),min=Math.min(...vals),max=Math.max(...vals),span=max-min||1;
@@ -1501,6 +1504,7 @@ function renderPairplot(data) {
         document.getElementById("pairplot-population").textContent=valid.length.toLocaleString()+" Pokémon · "+stats.length+" variables";
         if (!valid.length) return Plotly.react(chart,[],{annotations:[{text:"No Pokémon match the active filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper"}]});
         if (visualization === "radar") {
+            renderExplorerColorLegend("pairplot-color-legend",valid,colorMode,primary,secondary);
             const groups=new Map();
             valid.forEach(p=>{
                 const category=String(getColorCategory(p,colorMode,primary,secondary)||"Other");
