@@ -1498,7 +1498,7 @@ function syncProfileMetricMode(){
         const select=document.getElementById(selectId),section=document.getElementById(sectionId);
         if(!select||!section)return;
         const mode=select.value||"base";
-        section.querySelectorAll("[data-profile-mode]").forEach(panel=>{panel.style.display=panel.dataset.profileMode===mode?"":"none";});
+        section.querySelectorAll("[data-profile-mode]").forEach(panel=>{panel.style.display=panel.dataset.profileMode===mode?"block":"none";});
         section.querySelectorAll(".profile-chart").forEach(chart=>{if(chart._fullLayout&&window.Plotly?.Plots)Plotly.Plots.resize(chart);});
     });
 }
