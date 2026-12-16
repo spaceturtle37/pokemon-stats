@@ -2746,3 +2746,13 @@ footer {
 .control-panel, .chart-panel, .categorical-controls, .categorical-chart-panel, .single-variable-controls, .advanced-plot-controls, .scatter-axis-controls, .facet-panel, .profile-identity, .single-profile-information, .single-pokedex-details, .evolution-chain-section { background: var(--lab-panel-background); border-color: var(--lab-panel-border); }
 .control-group select, .categorical-controls select, .single-variable-controls select, .advanced-plot-controls select, .scatter-axis-controls select { background: var(--lab-control-background); border-color: #34475e; color: var(--text); }
 .categorical-chart-panel, .chart-panel { border: 1px solid var(--lab-panel-border); }
+
+
+/* Selected profile view compares Base Stats and PCA side by side. */
+#single-pokemon-explorer .profile-chart-grid, #pokemon-profile-explorer .profile-chart-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#single-pokemon-explorer .profile-chart-grid > article[data-profile-view="bar"], #pokemon-profile-explorer .profile-chart-grid > article[data-profile-view="bar"] { display:none; }
+@media(max-width:620px){#single-pokemon-explorer .profile-chart-grid, #pokemon-profile-explorer .profile-chart-grid { grid-template-columns:minmax(0,1fr); }}
+.single-variable-charts .categorical-chart-panel:nth-child(5) { grid-area: box; }
+.single-variable-charts .categorical-chart-panel:nth-child(6) { grid-area: violin; }
+.single-variable-charts { grid-template-areas:"dot pp" "hist qq" "box violin"; }
+@media(max-width:1050px){.single-variable-charts{grid-template-areas:"dot" "pp" "hist" "qq" "box" "violin";}}
