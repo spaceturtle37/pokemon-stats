@@ -2250,9 +2250,24 @@ function updateChart() {
         const totalCount = globalCount.querySelector(".global-selected-total");
         if (currentCount) currentCount.textContent = analysisData.length.toLocaleString();
         if (totalCount) totalCount.textContent = pokemonData.length.toLocaleString();
-        const fraction = pokemonData.length ? analysisData.length / pokemonData.length : 0;
-        const level = fraction <= 1 / 3 ? "low" : fraction <= 2 / 3 ? "medium" : "high";
-        if (currentCount) currentCount.dataset.level = level;
+        const fraction = pokemonData.length
+            ? Math.max(0, Math.min(1, analysisData.length / pokemonData.length))
+            : 0;
+        // Blend continuously from red (0%) through yellow (50%) to green (100%).
+        const red = [248, 113, 113];
+        const yellow = [250, 204, 21];
+        const green = [74, 222, 128];
+        const blendPosition = fraction * 2;
+        const startColor = blendPosition <= 1 ? red : yellow;
+        const endColor = blendPosition <= 1 ? yellow : green;
+        const blend = blendPosition <= 1 ? blendPosition : blendPosition - 1;
+        const rgb = startColor.map((channel, index) =>
+            Math.round(channel + (endColor[index] - channel) * blend)
+        );
+        if (currentCount) {
+            currentCount.style.color = `rgb(${rgb.join(", ")})`;
+            currentCount.removeAttribute("data-level");
+        }
     }
 
     if (activeExplorerPage === "pokemon-profile-explorer") {
