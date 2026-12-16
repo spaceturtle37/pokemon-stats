@@ -23,7 +23,7 @@
             <a class="nav-tab nav-tab-pair" href="#categorical-explorer"><span>Two Categorical</span><span class="nav-tab-subtitle">Variables</span></a>
             <a class="nav-tab nav-tab-pair" href="#mixed-explorer"><span>Two Mixed</span><span class="nav-tab-subtitle">Variables</span></a>
             <a class="nav-tab nav-tab-advanced" href="#facetgrid">Facet Grid</a>
-            <a class="nav-tab nav-tab-advanced" href="#pairplot">Pairplot</a>
+            <a class="nav-tab nav-tab-advanced" href="#pairplot">Multivariate Analysis</a>
         </nav>
     </header>
     <main>
@@ -67,6 +67,7 @@
             <section id="single-pokemon-explorer" class="categorical-section pokemon-profile-section">
                 <div class="categorical-intro"><p class="eyebrow">INDIVIDUAL POKÉMON ANALYSIS</p><h2>One Pokémon</h2><p>Explore a Pokémon’s base stats, Pokédex details, and principal-component scores.</p></div>
                 <div class="single-variable-controls profile-controls single-profile-controls">
+                    <div class="control-group"><label for="single-profile-view">Visualization</label><select id="single-profile-view"><option value="base" selected>Base Stats</option><option value="pca">PCA</option></select></div>
                     <div class="control-group"><label for="single-profile-pokemon-select">Pokémon</label><select id="single-profile-pokemon-select"></select></div>
                     <div class="control-group"><label for="display-scale-select-1">Display Scale</label><select id="display-scale-select-1" class="display-scale-select" data-display-scale-select aria-label="One Pokémon display scale"><option value="raw" selected>Raw Data</option><option value="subset">Z-Scores (Current Subset)</option><option value="full">Z-Scores (Full Pokédex)</option></select></div>
                 </div>
@@ -75,15 +76,16 @@
                     <div class="single-profile-information"><section class="single-pokedex-details"><h3>Pokédex Details</h3><dl id="single-profile-pokedex-details"><div><dt>Pokédex No.</dt><dd id="single-profile-dex-number">—</dd></div><div><dt>Species</dt><dd id="single-profile-species">—</dd></div><div><dt>Region</dt><dd id="single-profile-region">—</dd></div><div><dt>Form</dt><dd id="single-profile-form">—</dd></div><div><dt>Stages</dt><dd id="single-profile-line-length">—</dd></div><div><dt>Evolution Triggers</dt><dd id="single-profile-triggers">—</dd></div><div><dt>Generation</dt><dd id="single-profile-generation">—</dd></div><div><dt>Evolution Stage</dt><dd id="single-profile-stage">—</dd></div><div><dt>Status</dt><dd id="single-profile-status">—</dd></div></dl></section><section class="evolution-chain-section"><h3>Evolutionary Data</h3><div id="single-profile-evolution-chain" class="evolution-chain-cards"><p class="evolution-chain-empty">No pre-evolutions or evolutions.</p></div></section></div>
                 </div>
                 <div class="profile-chart-grid">
-                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Stat Profile · Radar</h3></div></div><div id="single-profile-stats-radar" class="profile-chart" role="img" aria-label="Radar chart comparing selected Pokémon base stats with the reference mean"></div></article>
-                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Base Stats · Bars</h3></div></div><div id="single-profile-stats-bar" class="profile-chart" role="img" aria-label="Bar chart comparing selected Pokémon base stats with the reference mean"></div></article>
-                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>PCA · Radar</h3></div></div><div id="single-profile-pca-radar" class="profile-chart" role="img" aria-label="Radar chart comparing selected Pokémon PCA signed component scores with the reference mean"></div></article>
-                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>PCA · Bars</h3></div></div><div id="single-profile-pca-bar" class="profile-chart" role="img" aria-label="Bar chart comparing selected Pokémon PCA signed component scores with the reference mean"></div></article>
+                    <article data-profile-mode="base" class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Stat Profile · Radar</h3></div></div><div id="single-profile-stats-radar" class="profile-chart" role="img" aria-label="Radar chart comparing selected Pokémon base stats with the reference mean"></div></article>
+                    <article data-profile-mode="base" class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Base Stats · Bars</h3></div></div><div id="single-profile-stats-bar" class="profile-chart" role="img" aria-label="Bar chart comparing selected Pokémon base stats with the reference mean"></div></article>
+                    <article data-profile-mode="pca" class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>PCA · Radar</h3></div></div><div id="single-profile-pca-radar" class="profile-chart" role="img" aria-label="Radar chart comparing selected Pokémon PCA signed component scores with the reference mean"></div></article>
+                    <article data-profile-mode="pca" class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>PCA · Bars</h3></div></div><div id="single-profile-pca-bar" class="profile-chart" role="img" aria-label="Bar chart comparing selected Pokémon PCA signed component scores with the reference mean"></div></article>
                 </div>
             </section>
             <section id="pokemon-profile-explorer" class="categorical-section pokemon-profile-section">
                 <div class="categorical-intro"><p class="eyebrow">INDIVIDUAL POKÉMON ANALYSIS</p><h2>Two Pokémon</h2><p>Compare two Pokémon across their six base stats and signed principal-component scores.</p></div>
                 <div class="single-variable-controls profile-controls">
+                    <div class="control-group"><label for="comparison-profile-view">Visualization</label><select id="comparison-profile-view"><option value="base" selected>Base Stats</option><option value="pca">PCA</option></select></div>
                     <div class="control-group"><label for="profile-pokemon-select">Pokémon 1</label><select id="profile-pokemon-select"></select></div>
                     <div class="control-group"><label for="profile-pokemon-select-2">Pokémon 2</label><select id="profile-pokemon-select-2"></select></div>
                     <div class="control-group"><label for="display-scale-select-4">Display Scale</label><select id="display-scale-select-7" class="display-scale-select" data-display-scale-select aria-label="Two Pokémon display scale"><option value="raw" selected>Raw Data</option><option value="subset">Z-Scores (Current Subset)</option><option value="full">Z-Scores (Full Pokédex)</option></select></div>
@@ -93,10 +95,10 @@
                     <div class="profile-identity-side profile-identity-right"><img id="profile-pokemon-image-2" alt="Second Pokémon artwork"><div><h3 id="profile-pokemon-name-2">Select a Pokémon</h3><p id="profile-pokemon-types-2"></p></div></div>
                 </div>
                 <div class="profile-chart-grid">
-                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Stat Profile · Radar</h3></div></div><div id="profile-stats-radar" class="profile-chart" role="img" aria-label="Radar chart of the selected Pokémon's six base stats"></div></article>
-                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Base Stats · Bars</h3></div></div><div id="profile-stats-bar" class="profile-chart" role="img" aria-label="Bar chart of the selected Pokémon's six base stats"></div></article>
-                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>PCA · Radar</h3></div></div><div id="profile-pca-radar" class="profile-chart" role="img" aria-label="Radar chart of the selected Pokémon's six PCA component scores"></div></article>
-                    <article class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>PCA · Bars</h3></div></div><div id="profile-pca-bar" class="profile-chart" role="img" aria-label="Grouped bar chart of signed PCA component scores for two Pokémon"></div></article>
+                    <article data-profile-mode="base" class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Stat Profile · Radar</h3></div></div><div id="profile-stats-radar" class="profile-chart" role="img" aria-label="Radar chart of the selected Pokémon's six base stats"></div></article>
+                    <article data-profile-mode="base" class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">BASE STATS</p><h3>Base Stats · Bars</h3></div></div><div id="profile-stats-bar" class="profile-chart" role="img" aria-label="Bar chart of the selected Pokémon's six base stats"></div></article>
+                    <article data-profile-mode="pca" class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>PCA · Radar</h3></div></div><div id="profile-pca-radar" class="profile-chart" role="img" aria-label="Radar chart of the selected Pokémon's six PCA component scores"></div></article>
+                    <article data-profile-mode="pca" class="categorical-chart-panel"><div class="categorical-chart-heading"><div><p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p><h3>PCA · Bars</h3></div></div><div id="profile-pca-bar" class="profile-chart" role="img" aria-label="Grouped bar chart of signed PCA component scores for two Pokémon"></div></article>
                 </div>
             </section>
             <section id="single-variable-explorer" class="categorical-section single-variable-section">
@@ -283,9 +285,9 @@
             <div id="facet-grid-panels" class="facet-grid-panels"><p class="chart-caption">Facet panels will appear here.</p></div>
         </section>
         <section id="pairplot" class="categorical-section advanced-plot-section">
-            <div class="categorical-intro"><p class="eyebrow">PAIRWISE RELATIONSHIPS</p><h2>Pairplot</h2><p>Choose a statistic group to compare its variables pairwise. The diagonal shows each variable's distribution.</p></div>
+            <div class="categorical-intro"><p class="eyebrow">MULTIVARIATE RELATIONSHIPS</p><h2>Multivariate Analysis</h2><p>Choose a statistic group to compare its variables pairwise. The diagonal shows each variable's distribution.</p></div>
             <div class="advanced-plot-controls pairplot-controls">
-                
+                <div class="control-group"><label for="pairplot-visualization">Visualization</label><select id="pairplot-visualization"><option value="pairplot" selected>Pairplot</option><option value="parallel">Parallel Coordinates</option><option value="correlation">Correlation Heatmap</option></select></div>
                 <div class="control-group"><label for="pairplot-variable-set">Variable Set (Quantitative)</label><select id="pairplot-variable-set">
                     <option value="base">Base Stats</option>
                     <option value="Combined Attributes">Combined Attributes</option>
