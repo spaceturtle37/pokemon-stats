@@ -387,7 +387,7 @@ function applySingleVariablePlotVisibility() {
     document.querySelectorAll("[data-single-plot]").forEach(panel => {
         panel.style.display = panel.dataset.singlePlot === selected ? "block" : "none";
     });
-    const chartId = {histogram:"single-histogram-chart",dotplot:"single-dotplot-chart",qq:"single-qq-chart",pp:"single-pp-chart"}[selected];
+    const chartId = {histogram:"single-histogram-chart",dotplot:"single-dotplot-chart",boxplot:"single-boxplot-chart",violin:"single-violin-chart",qq:"single-qq-chart",pp:"single-pp-chart"}[selected];
     requestAnimationFrame(() => {
         const chart = chartId ? document.getElementById(chartId) : null;
         if (chart && chart._fullLayout) Plotly.Plots.resize(chart);
@@ -633,6 +633,9 @@ function renderSingleVariableExplorer(data) {
         showlegend:true,legend:{orientation:"h",y:-0.28,font:{size:9}}
     },config);
 
+    const pointNames=observations.map(item=>item.pokemon.name||"Pokémon");
+    const boxPromise=Plotly.react(document.getElementById("single-boxplot-chart"),[{type:"box",name:statLabel,y:values,boxpoints:"all",jitter:0.32,pointpos:0,marker:{color:"#65d6d1",size:5,opacity:0.65},line:{color:"#65d6d1"},fillcolor:"rgba(101,214,209,0.22)",text:pointNames,hovertemplate:"%{text}<br>"+displayStatLabel+": %{y:.2f}<extra></extra>"}],{...base,xaxis:{title:""},yaxis:{title:displayStatLabel,gridcolor:"#29394f"},showlegend:false},config);
+    const violinPromise=Plotly.react(document.getElementById("single-violin-chart"),[{type:"violin",name:statLabel,y:values,points:"all",jitter:0.28,pointpos:0,box:{visible:true},meanline:{visible:true},marker:{color:"#65d6d1",size:4,opacity:0.55},line:{color:"#65d6d1"},fillcolor:"rgba(101,214,209,0.25)",text:pointNames,hovertemplate:"%{text}<br>"+displayStatLabel+": %{y:.2f}<extra></extra>"}],{...base,xaxis:{title:""},yaxis:{title:displayStatLabel,gridcolor:"#29394f"},showlegend:false},config);
     const theoretical=[],observed=[],n=Math.min(count,250);
     for(let i=0;i<n;i++){const p=(i+0.5)/n;theoretical.push(normalQuantile(p));observed.push((sampleQuantile(values,p)-mean)/sd);}
     const qqMin=Math.min(...theoretical,...observed),qqMax=Math.max(...theoretical,...observed);
@@ -718,7 +721,7 @@ function renderSingleVariableExplorer(data) {
         {type:"scatter",mode:"markers",name:"Observed CDF",x:ppPoints.map(p=>p.theoretical),y:ppPoints.map(p=>p.empirical),marker:{color:"#65d6d1",size:6,opacity:0.78},hovertemplate:"Theoretical normal CDF: %{x:.3f}<br>Empirical CDF: %{y:.3f}<extra></extra>"},
         {type:"scatter",mode:"lines",name:"Perfect agreement",x:[0,1],y:[0,1],line:{color:"#f5d66f",dash:"dash",width:2},hoverinfo:"skip"}
     ],{...base,xaxis:{...ppAxisTicks,title:"Theoretical normal CDF",constrain:"domain"},yaxis:{...ppAxisTicks,title:"Empirical CDF",scaleanchor:"x",scaleratio:1,constrain:"domain"},showlegend:false},config);
-    Promise.all([histPromise,dotPromise,qqPromise,ppPromise]).then(applySingleVariablePlotVisibility);
+    Promise.all([histPromise,dotPromise,boxPromise,violinPromise,qqPromise,ppPromise]).then(applySingleVariablePlotVisibility);
 }
 
 function initializeCategoricalExplorer() {
@@ -1150,7 +1153,14 @@ function renderMixedExplorer(data) {
     const metadata=p=>[p.type_1,p.type_2,p.total,p.hp,p.attack,p.defense,p.sp_atk,p.sp_def,p.speed,p.image_url||(p.image_file_path?"../"+p.image_file_path:""),p.pokedex_number,pokemonRowIds?.get?.(p)??-1];
     const displayStat=p=>getExplorerStatValue(p,statKey);
     const applyContinuousColor=marker=>{marker.colorscale=CONTINUOUS_COLOR_SCALE;marker.cmin=colorScale.min;marker.cmax=colorScale.max;marker.showscale=true;marker.colorbar=quantitativeColorbar(colorMode);};
-    if(mode==="box"){
+    if(mode==="violin"){
+        xValues.forEach(value=>{
+            const group=data.filter(p=>categoricalValue(p,xKey)===value&&Number.isFinite(displayStat(p)));
+            if(!group.length)return;
+            traces.push({type:"violin",name:value,x:group.map(()=>value),y:group.map(displayStat),points:"all",jitter:0.28,pointpos:0,box:{visible:true},meanline:{visible:true},marker:{color:categoryColors.get(value),size:4,opacity:0.62},line:{color:categoryColors.get(value)},fillcolor:categoryColors.get(value)+"44",customdata:group.map(p=>[displayStat(p),value,...metadata(p)]),hoverinfo:"none",showlegend:true});
+        });
+        title.textContent=explorerStatAxisLabel(statKey)+" Distribution by "+xLabel;
+    }else if(mode==="box"){
         xValues.forEach(value=>{
             const group=data.filter(p=>categoricalValue(p,xKey)===value&&Number.isFinite(Number(p[statField])));
             const ys=group.map(displayStat).filter(Number.isFinite).sort((a,b)=>a-b);if(!ys.length)return;
@@ -1199,7 +1209,7 @@ function renderMixedExplorer(data) {
     else{layout.xaxis.type="category";layout.xaxis.categoryorder="array";layout.xaxis.categoryarray=xValues;}
     layout.showlegend=!quantitative;
     document.getElementById("mixed-population").textContent=data.length.toLocaleString()+" Pokémon";
-    document.getElementById("mixed-chart-caption").textContent=mode==="box"?"Boxes show the non-outlier range and quartiles. Outliers are plotted as separate individual Pokémon.":"Each dot is one Pokémon; hover a point to see its Pokémon card and category.";
+    document.getElementById("mixed-chart-caption").textContent=mode==="box"?"Boxes show the non-outlier range and quartiles. Outliers are plotted as separate individual Pokémon.":mode==="violin"?"Violin width shows the distribution density; embedded boxes show quartiles and individual Pokémon.":"Each dot is one Pokémon; hover a point to see its Pokémon card and category.";
     Plotly.react(chart,traces,layout,{responsive:true,displaylogo:false}).then(()=>initializePokemonHoverForChart("mixed-chart"));
 }
 
@@ -1384,7 +1394,7 @@ function renderPairplot(data) {
         document.getElementById("pairplot-population").textContent=valid.length.toLocaleString()+" Pokémon · "+stats.length+" variables";
         if (!valid.length) return Plotly.react(chart,[],{annotations:[{text:"No Pokémon match the active filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper"}]});
         if (visualization === "parallel") {
-            const dimensions=stats.map(stat=>{const values=valid.map(p=>getExplorerStatValue(p,stat));return {label:explorerStatAxisLabel(stat),values:values,range:[Math.min(...values),Math.max(...values)||1]};});
+            const dimensions=stats.map(stat=>{const values=valid.map(p=>getExplorerStatValue(p,stat));const min=Math.min(0,...values),max=Math.max(0,...values); return {label:explorerStatAxisLabel(stat),values:values,range:[min,max===min?1:max]};});
             const lineValues=valid.map(p=>isQuantitativeColorMode(colorMode)?getQuantitativeColorValue(p,colorMode):String(getColorCategory(p,colorMode,primary,secondary)||"Other").split("").reduce((sum,ch)=>sum+ch.charCodeAt(0),0)%17);
             return Plotly.react(chart,[{type:"parcoords",dimensions:dimensions,line:{color:lineValues,colorscale:CONTINUOUS_COLOR_SCALE,showscale:true,cmin:Math.min(...lineValues),cmax:Math.max(...lineValues)||1}}],{paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",font:{family:"Manrope,sans-serif",color:"#c5d0de",size:10},margin:{l:70,r:90,t:45,b:45},height:Math.max(560,stats.length*90),title:{text:"Parallel Coordinates",font:{size:13,color:"#f1f5fb"}}},{responsive:true,displaylogo:false});
         }
@@ -1497,8 +1507,8 @@ function syncProfileMetricMode(){
     [["single-profile-view","single-pokemon-explorer"],["comparison-profile-view","pokemon-profile-explorer"]].forEach(([selectId,sectionId])=>{
         const select=document.getElementById(selectId),section=document.getElementById(sectionId);
         if(!select||!section)return;
-        const mode=select.value||"base";
-        section.querySelectorAll("[data-profile-mode]").forEach(panel=>{panel.style.display=panel.dataset.profileMode===mode?"block":"none";});
+        const mode=select.value||"radar";
+        section.querySelectorAll("[data-profile-view]").forEach(panel=>{panel.style.display=panel.dataset.profileView===mode?"block":"none";});
         section.querySelectorAll(".profile-chart").forEach(chart=>{if(chart._fullLayout&&window.Plotly?.Plots)Plotly.Plots.resize(chart);});
     });
 }
