@@ -467,38 +467,64 @@ function renderSingleCategoricalExplorer(data) {
     const visualization = document.getElementById("single-categorical-visualization")?.value || "bar";
     const categoryCounts = categories.map(value => counts.get(value));
     const customdata = categories.map(value => [value, counts.get(value)]);
-    const trace = visualization === "donut" ? {
-        type: "pie", labels: categories, values: categoryCounts, hole: 0.48, sort: false,
-        marker: { colors, line: { color: "#0c1422", width: 1 } },
-        customdata, textinfo: "label+percent", textposition: "inside", hoverinfo: "none"
-    } : visualization === "horizontal" ? {
-        type: "bar", orientation: "h", y: categories, x: categoryCounts,
-        marker: { color: colors, line: { color: "#0c1422", width: 1 } }, customdata, hoverinfo: "none"
-    } : {
-        type: "bar", x: categories, y: categoryCounts,
-        marker: { color: colors, line: { color: "#0c1422", width: 1 } }, customdata, hoverinfo: "none"
-    };
-    const visualizationLabel = visualization === "donut" ? "Donut chart" : visualization === "horizontal" ? "Horizontal bar chart" : "Vertical bar chart";
+    let trace;
+    let extraTraces=[];
+    if(visualization==="treemap"){
+        trace={type:"treemap",labels:categories,parents:categories.map(()=>" "),values:categoryCounts,sort:false,
+            marker:{colors,line:{color:"#0c1422",width:1}},customdata,textinfo:"label+value+percent root",hoverinfo:"none"};
+    }else if(visualization==="lollipop"){
+        trace={type:"scatter",mode:"markers",x:categories,y:categoryCounts,customdata,
+            marker:{color:colors,size:12,line:{color:"#0c1422",width:1}},hoverinfo:"none"};
+        extraTraces=[{type:"scatter",mode:"lines",x:categories.flatMap((category,i)=>[category,category,null]),
+            y:categoryCounts.flatMap(count=>[0,count,null]),line:{color:"#71849b",width:2},hoverinfo:"skip",showlegend:false}];
+    }else if(visualization==="pareto"){
+        const sorted=categories.map((category,i)=>({category,count:categoryCounts[i],color:colors[i]})).sort((a,b)=>b.count-a.count);
+        const total=sorted.reduce((sum,item)=>sum+item.count,0)||1;
+        const cumulative=sorted.map((item,i)=>100*sorted.slice(0,i+1).reduce((sum,row)=>sum+row.count,0)/total);
+        trace={type:"bar",x:sorted.map(item=>item.category),y:sorted.map(item=>item.count),
+            marker:{color:sorted.map(item=>item.color),line:{color:"#0c1422",width:1}},
+            customdata:sorted.map(item=>[item.category,item.count]),hoverinfo:"none"};
+        extraTraces=[{type:"scatter",mode:"lines+markers",x:sorted.map(item=>item.category),y:cumulative,yaxis:"y2",
+            line:{color:"#f5d66f",width:3},marker:{size:7},name:"Cumulative %",hovertemplate:"Cumulative: %{y:.1f}%<extra></extra>"}];
+    }else if(visualization==="donut"){
+        trace={type:"pie",labels:categories,values:categoryCounts,hole:.48,sort:false,
+            marker:{colors,line:{color:"#0c1422",width:1}},customdata,textinfo:"label+percent",textposition:"inside",hoverinfo:"none"};
+    }else if(visualization==="horizontal"){
+        trace={type:"bar",orientation:"h",y:categories,x:categoryCounts,
+            marker:{color:colors,line:{color:"#0c1422",width:1}},customdata,hoverinfo:"none"};
+    }else{
+        trace={type:"bar",x:categories,y:categoryCounts,
+            marker:{color:colors,line:{color:"#0c1422",width:1}},customdata,hoverinfo:"none"};
+    }
+    const visualizationLabel = ({donut:"Donut chart",horizontal:"Horizontal bar chart",bar:"Vertical bar chart",lollipop:"Lollipop chart",pareto:"Pareto chart",treemap:"Treemap"})[visualization] || "Category chart";
     document.getElementById("single-categorical-title").textContent = "Pokémon by " + label + " · " + visualizationLabel;
     document.getElementById("single-categorical-population").textContent = data.length.toLocaleString() + " Pokémon";
-    document.getElementById("single-categorical-caption").textContent = visualization === "donut"
-        ? "Each slice shows the share of Pokémon in one " + label.toLowerCase() + " category."
-        : "Each bar counts Pokémon in one " + label.toLowerCase() + " category.";
-    const chartLayout = visualization === "donut" ? {
+    document.getElementById("single-categorical-caption").textContent = ({
+        donut:"Each slice shows the share of Pokémon in one "+label.toLowerCase()+" category.",
+        treemap:"Rectangle area represents the number of Pokémon in each "+label.toLowerCase()+" category.",
+        pareto:"Categories are ordered from most to least common; the line shows cumulative percentage.",
+        lollipop:"Each marker shows the count for one category; stems connect counts to zero."
+    })[visualization] || "Each bar counts Pokémon in one "+label.toLowerCase()+" category.";
+    const chartLayout = visualization === "treemap" ? {
+        ...categoricalBaseLayout("",""),margin:{l:12,r:12,t:12,b:12},showlegend:false
+    } : visualization === "donut" ? {
         ...categoricalBaseLayout("", ""), margin: { l: 24, r: 24, t: 20, b: 24 },
         showlegend: true, legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.05, font: { color: "#c5d0de", size: 9 } }
     } : visualization === "horizontal" ? {
         ...categoricalBaseLayout("Pokémon count", label), margin: { l: 110, r: 24, t: 20, b: 48 },
         xaxis: { title: "Pokémon count", rangemode: "tozero", nticks: 7, tickformat: ",d", gridcolor: "#29394f" },
-        yaxis: { title: label, type: "category", categoryorder: "array", categoryarray: [...categories].reverse(), automargin: true, gridcolor: "rgba(0,0,0,0)", tickfont: { color: "#f1f5fb" } },
-        showlegend: false
+        yaxis: { title: label, type: "category", categoryorder: "array", categoryarray: [...categories].reverse(), automargin: true, gridcolor: "rgba(0,0,0,0)", tickfont: { color: "#f1f5fb" } }, showlegend: false
+    } : visualization === "pareto" ? {
+        ...categoricalBaseLayout(label,"Pokémon count"),margin:{l:72,r:68,t:20,b:105},
+        xaxis:{title:label,type:"category",categoryorder:"array",categoryarray:categories,tickangle:-35,automargin:true,gridcolor:"#29394f"},
+        yaxis:{title:"Pokémon count",rangemode:"tozero",gridcolor:"#29394f"},
+        yaxis2:{title:"Cumulative %",overlaying:"y",side:"right",range:[0,100],ticksuffix:"%",showgrid:false},showlegend:false
     } : {
         ...categoricalBaseLayout(label, "Pokémon count"), margin: { l: 72, r: 20, t: 20, b: 105 },
         xaxis: { title: label, type: "category", categoryorder: "array", categoryarray: categories, tickangle: -35, automargin: true, gridcolor: "#29394f", tickfont: { color: "#f1f5fb" } },
-        yaxis: { title: "Pokémon count", rangemode: "tozero", nticks: 7, tickformat: ",d", gridcolor: "#29394f" },
-        showlegend: false
+        yaxis: { title: "Pokémon count", rangemode: "tozero", nticks: 7, tickformat: ",d", gridcolor: "#29394f" }, showlegend: false
     };
-    Plotly.react(chart, [trace], chartLayout, { responsive: true, displaylogo: false }).then(() => {
+    Plotly.react(chart, [trace,...extraTraces], chartLayout, { responsive: true, displaylogo: false }).then(() => {
         if (chart._singleCategoricalHoverInitialized) return;
         chart._singleCategoricalHoverInitialized = true;
         const tooltip = document.createElement("div");
