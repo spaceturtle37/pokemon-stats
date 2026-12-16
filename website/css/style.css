@@ -2705,3 +2705,22 @@ footer {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+/* On phones and other narrow viewports, hide the global filter rail so the
+   analysis workspace can use the full available width. */
+@media (max-width: 800px) {
+    .stat-lab-layout {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 0 !important;
+    }
+    .stat-lab-layout > .control-panel,
+    .stat-lab-layout > .filter-resize-handle {
+        display: none !important;
+    }
+    .stat-lab-layout > .analysis-content {
+        grid-column: 1 !important;
+        width: 100%;
+        min-width: 0;
+    }
+}
