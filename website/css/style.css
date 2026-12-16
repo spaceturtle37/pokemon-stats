@@ -2724,3 +2724,13 @@ footer {
         min-width: 0;
     }
 }
+
+
+/* Keep the full Pokédex total green while the filtered count communicates
+   how much of the dataset remains selected. */
+.global-selected-current { transition: color .2s ease; }
+.global-selected-current[data-level="low"] { color: #f87171; }
+.global-selected-current[data-level="medium"] { color: #facc15; }
+.global-selected-current[data-level="high"] { color: #4ade80; }
+.global-selected-total { color: #4ade80; }
+.global-selected-divider { color: #8fa2b8; }
