@@ -1245,7 +1245,8 @@ function initializeAdvancedPlotSections() {
     const facetColor = document.getElementById("facet-color-by");
     const pairColor = document.getElementById("pairplot-color-by");
     const pairVariableSet = document.getElementById("pairplot-variable-set");
-    if (!facetBy || !facetX || !facetY || !facetColor || !pairColor || !pairVariableSet) return;
+    const pairVisualization = document.getElementById("pairplot-visualization");
+    if (!facetBy || !facetX || !facetY || !facetColor || !pairColor || !pairVariableSet || !pairVisualization) return;
     Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => facetBy.add(new Option(field.label, key)));
     addQuantitativeStatOptions(facetX);
     addQuantitativeStatOptions(facetY);
@@ -1255,7 +1256,7 @@ function initializeAdvancedPlotSections() {
     [facetBy, facetX, facetY, facetColor].forEach(control => control.addEventListener("change", () => {
         renderFacetGrid(getAnalysisPokemon(getFilteredPokemon()));
     }));
-    [pairColor, pairVariableSet].forEach(control => control.addEventListener("change", () =>
+    [pairColor, pairVariableSet, pairVisualization].forEach(control => control.addEventListener("change", () =>
         renderPairplot(getAnalysisPokemon(getFilteredPokemon()))));
 }
 
@@ -1355,6 +1356,9 @@ function renderPairplot(data) {
     const dimensionCount = stats.length;
     const valid = data.filter(p=>fields.every(field=>Number.isFinite(Number(p[field]))));
     const isPca6x6Set = variableSet === "PCA 6x6 Stats";
+    const visualization = document.getElementById("pairplot-visualization")?.value || "pairplot";
+    const colorControl = document.getElementById("pairplot-color-by")?.closest(".control-group");
+    if (colorControl) colorControl.style.display = visualization === "pairplot" ? "" : "none";
     const ranges = fields.map(field=>{
         const stat=Object.keys(CATEGORICAL_STATS).find(key=>CATEGORICAL_STATS[key]===field);
         const vals=valid.map(p=>getExplorerStatValue(p,stat)),min=Math.min(...vals),max=Math.max(...vals),span=max-min||1;
@@ -1375,6 +1379,24 @@ function renderPairplot(data) {
         values.forEach(value=>bins[Math.min(bins.length-1,Math.max(0,Math.floor((value-start)/histogramBinSize)))]++);
         return Math.max(...bins);
     }));
+    if (visualization !== "pairplot") {
+        document.getElementById("pairplot-color-legend").replaceChildren();
+        document.getElementById("pairplot-population").textContent=valid.length.toLocaleString()+" Pokémon · "+stats.length+" variables";
+        if (!valid.length) return Plotly.react(chart,[],{annotations:[{text:"No Pokémon match the active filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper"}]});
+        if (visualization === "parallel") {
+            const dimensions=stats.map(stat=>{const values=valid.map(p=>getExplorerStatValue(p,stat));return {label:explorerStatAxisLabel(stat),values:values,range:[Math.min(...values),Math.max(...values)||1]};});
+            const lineValues=valid.map(p=>isQuantitativeColorMode(colorMode)?getQuantitativeColorValue(p,colorMode):String(getColorCategory(p,colorMode,primary,secondary)||"Other").split("").reduce((sum,ch)=>sum+ch.charCodeAt(0),0)%17);
+            return Plotly.react(chart,[{type:"parcoords",dimensions:dimensions,line:{color:lineValues,colorscale:CONTINUOUS_COLOR_SCALE,showscale:true,cmin:Math.min(...lineValues),cmax:Math.max(...lineValues)||1}}],{paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",font:{family:"Manrope,sans-serif",color:"#c5d0de",size:10},margin:{l:70,r:90,t:45,b:45},height:Math.max(560,stats.length*90),title:{text:"Parallel Coordinates",font:{size:13,color:"#f1f5fb"}}},{responsive:true,displaylogo:false});
+        }
+        const matrix=stats.map(xStat=>stats.map(yStat=>{
+            const x=valid.map(p=>getExplorerStatValue(p,xStat)),y=valid.map(p=>getExplorerStatValue(p,yStat));
+            const mx=x.reduce((s,v)=>s+v,0)/x.length,my=y.reduce((s,v)=>s+v,0)/y.length;
+            const numerator=x.reduce((s,v,k)=>s+(v-mx)*(y[k]-my),0);
+            const dx=Math.sqrt(x.reduce((s,v)=>s+(v-mx)**2,0)),dy=Math.sqrt(y.reduce((s,v)=>s+(v-my)**2,0));
+            return dx&&dy?numerator/(dx*dy):0;
+        }));
+        return Plotly.react(chart,[{type:"heatmap",x:stats.map(explorerStatAxisLabel),y:stats.map(explorerStatAxisLabel),z:matrix,zmin:-1,zmax:1,colorscale:[[0,"#3b82f6"],[0.5,"#152338"],[1,"#ef4444"]],colorbar:{title:"Pearson r",tickfont:{color:"#c5d0de"}},text:matrix.map(row=>row.map(v=>v.toFixed(2))),texttemplate:"%{text}",textfont:{color:"#f1f5fb",size:11},hovertemplate:"%{y} × %{x}<br>r = %{z:.3f}<extra></extra>"}],{paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",font:{family:"Manrope,sans-serif",color:"#c5d0de",size:10},margin:{l:130,r:90,t:45,b:130},height:Math.max(620,stats.length*105),xaxis:{side:"bottom",tickangle:-35},yaxis:{autorange:"reversed"}},{responsive:true,displaylogo:false});
+    }
     renderExplorerColorLegend("pairplot-color-legend",valid,colorMode,primary,secondary);
     document.getElementById("pairplot-population").textContent=valid.length.toLocaleString()+" Pokémon · "+stats.length+" variables";
     chart.style.minHeight = Math.max(900, dimensionCount * 155) + "px";
@@ -1471,10 +1493,20 @@ function renderPairplot(data) {
 }
 
 
+function syncProfileMetricMode(){
+    [["single-profile-view","single-pokemon-explorer"],["comparison-profile-view","pokemon-profile-explorer"]].forEach(([selectId,sectionId])=>{
+        const select=document.getElementById(selectId),section=document.getElementById(sectionId);
+        if(!select||!section)return;
+        const mode=select.value||"base";
+        section.querySelectorAll("[data-profile-mode]").forEach(panel=>{panel.style.display=panel.dataset.profileMode===mode?"":"none";});
+        section.querySelectorAll(".profile-chart").forEach(chart=>{if(chart._fullLayout&&window.Plotly?.Plots)Plotly.Plots.resize(chart);});
+    });
+}
 function initializePokemonProfile(){
     const first=document.getElementById("profile-pokemon-select");
     const second=document.getElementById("profile-pokemon-select-2");
     if(!first||!second)return;
+    document.getElementById("comparison-profile-view")?.addEventListener("change",()=>{syncProfileMetricMode();renderPokemonProfile(getAnalysisPokemon(getFilteredPokemon()));});
     const sorted=[...pokemonData].sort((a,b)=>(Number(a.pokedex_number)||0)-(Number(b.pokedex_number)||0)||String(a.name).localeCompare(String(b.name)));
     const options=sorted.map((p,i)=>new Option("#"+String(p.pokedex_number??"—").padStart(4,"0")+" · "+(p.name||p.pokemon_id||"Pokémon"),String(i)));
     first.replaceChildren(...options.map(o=>o.cloneNode(true)));
@@ -1558,12 +1590,13 @@ function renderPokemonProfile(data){
         Plotly.react("profile-pca-radar",pcaRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar:{...polarLayout,radialaxis:{...polarLayout.radialaxis,range:[0,2*pcaExtent],tickvals:pcaRadarTicks,ticktext:pcaRadarTickText,zeroline:true,zerolinecolor:"#f1f5fb"}}},config),
         Plotly.react("profile-pca-bar",pcaBar,{...base,margin:{l:48,r:20,t:18,b:38},barmode:"group",xaxis:{...centerAxis,range:[-pcaExtent,pcaExtent],tickmode:"array",tickvals:pcaValueTicks,ticktext:pcaTickText,tickfont:{size:8},title:""},yaxis:{autorange:"reversed",automargin:true,tickfont:{size:9},gridcolor:"rgba(0,0,0,0)"}},config)
     ];
-    Promise.all(plots).then(()=>requestAnimationFrame(()=>["profile-stats-radar","profile-stats-bar","profile-pca-radar","profile-pca-bar"].forEach(id=>{const el=document.getElementById(id);if(el&&el._fullLayout)Plotly.Plots.resize(el);})));
+    Promise.all(plots).then(()=>requestAnimationFrame(()=>{syncProfileMetricMode();["profile-stats-radar","profile-stats-bar","profile-pca-radar","profile-pca-bar"].forEach(id=>{const el=document.getElementById(id);if(el&&el._fullLayout)Plotly.Plots.resize(el);});}));
 }
 
 function initializeSinglePokemonProfile(){
     const select=document.getElementById("single-profile-pokemon-select");
     if(!select)return;
+    document.getElementById("single-profile-view")?.addEventListener("change",()=>{syncProfileMetricMode();renderSinglePokemonProfile(getAnalysisPokemon(getFilteredPokemon()));});
     const sorted=[...pokemonData].sort((a,b)=>(Number(a.pokedex_number)||0)-(Number(b.pokedex_number)||0)||String(a.name).localeCompare(String(b.name)));
     select.replaceChildren(...sorted.map((p,i)=>new Option("#"+String(p.pokedex_number??"—").padStart(4,"0")+" · "+(p.name||p.pokemon_id||"Pokémon"),String(i))));
     const defaultIndex=sorted.findIndex(p=>String(p.name||"").toLowerCase()==="rayquaza");
@@ -1722,7 +1755,7 @@ function renderSinglePokemonProfile(data){
         Plotly.react("single-profile-pca-radar",pcaRadar,{...base,margin:{l:24,r:24,t:18,b:60},polar:{...polar,radialaxis:{...polar.radialaxis,range:[0,2*pcaBarExtent],tickvals:pcaRadarTicks,ticktext:pcaRadarTickText}}},config),
         Plotly.react("single-profile-pca-bar",pcaBar,{...base,margin:{l:48,r:20,t:18,b:38},barmode:"group",xaxis:{...center,range:[-pcaBarExtent,pcaBarExtent],tickmode:"array",tickvals:pcaValueTicks,ticktext:pcaTickText,tickfont:{size:8},title:""},yaxis:{autorange:"reversed",automargin:true,gridcolor:"rgba(0,0,0,0)"}},config)
     ];
-    Promise.all(plots).then(()=>requestAnimationFrame(()=>["single-profile-stats-radar","single-profile-stats-bar","single-profile-pca-radar","single-profile-pca-bar"].forEach(id=>{const el=document.getElementById(id);if(el&&el._fullLayout)Plotly.Plots.resize(el);})));
+    Promise.all(plots).then(()=>requestAnimationFrame(()=>{syncProfileMetricMode();["single-profile-stats-radar","single-profile-stats-bar","single-profile-pca-radar","single-profile-pca-bar"].forEach(id=>{const el=document.getElementById(id);if(el&&el._fullLayout)Plotly.Plots.resize(el);});}));
 }
 
 function updateCategoricalExplorer(data, activePage) {
