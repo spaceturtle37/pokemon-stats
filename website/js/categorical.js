@@ -588,6 +588,8 @@ function renderSingleVariableExplorer(data) {
             Plotly.react(histogram, [], { ...emptyLayout("No Pokémon match the active filters"), xaxis: { title: statLabel }, yaxis: { title: "Pokémon count" } }, config),
             Plotly.react(qq, [], { ...emptyLayout("No data"), xaxis: { title: "Theoretical normal quantiles" }, yaxis: { title: "Observed standardized quantiles" } }, config),
             Plotly.react(dot, [], { ...emptyLayout("No data"), xaxis: { title: statLabel }, yaxis: { title: "Pokémon count" } }, config),
+            Plotly.react(document.getElementById("single-boxplot-chart"), [], emptyLayout("No data"), config),
+            Plotly.react(document.getElementById("single-violin-chart"), [], emptyLayout("No data"), config),
             Plotly.react(pp, [], { ...emptyLayout("No data"), xaxis: { title: "Theoretical normal CDF" }, yaxis: { title: "Empirical CDF" } }, config)
         ]).then(applySingleVariablePlotVisibility);
         return;
