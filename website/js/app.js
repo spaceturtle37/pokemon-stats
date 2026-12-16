@@ -45,7 +45,7 @@ let renderGeneration = 0;
 let isStandardizedView = false;
 let scatterLayerMode = "points";
 let standardizationMethod = "subset";
-let activeExplorerPage = "single-variable-explorer";
+let activeExplorerPage = "single-pokemon-explorer";
 
 const EXPLORER_PAGE_IDS = new Set([
     "pokemon-profile-explorer",
@@ -128,7 +128,7 @@ function initializeExplorerNavigation() {
         const requested = window.location.hash.slice(1);
         activeExplorerPage = EXPLORER_PAGE_IDS.has(requested)
             ? requested
-            : "pokemon-profile-explorer";
+            : "single-pokemon-explorer";
 
         document.querySelectorAll(".analysis-content > section[id]").forEach(section => {
             section.hidden = section.id !== activeExplorerPage;
@@ -2241,17 +2241,25 @@ function updateChart() {
     trackFilterHistory();
     const generation = ++renderGeneration;
     suppressSelectionEvents = true;
+    const visualData = getFilteredPokemon();
+    const analysisData = getAnalysisPokemon(visualData);
+    updateStatSubsetSummaries(analysisData);
+    const globalCount = document.getElementById("global-selected-count");
+    if (globalCount) {
+        const currentCount = globalCount.querySelector(".global-selected-current");
+        const totalCount = globalCount.querySelector(".global-selected-total");
+        if (currentCount) currentCount.textContent = analysisData.length.toLocaleString();
+        if (totalCount) totalCount.textContent = pokemonData.length.toLocaleString();
+        const fraction = pokemonData.length ? analysisData.length / pokemonData.length : 0;
+        const level = fraction <= 1 / 3 ? "low" : fraction <= 2 / 3 ? "medium" : "high";
+        if (currentCount) currentCount.dataset.level = level;
+    }
+
     if (activeExplorerPage === "pokemon-profile-explorer") {
         updateCategoricalExplorer(pokemonData, activeExplorerPage);
         suppressSelectionEvents = false;
         return;
     }
-
-    const visualData = getFilteredPokemon();
-    const analysisData = getAnalysisPokemon(visualData);
-    updateStatSubsetSummaries(analysisData);
-    const globalCount = document.getElementById("global-selected-count");
-    if (globalCount) globalCount.textContent = `${analysisData.length.toLocaleString()} / ${pokemonData.length.toLocaleString()}`;
     const fractionLabel = document.getElementById("population-fraction");
     if (fractionLabel) {
         fractionLabel.textContent = `${analysisData.length.toLocaleString()} / ${pokemonData.length.toLocaleString()} Pokémon`;
