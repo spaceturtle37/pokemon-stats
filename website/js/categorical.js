@@ -478,14 +478,13 @@ function renderSingleCategoricalExplorer(data) {
         extraTraces=[{type:"scatter",mode:"lines",x:categories.flatMap((category,i)=>[category,category,null]),
             y:categoryCounts.flatMap(count=>[0,count,null]),line:{color:"#71849b",width:2},hoverinfo:"skip",showlegend:false}];
     }else if(visualization==="pareto"){
-        const sorted=categories.map((category,i)=>({category,count:categoryCounts[i],color:colors[i]})).sort((a,b)=>b.count-a.count);
-        const total=sorted.reduce((sum,item)=>sum+item.count,0)||1;
-        const cumulative=sorted.map((item,i)=>100*sorted.slice(0,i+1).reduce((sum,row)=>sum+row.count,0)/total);
-        trace={type:"bar",x:sorted.map(item=>item.category),y:sorted.map(item=>item.count),
-            marker:{color:sorted.map(item=>item.color),line:{color:"#0c1422",width:1}},
-            customdata:sorted.map(item=>[item.category,item.count]),hoverinfo:"none"};
-        extraTraces=[{type:"scatter",mode:"lines+markers",x:sorted.map(item=>item.category),y:cumulative,yaxis:"y2",
-            line:{color:"#f5d66f",width:3},marker:{size:7},customdata:sorted.map(item=>[item.category,item.count]),name:"Cumulative %",hovertemplate:"%{x}<br>Cumulative: %{y:.1f}%<extra></extra>"}];
+        const total=categoryCounts.reduce((sum,value)=>sum+value,0)||1;
+        const cumulative=categoryCounts.map((value,index)=>100*categoryCounts.slice(0,index+1).reduce((sum,count)=>sum+count,0)/total);
+        trace={type:"bar",x:categories,y:categoryCounts,
+            marker:{color:colors,line:{color:"#0c1422",width:1}},
+            customdata:categories.map((category,index)=>[category,categoryCounts[index]]),hoverinfo:"none"};
+        extraTraces=[{type:"scatter",mode:"lines+markers",x:categories,y:cumulative,yaxis:"y2",
+            line:{color:"#f5d66f",width:3},marker:{size:7},customdata:categories.map((category,index)=>[category,categoryCounts[index]]),name:"Cumulative %",hovertemplate:"%{x}<br>Cumulative: %{y:.1f}%<extra></extra>"}];
     }else if(visualization==="donut"){
         trace={type:"pie",labels:categories,values:categoryCounts,hole:.48,sort:false,
             marker:{colors,line:{color:"#0c1422",width:1}},customdata,textinfo:"label+percent",textposition:"inside",hoverinfo:"none"};
@@ -516,7 +515,7 @@ function renderSingleCategoricalExplorer(data) {
         yaxis: { title: label, type: "category", categoryorder: "array", categoryarray: [...categories].reverse(), automargin: true, gridcolor: "rgba(0,0,0,0)", tickfont: { color: "#f1f5fb" } }, showlegend: false
     } : visualization === "pareto" ? {
         ...categoricalBaseLayout(label,"Pokémon count"),margin:{l:72,r:68,t:20,b:105},
-        xaxis:{title:label,type:"category",categoryorder:"total descending",tickangle:-35,automargin:true,gridcolor:"#29394f"},
+        xaxis:{title:label,type:"category",categoryorder:"array",categoryarray:categories,tickangle:-35,automargin:true,gridcolor:"#29394f"},
         yaxis:{title:"Pokémon count",rangemode:"tozero",gridcolor:"#29394f"},
         yaxis2:{title:"Cumulative %",overlaying:"y",side:"right",range:[0,100],ticksuffix:"%",showgrid:false},showlegend:false
     } : {
@@ -664,8 +663,31 @@ function renderSingleVariableExplorer(data) {
     },config);
 
     const pointNames=observations.map(item=>item.pokemon.name||"Pokémon");
-    const boxPromise=Plotly.react(document.getElementById("single-boxplot-chart"),[{type:"box",name:statLabel,y:values,boxpoints:"all",jitter:0.32,pointpos:0,marker:{color:"#65d6d1",size:5,opacity:0.65},line:{color:"#65d6d1"},fillcolor:"rgba(101,214,209,0.22)",text:pointNames,hovertemplate:"%{text}<br>"+displayStatLabel+": %{y:.2f}<extra></extra>"}],{...base,xaxis:{title:""},yaxis:{title:displayStatLabel,gridcolor:"#29394f"},showlegend:false},config);
-    const violinPromise=Plotly.react(document.getElementById("single-violin-chart"),[{type:"violin",name:statLabel,y:values,points:"all",jitter:0.28,pointpos:0,box:{visible:true},meanline:{visible:true},marker:{color:"#65d6d1",size:4,opacity:0.55},line:{color:"#65d6d1"},fillcolor:"rgba(101,214,209,0.25)",text:pointNames,hovertemplate:"%{text}<br>"+displayStatLabel+": %{y:.2f}<extra></extra>"}],{...base,xaxis:{title:""},yaxis:{title:displayStatLabel,gridcolor:"#29394f"},showlegend:false},config);
+    const individualHoverData=observations.map(item=>[
+        item.value,item.value,item.value,
+        item.pokemon.type_1,item.pokemon.type_2,item.pokemon.total,item.pokemon.hp,item.pokemon.attack,item.pokemon.defense,
+        item.pokemon.sp_atk,item.pokemon.sp_def,item.pokemon.speed,
+        item.pokemon.image_url||(item.pokemon.image_file_path?"../"+item.pokemon.image_file_path:""),
+        item.pokemon.pokedex_number,pokemonRowIds?.get?.(item.pokemon)??-1
+    ]);
+    const boxPromise=Plotly.react(document.getElementById("single-boxplot-chart"),[{
+        type:"box",name:statLabel,orientation:"h",x:values,y:values.map(()=>"Pokémon"),
+        customdata:individualHoverData,boxpoints:"all",jitter:0.32,pointpos:0,
+        marker:{color:"#65d6d1",size:5,opacity:0.65},line:{color:"#65d6d1"},
+        fillcolor:"rgba(101,214,209,0.22)",hoverinfo:"none"
+    }],{...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",zeroline:false},
+        yaxis:{title:"",showticklabels:false,showgrid:false},showlegend:false,hovermode:"closest"},config)
+        .then(()=>initializePokemonHoverForChart("single-boxplot-chart"));
+    const violinPromise=Plotly.react(document.getElementById("single-violin-chart"),[{
+        type:"violin",name:statLabel,orientation:"h",x:values,y:values.map(()=>"Pokémon"),
+        customdata:individualHoverData,points:"all",hoveron:"points+kde",jitter:0.28,pointpos:0,
+        box:{visible:true},meanline:{visible:true},
+        marker:{color:"#65d6d1",size:4,opacity:0.55},line:{color:"#65d6d1"},
+        fillcolor:"rgba(101,214,209,0.25)",hoverinfo:"none"
+    }],{...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",zeroline:false,
+            showspikes:true,spikemode:"across",spikesnap:"data",spikethickness:1,spikecolor:"#f5d66f"},
+        yaxis:{title:"",showticklabels:false,showgrid:false},showlegend:false,hovermode:"closest"},config)
+        .then(()=>initializePokemonHoverForChart("single-violin-chart"));
     const theoretical=[],observed=[],n=Math.min(count,250);
     for(let i=0;i<n;i++){const p=(i+0.5)/n;theoretical.push(normalQuantile(p));observed.push((sampleQuantile(values,p)-mean)/sd);}
     const qqMin=Math.min(...theoretical,...observed),qqMax=Math.max(...theoretical,...observed);
