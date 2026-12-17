@@ -1724,7 +1724,12 @@ footer {
 /* Compact, color-coded global Pokémon type filters and per-stat ranges. */
 #pokemon-type-filter { display:grid; grid-template-columns:repeat(auto-fit,minmax(58px,1fr)); gap:6px; }
 #pokemon-type-filter .filter-chip { width:100%; padding:7px 4px; border-color:transparent; color:#101827; text-align:center; font-size:9px; font-weight:800; }
-#pokemon-type-filter .filter-chip[aria-pressed="false"] { background:#101a29 !important; border-color:#34475e !important; color:#718096 !important; opacity:.65; }
+#pokemon-type-filter .filter-chip[aria-pressed="false"] {
+    background:color-mix(in srgb, var(--pokemon-type-color) 20%, #101a29) !important;
+    border-color:color-mix(in srgb, var(--pokemon-type-color) 42%, #34475e) !important;
+    color:color-mix(in srgb, var(--pokemon-type-color) 58%, #dce6f2) !important;
+    opacity:1;
+}
 #pokemon-type-filter .filter-chip:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
 .stats-range-filters { display:flex; flex-direction:column; gap:11px; }
 .stat-range-row { padding:8px 9px; border:1px solid #263b52; border-radius:8px; background:rgba(8,18,31,.34); }
