@@ -853,17 +853,18 @@ function renderThreeDimensionalExplorer(data) {
         if(key.startsWith("stat:")){const stat=key.slice(5);return {key,label:categoricalStatLabel(stat),categorical:false,value:p=>getExplorerStatValue(p,stat)};}
         const fieldKey=key.slice(9),field=CATEGORICAL_FIELDS[fieldKey];return {key,label:field?.label||fieldKey,categorical:true,fieldKey,field};
     });
+    const categoryValue=(axis,p)=>axis.fieldKey==="stage"?evolutionStageDisplayName(axis.field?.get(p)):String(axis.field?.get(p)??"Unknown");
     const axisData=axes.map(axis=>{
         if(!axis.categorical)return {axis,values:null,index:null};
-        const categories=categoricalSort(new Set(data.map(p=>axis.fieldKey==="stage"?evolutionStageDisplayName(axis.field?.get(p)):String(axis.field?.get(p)??"Unknown"))),axis.fieldKey,data).map(String);
+        const categories=categoricalSort(new Set(data.map(p=>categoryValue(axis,p))),axis.fieldKey,data).map(String);
         return {axis,values:categories,index:new Map(categories.map((value,i)=>[value,i]))};
     });
-    const points=data.map(p=>({pokemon:p,coords:axisData.map(({axis,index})=>axis.categorical?index?.get(String(axis.field?.get(p)??"Unknown")):axis.value(p))}))
+    const points=data.map(p=>({pokemon:p,coords:axisData.map(({axis,index})=>axis.categorical?index?.get(categoryValue(axis,p)):axis.value(p))}))
         .filter(point=>point.coords.every(Number.isFinite));
     const colorMode=document.getElementById("color-by")?.value||"type",quantitative=isQuantitativeColorMode(colorMode);
     const colorMap=quantitative?null:getCategoryColorMap(colorMode,primary,secondary),colorScale=quantitative?getQuantitativeColorScale(colorMode):null;
     const customdata=points.map(({pokemon,coords})=>[
-        ...axes.flatMap((axis,i)=>[axis.label,axis.categorical?String(axis.field?.get(pokemon)??"Unknown"):coords[i]]),
+        ...axes.flatMap((axis,i)=>[axis.label,axis.categorical?categoryValue(axis,pokemon):coords[i]]),
         pokemon.type_1,pokemon.type_2,pokemon.total,pokemon.hp,pokemon.attack,pokemon.defense,pokemon.sp_atk,pokemon.sp_def,pokemon.speed,
         pokemon.image_url||(pokemon.image_file_path?"../"+pokemon.image_file_path:""),pokemon.pokedex_number,pokemonRowIds?.get?.(pokemon)??-1
     ]);
