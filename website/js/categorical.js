@@ -28,7 +28,7 @@ const CATEGORICAL_FIELDS = {
     type_2: { label: "Secondary Type", kind: "nominal", get: p => p.type_2 || "None" },
     region: { label: "Region", kind: "nominal", get: p => p.region || "Unknown" },
     regional_form: { label: "Regional Form", kind: "nominal", get: p => p.regional_form || "None" },
-    legendary_status: { label: "Legendary Status", kind: "nominal", get: p => p.is_legendary === true ? "Legendary" : p.is_mythical === true ? "Mythical" : "Standard" },
+    legendary_status: { label: "Legendary Status", kind: "nominal", get: p => p.is_legendary === true ? "Legendary" : p.is_mythical === true ? "Mythical" : Number(p.total) === 600 && Number(p.number_of_stages) === 3 ? "Pseudo-legendary" : "Standard" },
     is_baby: { label: "Baby Pokémon", kind: "nominal", get: p => p.is_baby === true ? "Baby" : "Not Baby" },
     is_last_stage: { label: "Final Evolution", kind: "nominal", get: p => p.is_last_stage === true ? "Final Stage" : "Not Final Stage" },
     is_alternate: { label: "Alternate Form", kind: "nominal", get: p => p.is_alternate === true ? "Alternate" : "Standard Form" },
@@ -133,10 +133,6 @@ const QUANTITATIVE_STATS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS, ...
 function initializeQuantitativeExplorer() {
     const modeSelect = document.getElementById("quantitative-plot-type");
     if (!modeSelect) return;
-    populateThreeDimensionalAxisOptions();
-    ["three-d-x","three-d-y","three-d-z"].forEach(id => document.getElementById(id)?.addEventListener("change", () => {
-        if (document.getElementById("quantitative-plot-type")?.value === "3d") renderThreeDimensionalExplorer(lastQuantitativeData || getAnalysisPokemon(getFilteredPokemon()));
-    }));
     modeSelect.value = "marginal";
     const toggle = document.getElementById("residual-segments-toggle");
     if (toggle && !toggle.dataset.bound) {
@@ -863,12 +859,31 @@ function populateThreeDimensionalAxisOptions() {
         select.value=["stat:Attack","stat:Defense","stat:Speed"][index];
     });
 }
+function renderThreeVariablesExplorer(data) {
+    const mode = document.getElementById("three-variable-visualization")?.value || "3d";
+    const chart = document.getElementById("three-variable-chart");
+    const facets = document.getElementById("facet-grid-panels");
+    const title = document.querySelector("#three-variable-chart-title h3");
+    if (mode === "facet") {
+        if (chart) chart.style.display = "none";
+        if (facets) { facets.hidden = false; facets.style.display = "grid"; }
+        if (title) title.textContent = "Facet Grid";
+        renderFacetGrid(data);
+        return;
+    }
+    if (facets) { facets.hidden = true; facets.style.display = "none"; }
+    if (chart) chart.style.display = "block";
+    if (title) title.textContent = mode === "one-quant-two-cat" ? "1 Quantitative + 2 Categorical"
+        : mode === "three-cat" ? "3 Categorical" : "3D Scatter";
+    renderThreeDimensionalExplorer(data);
+}
+
 function renderThreeDimensionalExplorer(data) {
-    const chart=document.getElementById("quantitative-3d-chart");if(!chart||!window.Plotly||!data)return;
+    const chart=document.getElementById("three-variable-chart");if(!chart||!window.Plotly||!data)return;
     const keys=["three-d-x","three-d-y","three-d-z"].map(id=>document.getElementById(id)?.value||"");
     const primary=document.getElementById("type-filter")?.value||"all",secondary=document.getElementById("secondary-type-filter")?.value||"all";
     const axes=keys.map(key=>{
-        if(key.startsWith("stat:")){const stat=key.slice(5);return {key,label:categoricalStatLabel(stat),categorical:false,value:p=>getExplorerStatValue(p,stat)};}
+        if(key.startsWith("stat:")){const stat=key.slice(5);return {key,label:explorerStatAxisLabel(stat),categorical:false,value:p=>getExplorerStatValue(p,stat)};}
         const fieldKey=key.slice(9),field=CATEGORICAL_FIELDS[fieldKey];return {key,label:field?.label||fieldKey,categorical:true,fieldKey,field};
     });
     const categoryValue=(axis,p)=>axis.fieldKey==="stage"?evolutionStageDisplayName(axis.field?.get(p)):String(axis.field?.get(p)??"Unknown");
@@ -879,8 +894,9 @@ function renderThreeDimensionalExplorer(data) {
     });
     const points=data.map(p=>({pokemon:p,coords:axisData.map(({axis,index})=>axis.categorical?index?.get(categoryValue(axis,p)):axis.value(p))}))
         .filter(point=>point.coords.every(Number.isFinite));
-    const colorMode=document.getElementById("color-by")?.value||"type",quantitative=isQuantitativeColorMode(colorMode);
+    const colorMode=document.getElementById("three-variable-color-by")?.value||"type",quantitative=isQuantitativeColorMode(colorMode);
     const colorMap=quantitative?null:getCategoryColorMap(colorMode,primary,secondary),colorScale=quantitative?getQuantitativeColorScale(colorMode):null;
+    renderExplorerColorLegend("three-variable-color-legend", data, colorMode, primary, secondary);
     const customdata=points.map(({pokemon,coords})=>[
         ...axes.flatMap((axis,i)=>[axis.label,axis.categorical?categoryValue(axis,pokemon):coords[i]]),
         pokemon.type_1,pokemon.type_2,pokemon.total,pokemon.hp,pokemon.attack,pokemon.defense,pokemon.sp_atk,pokemon.sp_def,pokemon.speed,
@@ -896,12 +912,12 @@ function renderThreeDimensionalExplorer(data) {
         return config;
     });
     const layout={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",font:{family:"Manrope,sans-serif",color:"#c5d0de",size:10},margin:{l:0,r:0,t:30,b:0},height:650,showlegend:false,scene:{xaxis:axisLayout[0],yaxis:axisLayout[1],zaxis:axisLayout[2],bgcolor:"rgba(8,18,31,.25)",camera:{eye:{x:1.55,y:1.55,z:1.2}}},hoverlabel:{bgcolor:"#152338",bordercolor:"#65d6d1",font:{color:"#f1f5fb"}}};
-    const title=document.getElementById("quantitative-chart-title"),population=document.getElementById("quantitative-population"),caption=document.getElementById("quantitative-chart-caption");
+    const title=document.querySelector("#three-variable-chart-title h3"),population=document.getElementById("three-variable-population"),caption=document.getElementById("three-variable-caption");
     if(title)title.textContent="3D Scatter: "+axes.map(axis=>axis.label).join(" · ");
     if(population)population.textContent=points.length.toLocaleString()+" Pokémon";
     if(caption)caption.textContent="Each marker is one Pokémon. Categorical axes are placed at evenly spaced labeled positions; quantitative axes retain their numeric scales. Rotate the scene to inspect the three-dimensional relationships.";
     if(!points.length)layout.annotations=[{text:"No Pokémon match the current filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper"}];
-    return Plotly.react(chart,points.length?[trace]:[],layout,{responsive:true,displaylogo:false}).then(()=>initializePokemonHoverForChart("quantitative-3d-chart"));
+    return Plotly.react(chart,points.length?[trace]:[],layout,{responsive:true,displaylogo:false}).then(()=>initializePokemonHoverForChart("three-variable-chart"));
 }
 
 function initializeCategoricalExplorer() {
@@ -1432,39 +1448,77 @@ function renderExplorerColorLegend(rootId, data, mode, primary, secondary) {
 }
 
 function initializeAdvancedPlotSections() {
-    const facetBy = document.getElementById("facet-by");
-    const facetX = document.getElementById("facet-x");
-    const facetY = document.getElementById("facet-y");
-    const facetColor = document.getElementById("facet-color-by");
+    initializeThreeVariablesExplorer();
     const pairColor = document.getElementById("pairplot-color-by");
     const pairVariableSet = document.getElementById("pairplot-variable-set");
     const pairVisualization = document.getElementById("pairplot-visualization");
     const pairXSet=document.getElementById("pairplot-x-variable-set");
     const pairYSet=document.getElementById("pairplot-y-variable-set");
-    if (!facetBy || !facetX || !facetY || !facetColor || !pairColor || !pairVariableSet || !pairVisualization || !pairXSet || !pairYSet) return;
-    Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => facetBy.add(new Option(field.label, key)));
-    addQuantitativeStatOptions(facetX);
-    addQuantitativeStatOptions(facetY);
-    facetBy.value = "stage";
-    facetX.value = "Attack";
-    facetY.value = "Defense";
-    [facetBy, facetX, facetY, facetColor].forEach(control => control.addEventListener("change", () => {
-        renderFacetGrid(getAnalysisPokemon(getFilteredPokemon()));
-    }));
+    if (!pairColor || !pairVariableSet || !pairVisualization || !pairXSet || !pairYSet) return;
     pairXSet.value="base";
     pairYSet.value="Combined Attributes";
     [pairColor, pairVariableSet, pairVisualization,pairXSet,pairYSet].forEach(control => control.addEventListener("change", () =>
         renderPairplot(getAnalysisPokemon(getFilteredPokemon()))));
 }
 
-function renderFacetGrid(data) {
+function configureThreeVariableAxes(mode) {
+    const quantitative = Object.keys(QUANTITATIVE_STATS).map(name => ["stat:" + name, categoricalStatLabel(name)]);
+    const categorical = Object.entries(CATEGORICAL_FIELDS).map(([key, field]) => ["category:" + key, field.label]);
+    const configs = mode === "facet"
+        ? [["quantitative"], ["quantitative"], ["categorical"]]
+        : mode === "one-quant-two-cat"
+            ? [["categorical"], ["categorical"], ["quantitative"]]
+            : mode === "three-cat"
+                ? [["categorical"], ["categorical"], ["categorical"]]
+                : [["quantitative", "categorical"], ["quantitative", "categorical"], ["quantitative", "categorical"]];
+    const defaults = mode === "facet"
+        ? ["stat:Attack", "stat:Defense", "category:stage"]
+        : mode === "one-quant-two-cat"
+            ? ["category:type_1", "category:stage", "stat:Mean Stats"]
+            : mode === "three-cat"
+                ? ["category:type_1", "category:type_2", "category:stage"]
+                : ["stat:Attack", "stat:Defense", "stat:Speed"];
+    ["three-d-x", "three-d-y", "three-d-z"].forEach((id, index) => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        const previous = select.value;
+        select.replaceChildren();
+        configs[index].forEach(kind => {
+            const group = document.createElement("optgroup");
+            group.label = kind === "quantitative" ? "Quantitative" : "Categorical";
+            (kind === "quantitative" ? quantitative : kind === "categorical" ? categorical : [...quantitative, ...categorical])
+                .forEach(([value, label]) => group.appendChild(new Option(label, value)));
+            select.appendChild(group);
+        });
+        select.value = [...select.options].some(option => option.value === previous) ? previous : defaults[index];
+    });
+}
+
+function initializeThreeVariablesExplorer() {
+    const visualization = document.getElementById("three-variable-visualization");
+    const axes = ["three-d-x", "three-d-y", "three-d-z"].map(id => document.getElementById(id));
+    if (!visualization || axes.some(axis => !axis)) return;
+    const render = () => {
+        if (activeExplorerPage === "three-variables-explorer") {
+            renderThreeVariablesExplorer(getAnalysisPokemon(getFilteredPokemon()));
+        }
+    };
+    configureThreeVariableAxes(visualization.value);
+    visualization.addEventListener("change", () => {
+        configureThreeVariableAxes(visualization.value);
+        render();
+    });
+    axes.forEach(axis => axis.addEventListener("change", render));
+}
+
+function renderFacetGrid(data) {function renderFacetGrid(data) {
     ensurePca6x6Scores(data);
     const root = document.getElementById("facet-grid-panels");
     if (!root || !window.Plotly || !data) return;
-    const facetKey = document.getElementById("facet-by").value;
-    const xKey = document.getElementById("facet-x").value;
-    const yKey = document.getElementById("facet-y").value;
-    const colorMode = document.getElementById("facet-color-by").value;
+    const facetKey = document.getElementById("three-d-z").value.slice(9);
+    const xKey = document.getElementById("three-d-x").value.slice(5);
+    const yKey = document.getElementById("three-d-y").value.slice(5);
+    const colorMode = document.getElementById("three-variable-color-by").value;
     const xField = CATEGORICAL_STATS[xKey], yField = CATEGORICAL_STATS[yKey];
     const primary = document.getElementById("type-filter")?.value || "all";
     const secondary = document.getElementById("secondary-type-filter")?.value || "all";
@@ -1472,7 +1526,7 @@ function renderFacetGrid(data) {
     const colorMap = quantitative ? null : getCategoryColorMap(colorMode, primary, secondary);
     const colorScale = quantitative ? getQuantitativeColorScale(colorMode) : null;
     const categories = categoricalSort(new Set(data.map(p => categoricalValue(p, facetKey))), facetKey, data);
-    const valid = data.filter(p => Number.isFinite(Number(p[xField])) && Number.isFinite(Number(p[yField])));
+    const valid = data.filter(p => Number.isFinite(getExplorerStatValue(p, xKey)) && Number.isFinite(getExplorerStatValue(p, yKey)));
     const xValues = valid.map(p => getExplorerStatValue(p,xKey)), yValues = valid.map(p => getExplorerStatValue(p,yKey));
     const xMin = Math.min(...xValues), xMax = Math.max(...xValues), yMin = Math.min(...yValues), yMax = Math.max(...yValues);
     const rawZeroInDisplay = stat => isStandardizedView
@@ -1485,7 +1539,7 @@ function renderFacetGrid(data) {
     };
     const xAxisShared = {...tightRange(Math.min(xMin,rawZeroInDisplay(xKey)),xMax,xIsPca),nticks:7,tickformat:xIsPca?".2f":undefined};
     const yAxisShared = {...tightRange(Math.min(yMin,rawZeroInDisplay(yKey)),yMax,yIsPca),nticks:7,tickformat:yIsPca?".2f":undefined};
-    renderExplorerColorLegend("facet-color-legend", data, colorMode, primary, secondary);
+    renderExplorerColorLegend("three-variable-color-legend", data, colorMode, primary, secondary);
     root.replaceChildren();
     if (!categories.length || !valid.length) { root.textContent = "No Pokémon match the active filters."; return; }
     categories.forEach((category, index) => {
@@ -2077,8 +2131,8 @@ function updateCategoricalExplorer(data, activePage) {
         case "mixed-explorer":
             renderMixedExplorer(data);
             break;
-        case "facetgrid":
-            renderFacetGrid(data);
+        case "three-variables-explorer":
+            renderThreeVariablesExplorer(data);
             break;
         case "pairplot":
             renderPairplot(data);
