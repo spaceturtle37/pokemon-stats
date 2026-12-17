@@ -718,7 +718,7 @@ function populateColorLegend(data, mode, primary, secondary) {
     const categoryValues = [...new Set(
         data.map(p => getColorCategory(p, mode, primary, secondary))
     )];
-    const categories = mode === "type" ? window.sortPokemonTypes(categoryValues) : categoryValues.sort((a, b) => a.localeCompare(b));
+    const categories = ["type", "category:type_1", "category:type_2"].includes(mode) ? window.sortPokemonTypes(categoryValues) : categoryValues.sort((a, b) => a.localeCompare(b));
     const categoryColors = getCategoryColorMap(mode, primary, secondary);
     const makeCategoryGroup = (label, values) => {
         const group = document.createElement("div");
