@@ -2,6 +2,23 @@
 // POKEMON STATS — CATEGORICAL EXPLORER
 // =========================================
 
+// Canonical Pokémon game type-chart order (rather than alphabetical order).
+window.POKEMON_TYPE_ORDER = Object.freeze([
+    "Normal", "Fighting", "Flying", "Poison", "Ground", "Rock", "Bug",
+    "Ghost", "Steel", "Fire", "Water", "Grass", "Electric", "Psychic",
+    "Ice", "Dragon", "Dark", "Fairy"
+]);
+window.sortPokemonTypes = values => {
+    const order = new Map(window.POKEMON_TYPE_ORDER.map((type, index) => [type.toLowerCase(), index]));
+    return [...values].sort((a, b) => {
+        const left = String(a), right = String(b);
+        const leftKey = left.toLowerCase(), rightKey = right.toLowerCase();
+        const leftIndex = order.has(leftKey) ? order.get(leftKey) : (leftKey === "none" ? 99 : 100);
+        const rightIndex = order.has(rightKey) ? order.get(rightKey) : (rightKey === "none" ? 99 : 100);
+        return leftIndex - rightIndex || left.localeCompare(right);
+    });
+};
+
 const CATEGORICAL_FIELDS = {
     stage: { label: "Current Evolution Stage", kind: "ordinal", order: ["Basic", "Stage 1", "Stage 2"], get: p => p.stage },
     number_of_stages: { label: "Evolution Line Length", kind: "ordinal", order: [1, 2, 3], get: p => p.number_of_stages },
@@ -768,7 +785,7 @@ function renderSingleVariableExplorer(data) {
             heading.textContent="Point categories";
             const items=document.createElement("div");
             items.className="type-legend-items";
-            const categories=[...dotGroups.keys()].sort((a,b)=>a.localeCompare(b));
+            const categories=colorMode==="type"?window.sortPokemonTypes(dotGroups.keys()):[...dotGroups.keys()].sort((a,b)=>a.localeCompare(b));
             const legendRows=categories.length>12?3:2;
             items.style.display="grid";
             items.style.gridTemplateColumns=`repeat(${Math.max(1,Math.ceil(categories.length/legendRows))},minmax(0,1fr))`;
@@ -970,6 +987,7 @@ function categoricalValue(pokemon, key) {
 }
 
 function categoricalSort(values, key, data) {
+    if (["type", "type_1", "type_2"].includes(key)) return window.sortPokemonTypes(values);
     const field = CATEGORICAL_FIELDS[key];
     if (field?.order) {
         const ordered = field.order.map(String);
