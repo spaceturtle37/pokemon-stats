@@ -648,9 +648,15 @@ function populateStagePyramid() {
 }
 
 function getColorCategory(p,mode,primary,secondary){
+    if (String(mode).startsWith("category:")) {
+        const key=mode.slice(9),field=window.CATEGORICAL_FIELDS?.[key];
+        if(!field)return "Unknown";
+        const value=field.get(p);
+        return key==="stage"&&typeof evolutionStageDisplayName==="function"?evolutionStageDisplayName(value):(value===null||value===undefined||value===""?"Unknown":String(value));
+    }
     switch(mode){
         case "type":return getDisplayType(p,primary,secondary)||"Unknown";
-        case "stage":return p.stage!==null&&p.stage!==undefined&&p.stage!==""&&Number.isFinite(Number(p.stage))?`Stage ${p.stage}`:"Unknown";
+        case "stage":return typeof evolutionStageDisplayName==="function"?evolutionStageDisplayName(p.stage):String(p.stage??"Unknown");
         case "legendary":return p.is_legendary===true?"Legendary":p.is_mythical===true?"Mythical":"Standard";
         case "regional":return p.regional_form||"No regional variant";
         case "generation":return p.generation_introduced?`Generation ${p.generation_introduced}`:"Unknown";
@@ -665,7 +671,7 @@ const CATEGORY_COLORS = [
 ];
 
 function getCategoryColorMap(mode, primary = "all", secondary = "all") {
-    if (mode === "type" || isQuantitativeColorMode(mode)) return null;
+    if (mode === "type" || mode === "category:type_1" || mode === "category:type_2" || isQuantitativeColorMode(mode)) return null;
 
     // Build the mapping from the full dataset so a category keeps its
     // color when filters hide other categories.
@@ -680,7 +686,7 @@ function getCategoryColorMap(mode, primary = "all", secondary = "all") {
 }
 
 function getCategoryColor(category, mode, colorMap = null) {
-    if (mode === "type") return palettes.types[category] || "#999999";
+    if (mode === "type" || mode === "category:type_1" || mode === "category:type_2") return palettes.types[category] || "#999999";
     return colorMap?.get(category) || "#777777";
 }
 
@@ -694,7 +700,7 @@ function isQuantitativeColorMode(mode) {
 function getQuantitativeColorValue(pokemon, mode) {
     if (!isQuantitativeColorMode(mode)) return NaN;
     const label = mode.slice(5);
-    const field = STAT_FIELDS[label];
+    const field = window.CATEGORICAL_STATS?.[label] || STAT_FIELDS[label];
     return field ? Number(pokemon[field]) : NaN;
 }
 function getQuantitativeColorScale(mode) {
@@ -2363,7 +2369,7 @@ function updateChart() {
             chart.style.height = "550px";
             Promise.resolve(renderQuantitativeExplorer(analysisData)).then(() => {
                 if (generation !== renderGeneration) return;
-                ["quantitative-chart","residual-original-chart","residual-vs-x-chart"].forEach(id => {
+                ["quantitative-chart","quantitative-3d-chart","residual-original-chart","residual-vs-x-chart"].forEach(id => {
                     const element=document.getElementById(id);
                     if(element&&element._fullLayout) Plotly.Plots.resize(element);
                 });
@@ -2599,6 +2605,9 @@ function initializePokemonHoverForChart(chartId) {
             coordinate.textContent = stat + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(statDigits);
         } else if (chartId === "pairplot-chart" || chartId.startsWith("facet-chart-")) {
             coordinate.textContent = custom[0] + ": " + Number(custom[2]).toFixed(statDigits) + "\n" + custom[1] + ": " + Number(custom[3]).toFixed(statDigits);
+            coordinate.style.whiteSpace = "pre-line";
+        } else if (chartId === "quantitative-3d-chart") {
+            coordinate.textContent = [0,2,4].map(index => custom[index] + ": " + custom[index+1]).join("\\n");
             coordinate.style.whiteSpace = "pre-line";
         } else if (chartId === "mixed-chart") {
             coordinate.textContent = (document.getElementById("mixed-y")?.value.replace("stat:", "") || "Stat") + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(statDigits);
