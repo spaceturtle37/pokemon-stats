@@ -28,7 +28,7 @@ const CATEGORICAL_FIELDS = {
     type_2: { label: "Secondary Type", kind: "nominal", get: p => p.type_2 || "None" },
     region: { label: "Region", kind: "nominal", get: p => p.region || "Unknown" },
     regional_form: { label: "Regional Form", kind: "nominal", get: p => p.regional_form || "None" },
-    legendary_status: { label: "Legendary Status", kind: "nominal", get: p => p.is_legendary === true ? "Legendary" : p.is_mythical === true ? "Mythical" : Number(p.total) === 600 && Number(p.number_of_stages) === 3 ? "Pseudo-legendary" : "Standard" },
+    legendary_status: { label: "Legendary Status", kind: "nominal", get: p => p.is_legendary === true ? "Legendary" : p.is_mythical === true ? "Mythical" : p.is_mega !== true && Number(p.total) === 600 && Number(p.number_of_stages) === 3 ? "Pseudo-legendary" : "Standard" },
     is_baby: { label: "Baby Pokémon", kind: "nominal", get: p => p.is_baby === true ? "Baby" : "Not Baby" },
     is_last_stage: { label: "Final Evolution", kind: "nominal", get: p => p.is_last_stage === true ? "Final Stage" : "Not Final Stage" },
     is_alternate: { label: "Alternate Form", kind: "nominal", get: p => p.is_alternate === true ? "Alternate" : "Standard Form" },
