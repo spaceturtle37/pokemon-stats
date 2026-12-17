@@ -1511,7 +1511,7 @@ function initializeThreeVariablesExplorer() {
     axes.forEach(axis => axis.addEventListener("change", render));
 }
 
-function renderFacetGrid(data) {function renderFacetGrid(data) {
+function renderFacetGrid(data) {
     ensurePca6x6Scores(data);
     const root = document.getElementById("facet-grid-panels");
     if (!root || !window.Plotly || !data) return;
