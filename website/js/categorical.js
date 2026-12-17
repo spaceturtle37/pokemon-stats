@@ -184,18 +184,6 @@ function renderQuantitativeExplorer(data) {
     lastQuantitativeData = data;
     const mode = document.getElementById("quantitative-plot-type").value;
     const residualView = document.getElementById("residual-diagnostic-view");
-    const threeDControls = document.getElementById("quantitative-3d-controls");
-    const threeDChart = document.getElementById("quantitative-3d-chart");
-    if (mode === "3d") {
-        chart.style.display = "none";
-        if (threeDControls) threeDControls.hidden = false;
-        if (threeDChart) { threeDChart.style.display = "block"; threeDChart.style.height = "650px"; }
-        residualView.hidden = true;
-        residualView.style.display = "none";
-        return renderThreeDimensionalExplorer(data);
-    }
-    if (threeDControls) threeDControls.hidden = true;
-    if (threeDChart) threeDChart.style.display = "none";
     if (mode === "residuals") {
         chart.style.display = "none";
         residualView.hidden = false;
