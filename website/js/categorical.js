@@ -849,16 +849,6 @@ function syncProfilePokemonOptions(data) {
         else {const match=filtered.find(item=>String(item.pokemon.name||"").toLowerCase()===preferred.toLowerCase());select.value=String(match?.index??filtered[0]?.index??"");}
     });
 }
-function populateThreeDimensionalAxisOptions() {
-    ["three-d-x","three-d-y","three-d-z"].forEach((id,index)=>{
-        const select=document.getElementById(id);if(!select)return;
-        const addGroup=(label,entries)=>{const group=document.createElement("optgroup");group.label=label;entries.forEach(([value,name])=>group.appendChild(new Option(name,value)));select.appendChild(group);};
-        select.replaceChildren();
-        addGroup("Quantitative",Object.keys(QUANTITATIVE_STATS).map(name=>["stat:"+name,categoricalStatLabel(name)]));
-        addGroup("Categorical",Object.entries(CATEGORICAL_FIELDS).map(([key,field])=>["category:"+key,field.label]));
-        select.value=["stat:Attack","stat:Defense","stat:Speed"][index];
-    });
-}
 function renderThreeVariablesExplorer(data) {
     const mode = document.getElementById("three-variable-visualization")?.value || "3d";
     const chart = document.getElementById("three-variable-chart");
@@ -913,9 +903,12 @@ function renderThreeDimensionalExplorer(data) {
     });
     const layout={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",font:{family:"Manrope,sans-serif",color:"#c5d0de",size:10},margin:{l:0,r:0,t:30,b:0},height:650,showlegend:false,scene:{xaxis:axisLayout[0],yaxis:axisLayout[1],zaxis:axisLayout[2],bgcolor:"rgba(8,18,31,.25)",camera:{eye:{x:1.55,y:1.55,z:1.2}}},hoverlabel:{bgcolor:"#152338",bordercolor:"#65d6d1",font:{color:"#f1f5fb"}}};
     const title=document.querySelector("#three-variable-chart-title h3"),population=document.getElementById("three-variable-population"),caption=document.getElementById("three-variable-caption");
-    if(title)title.textContent="3D Scatter: "+axes.map(axis=>axis.label).join(" · ");
+    const visualization = document.getElementById("three-variable-visualization")?.value || "3d";
+    const visualizationLabel = visualization === "one-quant-two-cat" ? "1 Quantitative + 2 Categorical"
+        : visualization === "three-cat" ? "3 Categorical" : "3D Scatter";
+    if(title)title.textContent=visualizationLabel+": "+axes.map(axis=>axis.label).join(" · ");
     if(population)population.textContent=points.length.toLocaleString()+" Pokémon";
-    if(caption)caption.textContent="Each marker is one Pokémon. Categorical axes are placed at evenly spaced labeled positions; quantitative axes retain their numeric scales. Rotate the scene to inspect the three-dimensional relationships.";
+    if(caption)caption.textContent="Each marker is one Pokémon. Categorical axes use evenly spaced labeled positions, while quantitative axes retain their numeric scales. Rotate the scene to inspect the three-variable relationship.";
     if(!points.length)layout.annotations=[{text:"No Pokémon match the current filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper"}];
     return Plotly.react(chart,points.length?[trace]:[],layout,{responsive:true,displaylogo:false}).then(()=>initializePokemonHoverForChart("three-variable-chart"));
 }
@@ -1464,6 +1457,18 @@ function initializeAdvancedPlotSections() {
 function configureThreeVariableAxes(mode) {
     const quantitative = Object.keys(QUANTITATIVE_STATS).map(name => ["stat:" + name, categoricalStatLabel(name)]);
     const categorical = Object.entries(CATEGORICAL_FIELDS).map(([key, field]) => ["category:" + key, field.label]);
+    const labelIds = ["three-d-x-label", "three-d-y-label", "three-d-z-label"];
+    const axisLabels = mode === "facet"
+        ? ["X Variable", "Y Variable", "Facet By"]
+        : mode === "one-quant-two-cat"
+            ? ["Categorical X", "Categorical Y", "Quantitative Z"]
+            : mode === "three-cat"
+                ? ["Categorical X", "Categorical Y", "Categorical Z"]
+                : ["X Variable", "Y Variable", "Z Variable"];
+    labelIds.forEach((id, index) => {
+        const label = document.getElementById(id);
+        if (label) label.textContent = axisLabels[index];
+    });
     const configs = mode === "facet"
         ? [["quantitative"], ["quantitative"], ["categorical"]]
         : mode === "one-quant-two-cat"
@@ -1519,7 +1524,6 @@ function renderFacetGrid(data) {
     const xKey = document.getElementById("three-d-x").value.slice(5);
     const yKey = document.getElementById("three-d-y").value.slice(5);
     const colorMode = document.getElementById("three-variable-color-by").value;
-    const xField = CATEGORICAL_STATS[xKey], yField = CATEGORICAL_STATS[yKey];
     const primary = document.getElementById("type-filter")?.value || "all";
     const secondary = document.getElementById("secondary-type-filter")?.value || "all";
     const quantitative = isQuantitativeColorMode(colorMode);
