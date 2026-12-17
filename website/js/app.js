@@ -649,7 +649,7 @@ function populateStagePyramid() {
 
 function getColorCategory(p,mode,primary,secondary){
     if (String(mode).startsWith("category:")) {
-        const key=mode.slice(9),field=window.CATEGORICAL_FIELDS?.[key];
+        const key=mode.slice(9),field=typeof CATEGORICAL_FIELDS!=="undefined"?CATEGORICAL_FIELDS[key]:null;
         if(!field)return "Unknown";
         const value=field.get(p);
         return key==="stage"&&typeof evolutionStageDisplayName==="function"?evolutionStageDisplayName(value):(value===null||value===undefined||value===""?"Unknown":String(value));
@@ -700,7 +700,7 @@ function isQuantitativeColorMode(mode) {
 function getQuantitativeColorValue(pokemon, mode) {
     if (!isQuantitativeColorMode(mode)) return NaN;
     const label = mode.slice(5);
-    const field = window.CATEGORICAL_STATS?.[label] || STAT_FIELDS[label];
+    const field = (typeof CATEGORICAL_STATS!=="undefined" ? CATEGORICAL_STATS[label] : null) || STAT_FIELDS[label];
     return field ? Number(pokemon[field]) : NaN;
 }
 function getQuantitativeColorScale(mode) {
