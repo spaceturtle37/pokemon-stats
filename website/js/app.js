@@ -2572,7 +2572,7 @@ function initializePokemonHoverForChart(chartId) {
         });
         const coordinate = document.createElement("p");
         const statDigits = isStandardizedView ? 2 : 0;
-        if (chartId === "single-dotplot-chart") {
+        if (["single-dotplot-chart","single-boxplot-chart","single-violin-chart"].includes(chartId)) {
             const stat = document.getElementById("single-variable-stat")?.value || "Stat";
             coordinate.textContent = stat + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(statDigits);
         } else if (chartId === "pairplot-chart" || chartId.startsWith("facet-chart-")) {
