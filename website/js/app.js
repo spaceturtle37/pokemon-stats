@@ -2684,6 +2684,8 @@ function resetFilters() {
     pokemonTypeMatchMode = "OR";
     updateTypeMatchModeButton();
     document.getElementById("color-by").value="type";
+    const threeVariableColorBy = document.getElementById("three-variable-color-by");
+    if (threeVariableColorBy) threeVariableColorBy.value = "type";
     scatterLayerMode = "points";
     [["points", "points-layer-button"], ["centroids", "centroids-layer-button"]]
         .forEach(([mode, id]) => {
