@@ -2622,7 +2622,7 @@ function initializePokemonHoverForChart(chartId) {
         } else if (chartId === "pairplot-chart" || chartId.startsWith("facet-chart-")) {
             coordinate.textContent = custom[0] + ": " + Number(custom[2]).toFixed(statDigits) + "\n" + custom[1] + ": " + Number(custom[3]).toFixed(statDigits);
             coordinate.style.whiteSpace = "pre-line";
-        } else if (chartId === "quantitative-3d-chart") {
+        } else if (chartId === "three-variable-chart") {
             coordinate.textContent = [0,2,4].map(index => custom[index] + ": " + custom[index+1]).join("\\n");
             coordinate.style.whiteSpace = "pre-line";
         } else if (chartId === "mixed-chart") {
