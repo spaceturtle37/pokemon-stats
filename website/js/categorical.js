@@ -3,7 +3,7 @@
 // =========================================
 
 const CATEGORICAL_FIELDS = {
-    stage: { label: "Current Evolution Stage", kind: "ordinal", order: [1, 2, 3], get: p => p.stage },
+    stage: { label: "Current Evolution Stage", kind: "ordinal", order: ["Basic", "Stage 1", "Stage 2"], get: p => p.stage },
     number_of_stages: { label: "Evolution Line Length", kind: "ordinal", order: [1, 2, 3], get: p => p.number_of_stages },
     fractional_stage: { label: "Fractional Evolution Stage", kind: "ordinal", numericSort: true, get: p => { const stage = Number(p.stage), length = Number(p.number_of_stages); return Number.isFinite(stage) && length > 0 ? (stage / length).toFixed(3) + " (" + stage + "/" + length + ")" : "Unknown"; } },
     generation_introduced: { label: "Generation Introduced", kind: "ordinal", order: [1, 2, 3, 4, 5, 6, 7, 8, 9], get: p => p.generation_introduced },
@@ -855,7 +855,7 @@ function renderThreeDimensionalExplorer(data) {
     });
     const axisData=axes.map(axis=>{
         if(!axis.categorical)return {axis,values:null,index:null};
-        const categories=categoricalSort(new Set(data.map(p=>axis.field?.get(p)??"Unknown")),axis.fieldKey,data).map(String);
+        const categories=categoricalSort(new Set(data.map(p=>axis.fieldKey==="stage"?evolutionStageDisplayName(axis.field?.get(p)):String(axis.field?.get(p)??"Unknown"))),axis.fieldKey,data).map(String);
         return {axis,values:categories,index:new Map(categories.map((value,i)=>[value,i]))};
     });
     const points=data.map(p=>({pokemon:p,coords:axisData.map(({axis,index})=>axis.categorical?index?.get(String(axis.field?.get(p)??"Unknown")):axis.value(p))}))
@@ -873,7 +873,7 @@ function renderThreeDimensionalExplorer(data) {
     const trace={type:"scatter3d",mode:"markers",name:"Pokémon",x:points.map(p=>p.coords[0]),y:points.map(p=>p.coords[1]),z:points.map(p=>p.coords[2]),text:points.map(p=>p.pokemon.name||"Pokémon"),customdata,marker,hovertemplate:"%{text}<br>%{customdata[0]}: %{customdata[1]}<br>%{customdata[2]}: %{customdata[3]}<br>%{customdata[4]}: %{customdata[5]}<extra></extra>"};
     const axisLayout=axisData.map(({axis,values})=>{
         const config={title:axis.label,backgroundcolor:"rgba(8,18,31,.2)",gridcolor:"#34475e",zerolinecolor:"#52647a",color:"#c5d0de",showbackground:true};
-        if(axis.categorical){config.tickmode="array";config.tickvals=values.map((_,i)=>i);config.ticktext=axis.fieldKey==="stage"?values.map(evolutionStageDisplayName):values;config.range=[-0.5,Math.max(0.5,values.length-0.5)];}
+        if(axis.categorical){config.tickmode="array";config.tickvals=values.map((_,i)=>i);config.ticktext=values;config.range=[-0.5,Math.max(0.5,values.length-0.5)];}
         return config;
     });
     const layout={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",font:{family:"Manrope,sans-serif",color:"#c5d0de",size:10},margin:{l:0,r:0,t:30,b:0},height:650,showlegend:false,scene:{xaxis:axisLayout[0],yaxis:axisLayout[1],zaxis:axisLayout[2],bgcolor:"rgba(8,18,31,.25)",camera:{eye:{x:1.55,y:1.55,z:1.2}}},hoverlabel:{bgcolor:"#152338",bordercolor:"#65d6d1",font:{color:"#f1f5fb"}}};
@@ -959,6 +959,7 @@ function categoricalValue(pokemon, key) {
     const field = CATEGORICAL_FIELDS[key];
     if (!field) return "Unknown";
     const value = field.get(pokemon);
+    if (key === "stage") return evolutionStageDisplayName(value);
     return value === null || value === undefined || value === "" ? "Unknown" : String(value);
 }
 
