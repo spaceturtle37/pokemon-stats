@@ -24,6 +24,7 @@ const CATEGORICAL_FIELDS = {
     number_of_stages: { label: "Evolution Line Length", kind: "ordinal", order: [1, 2, 3], get: p => p.number_of_stages },
     fractional_stage: { label: "Fractional Evolution Stage", kind: "ordinal", numericSort: true, get: p => { const stage = Number(p.stage), length = Number(p.number_of_stages); return Number.isFinite(stage) && length > 0 ? (stage / length).toFixed(3) + " (" + stage + "/" + length + ")" : "Unknown"; } },
     generation_introduced: { label: "Generation Introduced", kind: "ordinal", order: [1, 2, 3, 4, 5, 6, 7, 8, 9], get: p => p.generation_introduced },
+    evolution_line_generation: { label: "Generation of Species", kind: "ordinal", order: [1, 2, 3, 4, 5, 6, 7, 8, 9], get: p => p.evolution_line_generation },
     type_1: { label: "Primary Type", kind: "nominal", get: p => p.type_1 },
     type_2: { label: "Secondary Type", kind: "nominal", get: p => p.type_2 || "None" },
     region: { label: "Region", kind: "nominal", get: p => p.region || "Unknown" },
@@ -39,7 +40,7 @@ const CATEGORICAL_FIELDS = {
     number_of_types: { label: "Number of Types", kind: "ordinal", order: [1, 2], get: p => p.number_of_types }
 };
 
-const BASE_STAT_FIELDS = {"Mean Stats":"mean_stats","HP":"hp","Attack":"attack","Defense":"defense","Sp. Atk":"sp_atk","Sp. Def":"sp_def","Speed":"speed"};
+const BASE_STAT_FIELDS = {"Total Stats":"total","HP":"hp","Attack":"attack","Defense":"defense","Sp. Atk":"sp_atk","Sp. Def":"sp_def","Speed":"speed"};
 const CALCULATED_STAT_GROUPS = {"Combined Attributes":[["Total Attack","calc_total_attack"],["Total Defense","calc_total_defense"],["Offensive Pressure","calc_offensive_pressure"],["Defensive Bulk","calc_defensive_bulk"],["Physical Stats","calc_physical_stats"],["Special Stats","calc_special_stats"],["Vitality–Speed","calc_vitality_speed"]],"Specialization Differences":[["Attack − Defense","calc_attack_defense_diff"],["Sp. Atk − Sp. Def","calc_special_attack_defense_diff"],["Physical–Special Offense Differential","calc_physical_special_offense_diff"],["Physical–Special Defense Differential","calc_physical_special_defense_diff"],["Total Attack − Total Defense","calc_total_attack_defense_diff"],["Offensive Pressure − Defensive Bulk","calc_offense_defense_balance"]],"Balance Measures":[["Stat Range","calc_stat_range"],["Stat Standard Deviation","calc_stat_sd"],["Top Stat Gap","calc_top_stat_gap"],["Stat Half-IQR","calc_stat_half_iqr"],["Stat MAD","calc_stat_mad"],["Bottom Stat Gap","calc_bottom_stat_gap"]]};
 const CALCULATED_STAT_FIELDS = {"Total Attack":"calc_total_attack","Total Defense":"calc_total_defense","Offensive Pressure":"calc_offensive_pressure","Defensive Bulk":"calc_defensive_bulk","Physical Stats":"calc_physical_stats","Special Stats":"calc_special_stats","Vitality–Speed":"calc_vitality_speed","Attack − Defense":"calc_attack_defense_diff","Sp. Atk − Sp. Def":"calc_special_attack_defense_diff","Physical–Special Offense Differential":"calc_physical_special_offense_diff","Physical–Special Defense Differential":"calc_physical_special_defense_diff","Total Attack − Total Defense":"calc_total_attack_defense_diff","Offensive Pressure − Defensive Bulk":"calc_offense_defense_balance","Stat Range":"calc_stat_range","Stat Standard Deviation":"calc_stat_sd","Top Stat Gap":"calc_top_stat_gap","Stat Half-IQR":"calc_stat_half_iqr","Stat MAD":"calc_stat_mad","Bottom Stat Gap":"calc_bottom_stat_gap"};
 const PCA_6X6_STAT_FIELDS = Object.fromEntries(Array.from({length:6}, (_,i)=>["PC"+(i+1),"calc_pca_pc"+(i+1)]));
@@ -58,7 +59,6 @@ function calculatePokemonStatValues(pokemon) {
     const mad = median(values.map(value => Math.abs(value - median(values))).sort((a, b) => a - b));
     const descending = [...sorted].reverse();
     Object.assign(pokemon, {
-        mean_stats: mean,
         calc_total_attack: totalAttack, calc_total_defense: totalDefense,
         calc_offensive_pressure: offensivePressure, calc_defensive_bulk: defensiveBulk,
         calc_physical_stats: attack + defense, calc_special_stats: spAtk + spDef, calc_vitality_speed: hp + speed,
@@ -397,7 +397,7 @@ function initializeSingleVariableExplorer() {
     const select = document.getElementById("single-variable-stat");
     if (!select) return;
     addQuantitativeStatOptions(select);
-    select.value = "Mean Stats";
+    select.value = "Total Stats";
     document.getElementById("single-variable-color-by")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
         select.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
     document.getElementById("single-variable-plot-type")?.addEventListener("change", () => renderSingleVariableExplorer(getAnalysisPokemon(getFilteredPokemon())));
@@ -951,7 +951,7 @@ function syncCategoricalControls() {
     ySelect.replaceChildren();
     if (isNumericY) {
         addQuantitativeStatOptions(ySelect, "stat:");
-        ySelect.value = "stat:Mean Stats";
+        ySelect.value = "stat:Total Stats";
         yGroup.querySelector("label").textContent = "Numeric Stat (Y)";
         metricGroup.hidden = true;
         note.textContent = categoricalPlotMode === "beeswarm"
@@ -1114,7 +1114,7 @@ function renderCategoricalExplorer(data) {
     let caption = "";
 
     if (mode === "beeswarm" || mode === "box") {
-        const statKey = yKey.startsWith("stat:") ? yKey.slice(5) : "Mean Stats";
+        const statKey = yKey.startsWith("stat:") ? yKey.slice(5) : "Total Stats";
         const statField = CATEGORICAL_STATS[statKey];
         const xValues = categoricalSort(new Set(data.map(p => categoricalValue(p, xKey))), xKey, data);
         const colors = new Map(xValues.map((value, i) => [value, (xKey === "type_1" || xKey === "type_2") ? categoricalTypeBase(value) : CATEGORICAL_COLORS[i % CATEGORICAL_COLORS.length]]));
@@ -1311,7 +1311,7 @@ function initializeMixedExplorer() {
     Object.entries(CATEGORICAL_FIELDS).forEach(([key, field]) => xSelect.add(new Option(field.label, key)));
     addQuantitativeStatOptions(ySelect, "stat:");
     xSelect.value = "type_1";
-    ySelect.value = "stat:Mean Stats";
+    ySelect.value = "stat:Total Stats";
     [xSelect, ySelect, modeSelect, colorSelect].filter(Boolean).forEach(control => control.addEventListener("change", () => {
         renderMixedExplorer(getAnalysisPokemon(getFilteredPokemon()));
     }));
@@ -1467,7 +1467,7 @@ function configureThreeVariableAxes(mode) {
     const defaults = mode === "facet"
         ? ["stat:Attack", "stat:Defense", "category:stage"]
         : mode === "one-quant-two-cat"
-            ? ["category:type_1", "category:stage", "stat:Mean Stats"]
+            ? ["category:type_1", "category:stage", "stat:Total Stats"]
             : mode === "three-cat"
                 ? ["category:type_1", "category:type_2", "category:stage"]
                 : ["stat:Attack", "stat:Defense", "stat:Speed"];
@@ -2040,20 +2040,20 @@ function renderSinglePokemonProfile(data){
     document.getElementById("single-profile-pokemon-name").textContent=pokemon.name||"Pokémon";
     document.getElementById("single-profile-pokemon-types").innerHTML=[pokemon.type_1,pokemon.type_2].filter(Boolean).map(t=>'<span class="pokemon-type-badge" style="background-color:'+(palettes?.types?.[t]||"#64748b")+'">'+String(t).toUpperCase()+'</span>').join(" ");
     const setDetail=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value==null||value===""?"—":String(value);};
-    const generationNumber=Number(pokemon.generation_introduced);
-    const generationLabel=generationNumber?("Generation "+(["","I","II","III","IV","V","VI","VII","VIII","IX"][generationNumber]||generationNumber)):(pokemon.generation||"—");
+    const generationNumber=Number(pokemon.generation_introduced),speciesGenerationNumber=Number(pokemon.evolution_line_generation);
+    const generationRoman=["","I","II","III","IV","V","VI","VII","VIII","IX"];
+    const generationLabel=generationNumber?("Generation "+(generationRoman[generationNumber]||generationNumber)):(pokemon.generation||"—");
+    const speciesGenerationLabel=speciesGenerationNumber?("Generation "+(generationRoman[speciesGenerationNumber]||speciesGenerationNumber)):"—";
     const statuses=[pokemon.is_legendary?"Legendary":"",pokemon.is_mythical?"Mythical":"",pokemon.is_baby?"Baby":"",pokemon.is_mega?"Mega Evolution":"",pokemon.regional_form?String(pokemon.regional_form)+" Form":"",pokemon.is_alternate?"Alternate Form":""].filter(Boolean).join(" · ");
-    const listText=value=>Array.isArray(value)?value.map(v=>String(v).replace(/[-_]/g," ")).join(", "):value;
     const speciesName=String(pokemon.species||pokemon.name||"—").replace(/[-_]/g," ").replace(/\b\w/g,ch=>ch.toUpperCase());
-    setDetail("single-profile-species",speciesName);
-    setDetail("single-profile-generation",generationLabel);
-    setDetail("single-profile-stage",pokemon.stage?(evolutionStageDisplayName(pokemon.stage)+" of "+(pokemon.number_of_stages||"—")):"—");
     setDetail("single-profile-region",pokemon.region);
-    setDetail("single-profile-form",pokemon.form||pokemon.regional_form||"Standard");
-    setDetail("single-profile-line-length",pokemon.number_of_stages?pokemon.number_of_stages+" stages":"—");
-    setDetail("single-profile-triggers",listText(pokemon.evolution_triggers));
+    setDetail("single-profile-generation",generationLabel);
+    setDetail("single-profile-species-generation",speciesGenerationLabel);
     setDetail("single-profile-status",statuses||"Standard");
-    setDetail("single-profile-dex-number",pokemon.pokedex_number??pokemon.pokemon_id);
+    setDetail("single-profile-species",speciesName);
+    setDetail("single-profile-form",pokemon.form||pokemon.regional_form||"Standard");
+    setDetail("single-profile-line-length",pokemon.number_of_stages);
+    setDetail("single-profile-stage",pokemon.stage?evolutionStageDisplayName(pokemon.stage):"—");
     renderEvolutionChain(pokemon);
 
 
