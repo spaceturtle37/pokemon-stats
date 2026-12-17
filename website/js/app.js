@@ -474,7 +474,8 @@ function populateCheckboxFilters(){
     generationOptions.push({value:"unknown",label:"Unknown"});
     populateCheckboxGroup("generation-filter",generationOptions);
     populateCheckboxGroup("species-generation-filter",generationOptions.map(option=>({...option})));
-    const regions=[...new Set(pokemonData.map(p=>String(p.region||"Unknown").trim()||"Unknown"))].sort((x,y)=>x.localeCompare(y));
+    const regionAliases={Hisui:"Sinnoh",Kitakami:"Paldea"};
+    const regions=[...new Set([...pokemonData.map(p=>regionAliases[String(p.region||"").trim()]||String(p.region||"Unknown").trim()||"Unknown"),"Unknown"])].sort((x,y)=>x.localeCompare(y));
     populateCheckboxGroup("region-filter",regions.map(region=>({value:region,label:region})));
 }
 function populateParadoxFilter() {
@@ -962,7 +963,8 @@ function getFilteredPokemon() {
         const matchesRegionalForm=regionalForms.length===0||regionalForms.includes(form||"none");
         const generation = Number(pokemon.generation_introduced) || 0;
         const speciesGeneration=Number(pokemon.evolution_line_generation)||0;
-        const matchesRegion=regions.length===0||regions.includes(String(pokemon.region||"Unknown"));
+        const rawRegion=String(pokemon.region||"Unknown"),canonicalRegion=({Hisui:"Sinnoh",Kitakami:"Paldea"})[rawRegion]||rawRegion;
+        const matchesRegion=regions.length===0||regions.includes(canonicalRegion);
         const matchesGeneration=generations.length===0||generations.includes(generation?String(generation):"unknown");
         const matchesSpeciesGeneration=speciesGenerations.length===0||speciesGenerations.includes(speciesGeneration?String(speciesGeneration):"unknown");
         const isMega = pokemon.is_mega === true;
