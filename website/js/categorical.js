@@ -15,6 +15,10 @@ const CATEGORICAL_FIELDS = {
     is_baby: { label: "Baby Pokémon", kind: "nominal", get: p => p.is_baby === true ? "Baby" : "Not Baby" },
     is_last_stage: { label: "Final Evolution", kind: "nominal", get: p => p.is_last_stage === true ? "Final Stage" : "Not Final Stage" },
     is_alternate: { label: "Alternate Form", kind: "nominal", get: p => p.is_alternate === true ? "Alternate" : "Standard Form" },
+    evolution_form: { label: "Evolution Form", kind: "nominal", get: p => p.is_mega === true ? "Mega" : ["kyogre-primal","groudon-primal"].includes(String(p.pokemon_id||"").toLowerCase()) ? "Primal" : "Standard" },
+    paradox_status: { label: "Paradox Status", kind: "nominal", get: p => window.paradoxPokemonIds?.ancient?.has(String(p.pokemon_id||"").toLowerCase()) ? "Ancient Paradox" : window.paradoxPokemonIds?.future?.has(String(p.pokemon_id||"").toLowerCase()) ? "Future Paradox" : "Non-Paradox" },
+    ultra_beast_status: { label: "Ultra Beast", kind: "nominal", get: p => window.ultraBeastPokemonIds?.has(String(p.pokemon_id||"").toLowerCase()) ? "Ultra Beast" : "Pokémon" },
+    number_of_forms: { label: "Number of Forms", kind: "ordinal", get: p => (window.pokemonNonRegionalFormCounts?.get(String(p.species_id??p.species??p.pokemon_id))?.size||1)>1 ? "Multiple Forms" : "One Form" },
     number_of_types: { label: "Number of Types", kind: "ordinal", order: [1, 2], get: p => p.number_of_types }
 };
 
@@ -869,7 +873,7 @@ function renderThreeDimensionalExplorer(data) {
     const trace={type:"scatter3d",mode:"markers",name:"Pokémon",x:points.map(p=>p.coords[0]),y:points.map(p=>p.coords[1]),z:points.map(p=>p.coords[2]),text:points.map(p=>p.pokemon.name||"Pokémon"),customdata,marker,hovertemplate:"%{text}<br>%{customdata[0]}: %{customdata[1]}<br>%{customdata[2]}: %{customdata[3]}<br>%{customdata[4]}: %{customdata[5]}<extra></extra>"};
     const axisLayout=axisData.map(({axis,values})=>{
         const config={title:axis.label,backgroundcolor:"rgba(8,18,31,.2)",gridcolor:"#34475e",zerolinecolor:"#52647a",color:"#c5d0de",showbackground:true};
-        if(axis.categorical){config.tickmode="array";config.tickvals=values.map((_,i)=>i);config.ticktext=values;config.range=[-0.5,Math.max(0.5,values.length-0.5)];}
+        if(axis.categorical){config.tickmode="array";config.tickvals=values.map((_,i)=>i);config.ticktext=axis.fieldKey==="stage"?values.map(evolutionStageDisplayName):values;config.range=[-0.5,Math.max(0.5,values.length-0.5)];}
         return config;
     });
     const layout={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",font:{family:"Manrope,sans-serif",color:"#c5d0de",size:10},margin:{l:0,r:0,t:30,b:0},height:650,showlegend:false,scene:{xaxis:axisLayout[0],yaxis:axisLayout[1],zaxis:axisLayout[2],bgcolor:"rgba(8,18,31,.25)",camera:{eye:{x:1.55,y:1.55,z:1.2}}},hoverlabel:{bgcolor:"#152338",bordercolor:"#65d6d1",font:{color:"#f1f5fb"}}};
