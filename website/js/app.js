@@ -241,9 +241,8 @@ function initializeDashboard() {
     document.getElementById("x-axis").value = "Attack";
     document.getElementById("y-axis").value = "Defense";
 
-    const types = Object.keys(palettes.types)
-        .filter(type => type[0] === type[0].toUpperCase())
-        .sort();
+    const types = window.sortPokemonTypes(Object.keys(palettes.types)
+        .filter(type => type[0] === type[0].toUpperCase()));
 
     populateCheckboxGroup("pokemon-type-filter", types.map(type => ({ value: type, label: type })));
     document.getElementById("clear-pokemon-types").addEventListener("click", () => {
@@ -716,9 +715,10 @@ function quantitativeColorbar(mode, scale = getQuantitativeColorScale(mode)) {
     };
 }
 function populateColorLegend(data, mode, primary, secondary) {
-    const categories = [...new Set(
+    const categoryValues = [...new Set(
         data.map(p => getColorCategory(p, mode, primary, secondary))
-    )].sort((a, b) => a.localeCompare(b));
+    )];
+    const categories = mode === "type" ? window.sortPokemonTypes(categoryValues) : categoryValues.sort((a, b) => a.localeCompare(b));
     const categoryColors = getCategoryColorMap(mode, primary, secondary);
     const makeCategoryGroup = (label, values) => {
         const group = document.createElement("div");
