@@ -785,7 +785,7 @@ function renderSingleVariableExplorer(data) {
             heading.textContent="Point categories";
             const items=document.createElement("div");
             items.className="type-legend-items";
-            const categories=colorMode==="type"?window.sortPokemonTypes(dotGroups.keys()):[...dotGroups.keys()].sort((a,b)=>a.localeCompare(b));
+            const categories=["type","category:type_1","category:type_2"].includes(colorMode)?window.sortPokemonTypes(dotGroups.keys()):[...dotGroups.keys()].sort((a,b)=>a.localeCompare(b));
             const legendRows=categories.length>12?3:2;
             items.style.display="grid";
             items.style.gridTemplateColumns=`repeat(${Math.max(1,Math.ceil(categories.length/legendRows))},minmax(0,1fr))`;
