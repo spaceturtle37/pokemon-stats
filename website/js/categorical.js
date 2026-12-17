@@ -35,7 +35,7 @@ const CATEGORICAL_FIELDS = {
     evolution_form: { label: "Evolution Form", kind: "nominal", get: p => p.is_mega === true ? "Mega" : ["kyogre-primal","groudon-primal"].includes(String(p.pokemon_id||"").toLowerCase()) ? "Primal" : "Standard" },
     paradox_status: { label: "Paradox Status", kind: "nominal", get: p => window.paradoxPokemonIds?.ancient?.has(String(p.pokemon_id||"").toLowerCase()) ? "Ancient Paradox" : window.paradoxPokemonIds?.future?.has(String(p.pokemon_id||"").toLowerCase()) ? "Future Paradox" : "Non-Paradox" },
     ultra_beast_status: { label: "Ultra Beast", kind: "nominal", get: p => window.ultraBeastPokemonIds?.has(String(p.pokemon_id||"").toLowerCase()) ? "Ultra Beast" : "Pokémon" },
-    number_of_forms: { label: "Number of Forms", kind: "ordinal", get: p => (window.pokemonNonRegionalFormCounts?.get(String(p.species_id??p.species??p.pokemon_id))?.size||1)>1 ? "Multiple Forms" : "One Form" },
+    number_of_forms: { label: "Number of Forms", kind: "ordinal", get: p => window.pokemonNonRegionalFormCounts?.get(String(p.species_id??p.species??p.pokemon_id))?.size || 1 },
     number_of_types: { label: "Number of Types", kind: "ordinal", order: [1, 2], get: p => p.number_of_types }
 };
 
