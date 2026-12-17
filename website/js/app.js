@@ -170,9 +170,9 @@ const STAT_COLUMNS = [...Object.keys(BASE_STAT_FIELDS), ...Object.keys(CALCULATE
 const STAT_DISPLAY_LABELS = {};
 function statDisplayLabel(stat) { return STAT_DISPLAY_LABELS[stat] || stat; }
 
-// Mean Stats is derived from the six base stats.
+// Total Stats is derived from the six base stats.
 // PCA itself uses only these six features.
-const PCA_FEATURES = Object.keys(BASE_STAT_FIELDS).filter(stat => stat !== "Mean Stats");
+const PCA_FEATURES = Object.keys(BASE_STAT_FIELDS).filter(stat => stat !== "Total Stats");
 
 const PC_COLORS = [
     "#BB70F3",
@@ -265,7 +265,8 @@ function initializeDashboard() {
     populateUltraBeastFilter();
     populateNumberOfFormsFilter();
     populateStatsRangeFilters();
-    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "baby-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "region-filter", "generation-filter", "primal-filter", "evolution-form-filter"].forEach(id => {
+    populateBiologyRangeFilters();
+    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "baby-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "region-filter", "generation-filter", "species-generation-filter", "primal-filter", "evolution-form-filter"].forEach(id => {
         document.getElementById(id).addEventListener("change", updateChart);
     });
     document.getElementById("color-by").addEventListener("change", updateChart);
@@ -389,6 +390,8 @@ function populateCheckboxGroup(containerId, options) {
     const root = document.getElementById(containerId);
     root.replaceChildren();
     root.style.setProperty("--filter-option-count", String(options.length));
+    root.classList.toggle("generation-chip-grid",["generation-filter","species-generation-filter"].includes(containerId));
+    root.classList.toggle("region-chip-grid",containerId==="region-filter");
     const regionalColors=containerId==="regional-form-filter"
         ? new Map(options.map((option,index)=>[option.value,CATEGORY_COLORS[index % CATEGORY_COLORS.length]]))
         : null;
@@ -466,10 +469,12 @@ function populateCheckboxFilters(){
     ]);
     const forms=[...new Set(pokemonData.map(p=>String(p.regional_form||"").trim()).filter(Boolean))];
     populateCheckboxGroup("regional-form-filter",[{value:"none",label:"No regional variant"},...forms.map(form=>({value:form.toLowerCase(),label:form}))]);
-    const generationRegions = {1:"Kanto",2:"Johto",3:"Hoenn",4:"Sinnoh",5:"Unova",6:"Kalos",7:"Alola",8:"Galar",9:"Paldea"};
-    const generations = [...new Set(pokemonData.map(p=>Number(p.generation_introduced)).filter(Number.isFinite).filter(n=>n>0))].sort((x,y)=>x-y);
-    populateCheckboxGroup("generation-filter",generations.map(g=>({value:String(g),label:"Generation "+g})));
-    const regions = [...new Set(generations.map(g=>generationRegions[g]).filter(Boolean))];
+    const roman=["I","II","III","IV","V","VI","VII","VIII","IX"];
+    const generationOptions=[1,2,3,4,5,6,7,8,9].map(g=>({value:String(g),label:"Gen "+roman[g-1]}));
+    generationOptions.push({value:"unknown",label:"Unknown"});
+    populateCheckboxGroup("generation-filter",generationOptions);
+    populateCheckboxGroup("species-generation-filter",generationOptions.map(option=>({...option})));
+    const regions=[...new Set(pokemonData.map(p=>String(p.region||"Unknown").trim()||"Unknown"))].sort((x,y)=>x.localeCompare(y));
     populateCheckboxGroup("region-filter",regions.map(region=>({value:region,label:region})));
 }
 function populateParadoxFilter() {
@@ -532,12 +537,12 @@ function populateEvolutionFormFilters() {
 }
 
 function updateStatSubsetSummaries(data) {
-    const stats = [["hp",1,255],["attack",1,255],["defense",1,255],["sp_atk",1,255],["sp_def",1,255],["speed",1,255],["mean_stats",1,255]];
+    const stats = [["hp",1,255],["attack",1,255],["defense",1,255],["sp_atk",1,255],["sp_def",1,255],["speed",1,255],["total",6,780]];
     stats.forEach(([key, sliderMin, sliderMax]) => {
         const track = document.querySelector("#stat-" + key + "-min")?.parentElement?.querySelector(".dual-range-track");
         if (!track) return;
         track.querySelectorAll(".stat-reference-marker,.stat-boxplot-whisker,.stat-boxplot-box").forEach(marker=>marker.remove());
-        const values=data.map(p=>key==="mean_stats"?["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,field)=>sum+Number(p[field]||0),0)/6:Number(p[key])).filter(Number.isFinite);
+        const values=data.map(p=>Number(p[key])).filter(Number.isFinite);
         if(!values.length)return;
         const sorted=[...values].sort((a,b)=>a-b);
         const quantile=p=>{const position=(sorted.length-1)*p,lo=Math.floor(position),hi=Math.ceil(position);return sorted[lo]+(sorted[hi]-sorted[lo])*(position-lo);};
@@ -560,7 +565,7 @@ function populateStatsRangeFilters() {
         {key:"sp_atk",label:"Sp. Atk",min:1,max:255,color:"#0D7F9D"},
         {key:"sp_def",label:"Sp. Def",min:1,max:255,color:"#304591"},
         {key:"speed",label:"Speed",min:1,max:255,color:"#8B1370"},
-        {key:"mean_stats",label:"Mean Base Stats",min:1,max:255,color:"#34475E"}
+        {key:"total",label:"Mean Base Stats",min:1,max:255,color:"#34475E"}
     ];
     root.replaceChildren();
     stats.forEach(stat => {
@@ -619,6 +624,23 @@ function populateStatsRangeFilters() {
         minLabel.style.left="0%";maxLabel.style.left="100%";
     });
 }
+
+function populateBiologyRangeFilters(){
+ const root=document.getElementById("biology-range-filters");if(!root)return;
+ [{key:"height_m",label:"Height (m)",unit:" m"},{key:"weight_kg",label:"Weight (kg)",unit:" kg"}].forEach(def=>{
+  const vals=pokemonData.map(p=>Number(p[def.key])).filter(Number.isFinite),min=Math.floor(Math.min(...vals)*10)/10,max=Math.ceil(Math.max(...vals)*10)/10;
+  const row=document.createElement("div");row.className="stat-range-row";const heading=document.createElement("div");heading.className="stat-range-heading";const name=document.createElement("span");name.textContent=def.label;heading.append(name);row.append(heading);
+  const slider=document.createElement("div");slider.className="dual-range-slider";const track=document.createElement("div");track.className="dual-range-track";const fill=document.createElement("div");fill.className="dual-range-fill";
+  const minLabel=document.createElement("output");minLabel.className="stat-handle-label stat-min-label";const maxLabel=document.createElement("output");maxLabel.className="stat-handle-label stat-max-label";
+  const low=document.createElement("input");low.type="range";low.id="biology-"+def.key+"-min";low.className="dual-range-input dual-range-min";low.min=min;low.max=max;low.step=".1";low.value=min;
+  const high=document.createElement("input");high.type="range";high.id="biology-"+def.key+"-max";high.className="dual-range-input dual-range-max";high.min=min;high.max=max;high.step=".1";high.value=max;
+  low.setAttribute("aria-label",def.label+" minimum");high.setAttribute("aria-label",def.label+" maximum");
+  const sync=changed=>{if(+low.value>+high.value){if(changed===low)high.value=low.value;else low.value=high.value;}const l=+low.value,r=+high.value,span=max-min;fill.style.left=(span?(l-min)/span*100:0)+"%";fill.style.width=(span?(r-l)/span*100:100)+"%";minLabel.textContent=l.toFixed(1)+def.unit;maxLabel.textContent=r.toFixed(1)+def.unit;minLabel.style.left=(span?(l-min)/span*100:0)+"%";maxLabel.style.left=(span?(r-min)/span*100:100)+"%";updateChart();};
+  low.addEventListener("input",()=>sync(low));high.addEventListener("input",()=>sync(high));track.append(fill,minLabel,maxLabel);slider.append(track,low,high);row.append(slider);root.append(row);
+  fill.style.left="0%";fill.style.width="100%";minLabel.textContent=min.toFixed(1)+def.unit;maxLabel.textContent=max.toFixed(1)+def.unit;minLabel.style.left="0%";maxLabel.style.left="100%";
+ });
+}
+
 function populateStagePyramid() {
     const root = document.getElementById("evolution-stage-filter");
     if (!root) return;
@@ -786,14 +808,15 @@ function populateColorLegend(data, mode, primary, secondary) {
 
 function captureFilterSnapshot() {
     const chipGroups = {};
-    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "baby-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "region-filter", "generation-filter", "primal-filter", "evolution-form-filter"]
+    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "baby-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "region-filter", "generation-filter", "species-generation-filter", "primal-filter", "evolution-form-filter"]
         .forEach(id => {
             chipGroups[id] = [...document.querySelectorAll("#" + id + " .filter-chip")]
                 .map(button => [button.dataset.value, button.getAttribute("aria-pressed") === "true"]);
         });
     return {
         chipGroups,
-        statRanges: Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "mean_stats"].map(stat => [
+        biologyRanges:Object.fromEntries(["height_m","weight_kg"].map(key=>[key,[document.getElementById("biology-"+key+"-min")?.value,document.getElementById("biology-"+key+"-max")?.value]])),
+        statRanges: Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].map(stat => [
             stat,
             [document.getElementById("stat-" + stat + "-min")?.value ?? "0",
              document.getElementById("stat-" + stat + "-max")?.value ?? "0"]
@@ -853,6 +876,7 @@ function restoreFilterSnapshot(snapshot) {
         fill.style.left = ((Number(minInput.value) - minimum) / span * 100) + "%";
         fill.style.width = ((Number(maxInput.value) - Number(minInput.value)) / span * 100) + "%";
     });
+    Object.entries(snapshot.biologyRanges||{}).forEach(([key,bounds])=>{const low=document.getElementById("biology-"+key+"-min"),high=document.getElementById("biology-"+key+"-max");if(!low||!high||!bounds[0])return;low.value=bounds[0];high.value=bounds[1];const fill=low.parentElement.querySelector(".dual-range-fill"),minLabel=low.parentElement.querySelector(".stat-min-label"),maxLabel=low.parentElement.querySelector(".stat-max-label"),min=Number(low.min),span=Number(high.max)-min,l=Number(low.value),r=Number(high.value);fill.style.left=((l-min)/span*100)+"%";fill.style.width=((r-l)/span*100)+"%";if(minLabel){minLabel.textContent=l.toFixed(1)+(key==="height_m"?" m":" kg");minLabel.style.left=((l-min)/span*100)+"%";}if(maxLabel){maxLabel.textContent=r.toFixed(1)+(key==="height_m"?" m":" kg");maxLabel.style.left=((r-min)/span*100)+"%";}});
     document.getElementById("search").value = snapshot.search;
     hiddenPokemonTypes.clear();
     snapshot.hiddenTypes.forEach(type => hiddenPokemonTypes.add(type));
@@ -888,7 +912,7 @@ function getFilteredPokemon() {
 
     const selectedTypes = getSelectedPokemonTypes();
     const selectedTypeCounts = getCheckedFilterValues("type-count-filter");
-    const selectedStatRanges = Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "mean_stats"].map(stat => {
+    const selectedStatRanges = Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].map(stat => {
         const minInput = document.getElementById("stat-" + stat + "-min");
         const maxInput = document.getElementById("stat-" + stat + "-max");
         // A missing slider should not prevent the dashboard from initializing.
@@ -904,6 +928,7 @@ function getFilteredPokemon() {
     const regionalForms=getCheckedFilterValues("regional-form-filter");
     const regions=getCheckedFilterValues("region-filter");
     const generations=getCheckedFilterValues("generation-filter");
+    const speciesGenerations=getCheckedFilterValues("species-generation-filter");
     const primalModes=getCheckedFilterValues("primal-filter");
     const evolutionForms = getCheckedFilterValues("evolution-form-filter");
     const paradoxModes = getCheckedFilterValues("paradox-filter");
@@ -918,9 +943,7 @@ function getFilteredPokemon() {
             selectedTypeCounts.includes(String(pokemon.number_of_types));
 
         const matchesStats = Object.entries(selectedStatRanges).every(([stat, bounds]) => {
-            const value = stat === "mean_stats"
-                ? ["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,key)=>sum+Number(pokemon[key]||0),0)/6
-                : Number(pokemon[stat]);
+            const value = Number(pokemon[stat]);
             return Number.isFinite(value) && value >= bounds[0] && value <= bounds[1];
         });
 
@@ -938,9 +961,10 @@ function getFilteredPokemon() {
         const form=String(pokemon.regional_form||"").trim().toLowerCase();
         const matchesRegionalForm=regionalForms.length===0||regionalForms.includes(form||"none");
         const generation = Number(pokemon.generation_introduced) || 0;
-        const generationRegion = ({1:"Kanto",2:"Johto",3:"Hoenn",4:"Sinnoh",5:"Unova",6:"Kalos",7:"Alola",8:"Galar",9:"Paldea"})[generation] || "Unknown";
-        const matchesRegion = regions.length === 0 || regions.includes(generationRegion);
-        const matchesGeneration = generations.length === 0 || generations.includes(String(generation));
+        const speciesGeneration=Number(pokemon.evolution_line_generation)||0;
+        const matchesRegion=regions.length===0||regions.includes(String(pokemon.region||"Unknown"));
+        const matchesGeneration=generations.length===0||generations.includes(generation?String(generation):"unknown");
+        const matchesSpeciesGeneration=speciesGenerations.length===0||speciesGenerations.includes(speciesGeneration?String(speciesGeneration):"unknown");
         const isMega = pokemon.is_mega === true;
         const isPrimal = ["kyogre-primal", "groudon-primal"].includes(String(pokemon.pokemon_id || "").toLowerCase());
         const matchesPrimal = primalModes.length === 0 || primalModes.includes(isPrimal ? "primal" : "non-primal");
@@ -964,9 +988,10 @@ function getFilteredPokemon() {
                 ? selectedTypes.every(type => types.includes(type))
                 : selectedTypes.some(type => types.includes(type)));
 
-        return matchesType && matchesTypeCount && matchesStats && matchesSearch &&
+        const matchesBiology=["height_m","weight_kg"].every(field=>{const min=Number(document.getElementById("biology-"+field+"-min")?.value),max=Number(document.getElementById("biology-"+field+"-max")?.value),value=Number(pokemon[field]);return Number.isFinite(value)&&value>=min&&value<=max;});
+        return matchesType && matchesTypeCount && matchesStats && matchesBiology && matchesSearch &&
             matchesStage && matchesLegendary && matchesBaby && matchesParadox && matchesUltraBeast &&
-            matchesNumberOfForms && matchesRegionalForm && matchesRegion && matchesGeneration && matchesPrimal && matchesEvolutionForm;
+            matchesNumberOfForms && matchesRegionalForm && matchesRegion && matchesGeneration && matchesSpeciesGeneration && matchesPrimal && matchesEvolutionForm;
     });
 }
 
@@ -1015,7 +1040,7 @@ function getAnalysisPokemon(visualData) {
 // Calculate means and population standard deviations
 // using the active analysis population.
 //
-// Mean Stats is derived from the six base stats; PCA itself uses
+// Total Stats is derived from the six base stats; PCA itself uses
 // only the six individual base stats.
 
 function calculateStandardization(data) {
@@ -1336,7 +1361,7 @@ function calculateGlobalPCA(data, statistics) {
 // For ordinary stats, projection is the corresponding
 // coordinate of the six-dimensional eigenvector.
 //
-// Mean Stats is the average of the six raw stats. Its standardized
+// Total Stats is the average of the six raw stats. Its standardized
 // projection is unchanged by the common 1/6 scaling factor.
 
 function getComponentProjection(
@@ -1350,10 +1375,10 @@ function getComponentProjection(
         return eigenvector[PCA_FEATURES.indexOf(stat)];
     }
 
-    if (stat === "Mean Stats") {
+    if (stat === "Total Stats") {
 
         const totalSD =
-            6 * statistics["Mean Stats"].standardDeviation;
+            6 * statistics["Total Stats"].standardDeviation;
 
         return PCA_FEATURES.reduce(
             (sum, feature, index) => {
@@ -1378,7 +1403,7 @@ function createPCAOverlayTraces(
     statistics
 ) {
 
-    if (!pca || !["Mean Stats", ...PCA_FEATURES].includes(xStat) || !["Mean Stats", ...PCA_FEATURES].includes(yStat)) return [];
+    if (!pca || !["Total Stats", ...PCA_FEATURES].includes(xStat) || !["Total Stats", ...PCA_FEATURES].includes(yStat)) return [];
 
     const traces = [];
 
@@ -1463,7 +1488,7 @@ function createPCAOverlayTraces(
 // coordinate plane. This is computed from the 6x6 covariance matrix,
 // independently of the selected 2x2 subsystem.
 function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistics) {
-    if (!pca || !["Mean Stats", ...PCA_FEATURES].includes(xStat) || !["Mean Stats", ...PCA_FEATURES].includes(yStat)) return [];
+    if (!pca || !["Total Stats", ...PCA_FEATURES].includes(xStat) || !["Total Stats", ...PCA_FEATURES].includes(yStat)) return [];
 
     const projection = stat => {
         if (PCA_FEATURES.includes(stat)) {
@@ -1471,10 +1496,10 @@ function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistic
             v[PCA_FEATURES.indexOf(stat)] = 1;
             return v;
         }
-        if (stat === "Mean Stats") {
+        if (stat === "Total Stats") {
             return PCA_FEATURES.map(feature =>
                 statistics[feature].standardDeviation /
-                (6 * statistics["Mean Stats"].standardDeviation)
+                (6 * statistics["Total Stats"].standardDeviation)
             );
         }
         return Array(6).fill(0);
@@ -1600,8 +1625,8 @@ function getSixDimensionalProjectionRange(pca, stat, statistics) {
     if (!pca) return null;
     const vector = PCA_FEATURES.includes(stat)
         ? PCA_FEATURES.map(feature => feature === stat ? 1 : 0)
-        : stat === "Mean Stats"
-            ? PCA_FEATURES.map(feature => statistics[feature].standardDeviation / (6 * statistics["Mean Stats"].standardDeviation))
+        : stat === "Total Stats"
+            ? PCA_FEATURES.map(feature => statistics[feature].standardDeviation / (6 * statistics["Total Stats"].standardDeviation))
             : null;
     if (!vector) return null;
     const variance = vector.reduce((sum, ai, i) =>
@@ -2684,7 +2709,7 @@ function initializePokemonHoverForChart(chartId) {
 
 function resetFilters() {
 
-    ["pokemon-type-filter","type-count-filter","evolution-stage-filter","evolution-form-filter","legendary-filter","baby-filter","paradox-filter","ultra-beast-filter","number-of-forms-filter","regional-form-filter","region-filter","generation-filter","primal-filter"].forEach(id=>{
+    ["pokemon-type-filter","type-count-filter","evolution-stage-filter","evolution-form-filter","legendary-filter","baby-filter","paradox-filter","ultra-beast-filter","number-of-forms-filter","regional-form-filter","region-filter","generation-filter","species-generation-filter","primal-filter"].forEach(id=>{
         const root=document.getElementById(id);
         root.querySelectorAll(".filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
         syncFilterChipGroup(root);
@@ -2704,7 +2729,7 @@ function resetFilters() {
             button.setAttribute("aria-pressed", String(active));
         });
 
-    ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "mean_stats"].forEach(stat => {
+    ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].forEach(stat => {
         const minInput = document.getElementById("stat-" + stat + "-min");
         const maxInput = document.getElementById("stat-" + stat + "-max");
         if (!minInput || !maxInput) return;
@@ -2720,6 +2745,7 @@ function resetFilters() {
         fill.style.width = ((Number(maxInput.value) - Number(minInput.value)) / span * 100) + "%";
     });
 
+    ["height_m","weight_kg"].forEach(key=>{const low=document.getElementById("biology-"+key+"-min"),high=document.getElementById("biology-"+key+"-max");if(!low||!high)return;low.value=low.min;high.value=high.max;const fill=low.parentElement.querySelector(".dual-range-fill"),minLabel=low.parentElement.querySelector(".stat-min-label"),maxLabel=low.parentElement.querySelector(".stat-max-label");fill.style.left="0%";fill.style.width="100%";if(minLabel){minLabel.textContent=Number(low.min).toFixed(1)+(key==="height_m"?" m":" kg");minLabel.style.left="0%";}if(maxLabel){maxLabel.textContent=Number(high.max).toFixed(1)+(key==="height_m"?" m":" kg");maxLabel.style.left="100%";}});
     document.getElementById("search").value = "";
 
     document.getElementById("x-axis").value = "Attack";
