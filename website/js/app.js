@@ -46,6 +46,7 @@ let isStandardizedView = false;
 let scatterLayerMode = "points";
 let standardizationMethod = "subset";
 let activeExplorerPage = "single-pokemon-explorer";
+let pokemonTypeMatchMode = "OR";
 
 const EXPLORER_PAGE_IDS = new Set([
     "pokemon-profile-explorer",
@@ -253,6 +254,11 @@ function initializeDashboard() {
         updateChart();
     });
     syncPokemonTypeToggleButton();
+    document.getElementById("pokemon-type-match-mode")?.addEventListener("click", () => {
+        pokemonTypeMatchMode = pokemonTypeMatchMode === "OR" ? "AND" : "OR";
+        updateTypeMatchModeButton();
+        updateChart();
+    });
     populateCheckboxFilters();
     populateCheckboxGroup("type-count-filter", [{ value: "1", label: "Single Type" }, { value: "2", label: "Dual Type" }]);
     populateEvolutionFormFilters();
@@ -429,6 +435,16 @@ function syncPokemonTypeToggleButton() {
     const allActive = choices.every(choice => choice.getAttribute("aria-pressed") === "true");
     button.textContent = allActive ? "Clear all" : "Select all";
     button.setAttribute("aria-label", allActive ? "Clear all Pokémon types" : "Select all Pokémon types");
+    updateTypeMatchModeButton();
+}
+function updateTypeMatchModeButton() {
+    const button = document.getElementById("pokemon-type-match-mode");
+    if (!button) return;
+    button.textContent = pokemonTypeMatchMode;
+    button.setAttribute("aria-label", pokemonTypeMatchMode === "OR"
+        ? "Type filter mode OR: match at least one selected type"
+        : "Type filter mode AND: match every selected type");
+    button.setAttribute("aria-pressed", String(pokemonTypeMatchMode === "AND"));
 }
 function getCheckedFilterValues(id) {
     const root = document.getElementById(id);
@@ -612,7 +628,7 @@ function populateStagePyramid() {
             button.type = "button";
             button.className = "filter-chip";
             button.dataset.value = rowConfig.stages + ":" + stage;
-            button.textContent = "Stage " + stage;
+            button.textContent = stage === 1 ? "Basic" : "Stage " + (stage - 1);
             button.style.setProperty("--filter-choice-color", CATEGORY_COLORS[(stage - 1) % CATEGORY_COLORS.length]);
             button.style.backgroundColor = CATEGORY_COLORS[(stage - 1) % CATEGORY_COLORS.length];
             button.style.borderColor = CATEGORY_COLORS[(stage - 1) % CATEGORY_COLORS.length];
@@ -760,7 +776,8 @@ function captureFilterSnapshot() {
         ])),
         search: document.getElementById("search").value,
         hiddenTypes: [...hiddenPokemonTypes].sort(),
-        selectedPokemonIds: selectedPokemonIds === null ? null : [...selectedPokemonIds].sort((a, b) => a - b)
+        selectedPokemonIds: selectedPokemonIds === null ? null : [...selectedPokemonIds].sort((a, b) => a - b),
+        typeMatchMode: pokemonTypeMatchMode
     };
 }
 
@@ -818,6 +835,8 @@ function restoreFilterSnapshot(snapshot) {
     selectedPokemonIds = snapshot.selectedPokemonIds === null
         ? null
         : new Set(snapshot.selectedPokemonIds);
+    pokemonTypeMatchMode = snapshot.typeMatchMode === "AND" ? "AND" : "OR";
+    updateTypeMatchModeButton();
 }
 
 function applyFilterHistorySnapshot(snapshot) {
@@ -903,7 +922,9 @@ function getFilteredPokemon() {
         const matchesNumberOfForms = numberOfFormsModes.length === 0 ||
             numberOfFormsModes.includes(nonRegionalFormCount > 1 ? "multiple" : "one");
         const matchesType = selectedTypes.length === 0 ||
-            selectedTypes.some(type => types.includes(type));
+            (pokemonTypeMatchMode === "AND"
+                ? selectedTypes.every(type => types.includes(type))
+                : selectedTypes.some(type => types.includes(type)));
 
         return matchesType && matchesTypeCount && matchesStats && matchesSearch &&
             matchesStage && matchesLegendary && matchesParadox && matchesUltraBeast &&
@@ -2242,6 +2263,7 @@ function updateChart() {
     const generation = ++renderGeneration;
     suppressSelectionEvents = true;
     const visualData = getFilteredPokemon();
+    if (typeof syncProfilePokemonOptions === "function") syncProfilePokemonOptions(visualData);
     const analysisData = getAnalysisPokemon(visualData);
     updateStatSubsetSummaries(analysisData);
     const globalCount = document.getElementById("global-selected-count");
@@ -2634,6 +2656,8 @@ function resetFilters() {
         syncFilterChipGroup(root);
     });
     syncPokemonTypeToggleButton();
+    pokemonTypeMatchMode = "OR";
+    updateTypeMatchModeButton();
     document.getElementById("color-by").value="type";
     scatterLayerMode = "points";
     [["points", "points-layer-button"], ["centroids", "centroids-layer-button"]]
