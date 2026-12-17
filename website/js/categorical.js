@@ -877,6 +877,10 @@ function renderThreeDimensionalExplorer(data) {
         return config;
     });
     const layout={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",font:{family:"Manrope,sans-serif",color:"#c5d0de",size:10},margin:{l:0,r:0,t:30,b:0},height:650,showlegend:false,scene:{xaxis:axisLayout[0],yaxis:axisLayout[1],zaxis:axisLayout[2],bgcolor:"rgba(8,18,31,.25)",camera:{eye:{x:1.55,y:1.55,z:1.2}}},hoverlabel:{bgcolor:"#152338",bordercolor:"#65d6d1",font:{color:"#f1f5fb"}}};
+    const title=document.getElementById("quantitative-chart-title"),population=document.getElementById("quantitative-population"),caption=document.getElementById("quantitative-chart-caption");
+    if(title)title.textContent="3D Scatter: "+axes.map(axis=>axis.label).join(" · ");
+    if(population)population.textContent=points.length.toLocaleString()+" Pokémon";
+    if(caption)caption.textContent="Each marker is one Pokémon. Categorical axes are placed at evenly spaced labeled positions; quantitative axes retain their numeric scales. Rotate the scene to inspect the three-dimensional relationships.";
     if(!points.length)layout.annotations=[{text:"No Pokémon match the current filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper"}];
     return Plotly.react(chart,points.length?[trace]:[],layout,{responsive:true,displaylogo:false}).then(()=>initializePokemonHoverForChart("quantitative-3d-chart"));
 }
