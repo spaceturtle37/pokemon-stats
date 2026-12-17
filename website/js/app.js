@@ -265,7 +265,7 @@ function initializeDashboard() {
     populateUltraBeastFilter();
     populateNumberOfFormsFilter();
     populateStatsRangeFilters();
-    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "baby-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "evolution-form-filter"].forEach(id => {
+    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "baby-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "region-filter", "generation-filter", "primal-filter", "evolution-form-filter"].forEach(id => {
         document.getElementById(id).addEventListener("change", updateChart);
     });
     document.getElementById("color-by").addEventListener("change", updateChart);
@@ -466,6 +466,11 @@ function populateCheckboxFilters(){
     ]);
     const forms=[...new Set(pokemonData.map(p=>String(p.regional_form||"").trim()).filter(Boolean))];
     populateCheckboxGroup("regional-form-filter",[{value:"none",label:"No regional variant"},...forms.map(form=>({value:form.toLowerCase(),label:form}))]);
+    const generationRegions = {1:"Kanto",2:"Johto",3:"Hoenn",4:"Sinnoh",5:"Unova",6:"Kalos",7:"Alola",8:"Galar",9:"Paldea"};
+    const generations = [...new Set(pokemonData.map(p=>Number(p.generation_introduced)).filter(Number.isFinite).filter(n=>n>0))].sort((x,y)=>x-y);
+    populateCheckboxGroup("generation-filter",generations.map(g=>({value:String(g),label:"Generation "+g})));
+    const regions = [...new Set(generations.map(g=>generationRegions[g]).filter(Boolean))];
+    populateCheckboxGroup("region-filter",regions.map(region=>({value:region,label:region})));
 }
 function populateParadoxFilter() {
     const ancient = new Set([
@@ -517,10 +522,13 @@ function populateEvolutionFormFilters() {
     if (!root) return;
     const options = [
         { value: "non-mega", label: "Standard Form" },
-        { value: "mega", label: "Mega" },
-        { value: "primal", label: "Primal Reversion" }
+        { value: "mega", label: "Mega" }
     ];
     populateCheckboxGroup("evolution-form-filter", options);
+    populateCheckboxGroup("primal-filter", [
+        { value: "non-primal", label: "Non-primal" },
+        { value: "primal", label: "Primal Reversion" }
+    ]);
 }
 
 function updateStatSubsetSummaries(data) {
@@ -666,7 +674,7 @@ function getColorCategory(p,mode,primary,secondary){
     switch(mode){
         case "type":return getDisplayType(p,primary,secondary)||"Unknown";
         case "stage":return typeof evolutionStageDisplayName==="function"?evolutionStageDisplayName(p.stage):String(p.stage??"Unknown");
-        case "legendary":return p.is_legendary===true?"Legendary":p.is_mythical===true?"Mythical":Number(p.total)===600&&Number(p.number_of_stages)===3?"Pseudo-legendary":"Standard";
+        case "legendary":return p.is_legendary===true?"Legendary":p.is_mythical===true?"Mythical":p.is_mega!==true&&Number(p.total)===600&&Number(p.number_of_stages)===3?"Pseudo-legendary":"Standard";
         case "regional":return p.regional_form||"No regional variant";
         case "generation":return p.generation_introduced?`Generation ${p.generation_introduced}`:"Unknown";
         case "type-count":return Number(p.number_of_types)===2?"Dual Type":"Single Type";
@@ -778,7 +786,7 @@ function populateColorLegend(data, mode, primary, secondary) {
 
 function captureFilterSnapshot() {
     const chipGroups = {};
-    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "baby-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "evolution-form-filter"]
+    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "baby-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "region-filter", "generation-filter", "primal-filter", "evolution-form-filter"]
         .forEach(id => {
             chipGroups[id] = [...document.querySelectorAll("#" + id + " .filter-chip")]
                 .map(button => [button.dataset.value, button.getAttribute("aria-pressed") === "true"]);
@@ -894,6 +902,9 @@ function getFilteredPokemon() {
     const legendaryModes=getCheckedFilterValues("legendary-filter");
     const babyModes=getCheckedFilterValues("baby-filter");
     const regionalForms=getCheckedFilterValues("regional-form-filter");
+    const regions=getCheckedFilterValues("region-filter");
+    const generations=getCheckedFilterValues("generation-filter");
+    const primalModes=getCheckedFilterValues("primal-filter");
     const evolutionForms = getCheckedFilterValues("evolution-form-filter");
     const paradoxModes = getCheckedFilterValues("paradox-filter");
     const ultraBeastModes = getCheckedFilterValues("ultra-beast-filter");
@@ -917,7 +928,7 @@ function getFilteredPokemon() {
         const stageKey = Number.isFinite(Number(pokemon.number_of_stages)) && Number.isFinite(Number(pokemon.stage))
             ? Number(pokemon.number_of_stages) + ":" + Number(pokemon.stage) : "";
         const matchesStage = selectedStages.length === 0 || selectedStages.includes(stageKey);
-        const isPseudoLegendary = Number(pokemon.total) === 600 && Number(pokemon.number_of_stages) === 3;
+        const isPseudoLegendary = pokemon.is_mega !== true && Number(pokemon.total) === 600 && Number(pokemon.number_of_stages) === 3;
         const legendaryCategory = pokemon.is_legendary === true ? "legendary"
             : pokemon.is_mythical === true ? "mythical"
             : isPseudoLegendary ? "pseudo" : "standard";
@@ -926,9 +937,14 @@ function getFilteredPokemon() {
             babyModes.includes(pokemon.is_baby === true ? "baby" : "non-baby");
         const form=String(pokemon.regional_form||"").trim().toLowerCase();
         const matchesRegionalForm=regionalForms.length===0||regionalForms.includes(form||"none");
+        const generation = Number(pokemon.generation_introduced) || 0;
+        const generationRegion = ({1:"Kanto",2:"Johto",3:"Hoenn",4:"Sinnoh",5:"Unova",6:"Kalos",7:"Alola",8:"Galar",9:"Paldea"})[generation] || "Unknown";
+        const matchesRegion = regions.length === 0 || regions.includes(generationRegion);
+        const matchesGeneration = generations.length === 0 || generations.includes(String(generation));
         const isMega = pokemon.is_mega === true;
         const isPrimal = ["kyogre-primal", "groudon-primal"].includes(String(pokemon.pokemon_id || "").toLowerCase());
-        const evolutionFormCategory = isMega ? "mega" : isPrimal ? "primal" : "non-mega";
+        const matchesPrimal = primalModes.length === 0 || primalModes.includes(isPrimal ? "primal" : "non-primal");
+        const evolutionFormCategory = isMega ? "mega" : "non-mega";
         const matchesEvolutionForm = evolutionForms.length === 0 ||
             evolutionForms.includes(evolutionFormCategory);
         const paradoxId = String(pokemon.pokemon_id || "").toLowerCase();
@@ -950,7 +966,7 @@ function getFilteredPokemon() {
 
         return matchesType && matchesTypeCount && matchesStats && matchesSearch &&
             matchesStage && matchesLegendary && matchesBaby && matchesParadox && matchesUltraBeast &&
-            matchesNumberOfForms && matchesRegionalForm && matchesEvolutionForm;
+            matchesNumberOfForms && matchesRegionalForm && matchesRegion && matchesGeneration && matchesPrimal && matchesEvolutionForm;
     });
 }
 
@@ -2240,40 +2256,32 @@ function updateNoResultsOverlay(isEmpty) {
     if (!isEmpty) return;
     const section = document.getElementById(activeExplorerPage);
     if (!section) return;
-    let host = null;
-    if (activeExplorerPage === "single-variable-explorer") {
-        host = section.querySelector(".single-variable-charts");
-    } else if (activeExplorerPage === "single-categorical-explorer") {
-        host = section.querySelector(".categorical-chart-panel");
-    } else if (activeExplorerPage === "quantitative-explorer") {
-        const mode = document.getElementById("quantitative-plot-type")?.value || "marginal";
-        host = mode === "marginal" || mode === "scatter"
-            ? section.querySelector(".marginal-chart")
-            : section.querySelector(".quantitative-chart-panel");
-    } else {
-        host = section.querySelector("#facet-grid-panels") ||
-            section.querySelector(".categorical-chart-panel") ||
-            section.querySelector(".categorical-workspace") ||
-            section.querySelector(".facetgrid-chart") ||
-            section.querySelector(".pairplot-chart");
-    }
-    if (!host) return;
-    host.classList.add("no-results-host");
-    const overlay = document.createElement("div");
-    overlay.className = "no-results-overlay";
-    overlay.setAttribute("role", "status");
-    const image = document.createElement("img");
-    image.src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png";
-    image.alt = "Pikachu";
-    const message = document.createElement("div");
-    message.className = "no-results-message";
-    const heading = document.createElement("strong");
-    heading.textContent = "No Pokémon match these filters";
-    const detail = document.createElement("span");
-    detail.textContent = "Try adjusting or clearing one or more filters.";
-    message.append(heading, detail);
-    overlay.append(image, message);
-    host.appendChild(overlay);
+
+    let hosts = [...section.querySelectorAll(
+        '[role="img"], .profile-chart, .marginal-plot, .pairplot-chart, #facet-grid-panels'
+    )];
+    hosts = hosts.filter(host => !hosts.some(other => other !== host && other.contains(host)));
+    if (!hosts.length) hosts = [...section.querySelectorAll(
+        ".categorical-chart-panel, .marginal-chart, .single-variable-charts"
+    )];
+    hosts.forEach(host => {
+        host.classList.add("no-results-host");
+        const overlay = document.createElement("div");
+        overlay.className = "no-results-overlay";
+        overlay.setAttribute("role", "status");
+        const image = document.createElement("img");
+        image.src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png";
+        image.alt = "Pikachu";
+        const message = document.createElement("div");
+        message.className = "no-results-message";
+        const heading = document.createElement("strong");
+        heading.textContent = "No Pokémon match these filters";
+        const detail = document.createElement("span");
+        detail.textContent = "Try adjusting or clearing one or more filters.";
+        message.append(heading, detail);
+        overlay.append(image, message);
+        host.appendChild(overlay);
+    });
 }
 
 // =========================================
@@ -2315,6 +2323,7 @@ function updateChart() {
     }
 
     if (activeExplorerPage === "pokemon-profile-explorer") {
+        updateNoResultsOverlay(analysisData.length === 0);
         updateCategoricalExplorer(pokemonData, activeExplorerPage);
         suppressSelectionEvents = false;
         return;
@@ -2675,7 +2684,7 @@ function initializePokemonHoverForChart(chartId) {
 
 function resetFilters() {
 
-    ["pokemon-type-filter","type-count-filter","evolution-stage-filter","evolution-form-filter","legendary-filter","baby-filter","paradox-filter","ultra-beast-filter","number-of-forms-filter","regional-form-filter"].forEach(id=>{
+    ["pokemon-type-filter","type-count-filter","evolution-stage-filter","evolution-form-filter","legendary-filter","baby-filter","paradox-filter","ultra-beast-filter","number-of-forms-filter","regional-form-filter","region-filter","generation-filter","primal-filter"].forEach(id=>{
         const root=document.getElementById(id);
         root.querySelectorAll(".filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
         syncFilterChipGroup(root);
