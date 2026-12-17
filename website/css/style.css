@@ -2764,3 +2764,58 @@ footer {
 #single-variable-explorer .single-variable-chart-panel .categorical-chart,#single-variable-explorer #single-boxplot-chart,#single-variable-explorer #single-violin-chart,#single-variable-explorer #single-qq-chart,#single-variable-explorer #single-pp-chart{display:block;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;}
 #single-variable-explorer .single-variable-chart-panel[data-single-plot=boxplot] .categorical-chart,#single-variable-explorer .single-variable-chart-panel[data-single-plot=violin] .categorical-chart{height:560px!important;}
 .cross-group-control{display:none;}#pairplot-chart{width:100%;min-width:0;}
+
+
+/* Uniform navigation tiles and updated Poké Ball brand. */
+.brand { gap: 10px; }
+.brand-icon {
+    display: block;
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.brand strong { line-height: 1.12; }
+.topbar nav { align-items: stretch; }
+.topbar nav a.nav-tab {
+    box-sizing: border-box;
+    flex: 0 0 112px;
+    width: 112px;
+    height: 76px;
+    min-height: 76px;
+    padding: 6px 7px;
+    overflow: hidden;
+    white-space: normal;
+    line-height: 1.12;
+}
+.topbar nav a.nav-tab .nav-tab-title,
+.topbar nav a.nav-tab > span:first-child { max-width: 100%; }
+.topbar nav a.nav-tab-profile { justify-content: space-between; }
+@media (max-width: 1050px) {
+    .topbar nav a.nav-tab { flex-basis: 104px; width: 104px; }
+}
+@media (max-width: 800px) {
+    .topbar nav { align-items: center; }
+    .topbar nav a.nav-tab { flex-basis: 104px; width: 104px; height: 76px; min-height: 76px; }
+}
+
+/* Type-filter actions stay together beside the group heading. */
+.filter-type-actions { display:flex; align-items:center; gap:6px; }
+.filter-mode-button { min-width:34px; text-align:center; color:var(--cyan); border-color:rgba(101,214,209,.55); }
+.filter-mode-button[aria-pressed="true"] { background:rgba(101,214,209,.2); color:#f1f5fb; }
+
+/* Three-dimensional scatter controls and scene. */
+.three-dimensional-controls {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin:0 0 14px;
+}
+.three-dimensional-controls[hidden] { display:none !important; }
+.three-dimensional-chart { width:100%; min-height:650px; height:650px; }
+@media (max-width:700px) {
+    .three-dimensional-controls { grid-template-columns:minmax(0,1fr); }
+    .three-dimensional-chart { min-height:520px; height:520px; }
+}
