@@ -40,6 +40,7 @@
                     <button type="button" class="filter-tab active" id="filter-tab-type" role="tab" aria-selected="true" aria-controls="filter-panel-type" data-filter-tab="type">Type</button>
                     <button type="button" class="filter-tab" id="filter-tab-evolution" role="tab" aria-selected="false" aria-controls="filter-panel-evolution" data-filter-tab="evolution">Evolution</button>
                     <button type="button" class="filter-tab" id="filter-tab-forms" role="tab" aria-selected="false" aria-controls="filter-panel-forms" data-filter-tab="forms">Forms</button>
+                    <button type="button" class="filter-tab" id="filter-tab-region" role="tab" aria-selected="false" aria-controls="filter-panel-region" data-filter-tab="region">Region</button>
                     <button type="button" class="filter-tab" id="filter-tab-stats" role="tab" aria-selected="false" aria-controls="filter-panel-stats" data-filter-tab="stats">Stats</button>
                 </div>
                 <section class="filter-tab-panel active" id="filter-panel-type" role="tabpanel" aria-labelledby="filter-tab-type" data-filter-panel="type">
@@ -48,15 +49,20 @@
                 </section>
                 <section class="filter-tab-panel" id="filter-panel-evolution" role="tabpanel" aria-labelledby="filter-tab-evolution" data-filter-panel="evolution" hidden>
                     <div class="control-group"><label>Evolution Stages</label><div id="evolution-stage-filter" class="checkbox-filter"></div></div>
-                    <div class="control-group"><label>Evolution Forms</label><div id="evolution-form-filter" class="checkbox-filter" aria-label="Standard, Mega, and Primal Reversion filters"></div></div>
+                    <div class="control-group"><label>Evolution Forms</label><div id="evolution-form-filter" class="checkbox-filter" aria-label="Standard and Mega evolution forms"></div></div>
                 </section>
                 <section class="filter-tab-panel" id="filter-panel-forms" role="tabpanel" aria-labelledby="filter-tab-forms" data-filter-panel="forms" hidden>
-                    <div class="control-group"><label>Regional Variant</label><div id="regional-form-filter" class="checkbox-filter regional-form-filter"></div></div>
                     <div class="control-group"><label>Legendary Status</label><div id="legendary-filter" class="checkbox-filter"></div></div>
                     <div class="control-group"><label>Baby Pokémon</label><div id="baby-filter" class="checkbox-filter" aria-label="Baby and non-baby Pokémon filters"></div></div>
                     <div class="control-group"><label>Paradox Pokémon</label><div id="paradox-filter" class="checkbox-filter" aria-label="Paradox Pokémon filters"></div></div>
                     <div class="control-group"><label>Ultra Beast</label><div id="ultra-beast-filter" class="checkbox-filter" aria-label="Pokémon and Ultra Beast filters"></div></div>
                     <div class="control-group"><label>Number of Forms</label><div id="number-of-forms-filter" class="checkbox-filter" aria-label="One or multiple non-regional forms"></div></div>
+                    <div class="control-group"><label>Primal Reversion</label><div id="primal-filter" class="checkbox-filter" aria-label="Primal and non-primal Pokémon"></div></div>
+                </section>
+                <section class="filter-tab-panel" id="filter-panel-region" role="tabpanel" aria-labelledby="filter-tab-region" data-filter-panel="region" hidden>
+                    <div class="control-group"><label>Region</label><div id="region-filter" class="checkbox-filter" aria-label="Pokémon home region by generation"></div></div>
+                    <div class="control-group"><label>Generation</label><div id="generation-filter" class="checkbox-filter" aria-label="Pokémon generation introduced"></div></div>
+                    <div class="control-group"><label>Regional Variants</label><div id="regional-form-filter" class="checkbox-filter regional-form-filter" aria-label="Regional variant forms"></div></div>
                 </section>
                 <section class="filter-tab-panel" id="filter-panel-stats" role="tabpanel" aria-labelledby="filter-tab-stats" data-filter-panel="stats" hidden>
                     <div class="control-group stats-filter-group"><label>Base Stats Box Plots</label><div id="stats-range-filters" class="stats-range-filters" aria-label="Minimum and maximum base-stat filters"></div></div>
