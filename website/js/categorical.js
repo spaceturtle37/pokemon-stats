@@ -112,6 +112,10 @@ const QUANTITATIVE_STATS = { ...BASE_STAT_FIELDS, ...CALCULATED_STAT_FIELDS, ...
 function initializeQuantitativeExplorer() {
     const modeSelect = document.getElementById("quantitative-plot-type");
     if (!modeSelect) return;
+    populateThreeDimensionalAxisOptions();
+    ["three-d-x","three-d-y","three-d-z"].forEach(id => document.getElementById(id)?.addEventListener("change", () => {
+        if (document.getElementById("quantitative-plot-type")?.value === "3d") renderThreeDimensionalExplorer(lastQuantitativeData || getAnalysisPokemon(getFilteredPokemon()));
+    }));
     modeSelect.value = "marginal";
     const toggle = document.getElementById("residual-segments-toggle");
     if (toggle && !toggle.dataset.bound) {
@@ -163,6 +167,18 @@ function renderQuantitativeExplorer(data) {
     lastQuantitativeData = data;
     const mode = document.getElementById("quantitative-plot-type").value;
     const residualView = document.getElementById("residual-diagnostic-view");
+    const threeDControls = document.getElementById("quantitative-3d-controls");
+    const threeDChart = document.getElementById("quantitative-3d-chart");
+    if (mode === "3d") {
+        chart.style.display = "none";
+        if (threeDControls) threeDControls.hidden = false;
+        if (threeDChart) { threeDChart.style.display = "block"; threeDChart.style.height = "650px"; }
+        residualView.hidden = true;
+        residualView.style.display = "none";
+        return renderThreeDimensionalExplorer(data);
+    }
+    if (threeDControls) threeDControls.hidden = true;
+    if (threeDChart) threeDChart.style.display = "none";
     if (mode === "residuals") {
         chart.style.display = "none";
         residualView.hidden = false;
@@ -670,20 +686,29 @@ function renderSingleVariableExplorer(data) {
         item.pokemon.image_url||(item.pokemon.image_file_path?"../"+item.pokemon.image_file_path:""),
         item.pokemon.pokedex_number,pokemonRowIds?.get?.(item.pokemon)??-1
     ]);
+    const singleColorScale=isQuantitativeColorMode(colorMode)?getQuantitativeColorScale(colorMode):null;
+    const singlePointColors=isQuantitativeColorMode(colorMode)
+        ? observations.map(item=>item.colorValue)
+        : observations.map(item=>getCategoryColor(item.category,colorMode,colorMap));
+    const singleMarker = size => {
+        const marker={color:singlePointColors,size,opacity:0.7,line:{color:"#0c1422",width:0.5}};
+        if(isQuantitativeColorMode(colorMode)) Object.assign(marker,{cmin:singleColorScale.min,cmax:singleColorScale.max,colorscale:CONTINUOUS_COLOR_SCALE,showscale:true,colorbar:quantitativeColorbar(colorMode)});
+        return marker;
+    };
     const boxPromise=Plotly.react(document.getElementById("single-boxplot-chart"),[{
         type:"box",name:statLabel,orientation:"h",x:values,y:values.map(()=>"Pokémon"),
-        customdata:individualHoverData,boxpoints:"all",jitter:0.32,pointpos:0,
-        marker:{color:"#65d6d1",size:5,opacity:0.65},line:{color:"#65d6d1"},
-        fillcolor:"rgba(101,214,209,0.22)",hoverinfo:"none"
+        text:pointNames,customdata:individualHoverData,boxpoints:"all",jitter:0.32,pointpos:0,
+        marker:singleMarker(5),line:{color:"#65d6d1"},
+        fillcolor:"rgba(101,214,209,0.22)",hovertemplate:"<extra></extra>"
     }],{...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",zeroline:false},
         yaxis:{title:"",showticklabels:false,showgrid:false},showlegend:false,hovermode:"closest"},config)
         .then(()=>initializePokemonHoverForChart("single-boxplot-chart"));
     const violinPromise=Plotly.react(document.getElementById("single-violin-chart"),[{
         type:"violin",name:statLabel,orientation:"h",x:values,y:values.map(()=>"Pokémon"),
-        customdata:individualHoverData,points:"all",hoveron:"points+kde",jitter:0.28,pointpos:0,
+        text:pointNames,customdata:individualHoverData,points:"all",hoveron:"points+kde",jitter:0.28,pointpos:0,
         box:{visible:true},meanline:{visible:true},
-        marker:{color:"#65d6d1",size:4,opacity:0.55},line:{color:"#65d6d1"},
-        fillcolor:"rgba(101,214,209,0.25)",hoverinfo:"none"
+        marker:singleMarker(4),line:{color:"#65d6d1"},
+        fillcolor:"rgba(101,214,209,0.25)",hovertemplate:"<extra></extra>"
     }],{...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",zeroline:false,
             showspikes:true,spikemode:"across",spikesnap:"data",spikethickness:1,spikecolor:"#f5d66f"},
         yaxis:{title:"",showticklabels:false,showgrid:false},showlegend:false,hovermode:"closest"},config)
@@ -776,7 +801,84 @@ function renderSingleVariableExplorer(data) {
     Promise.all([histPromise,dotPromise,boxPromise,violinPromise,qqPromise,ppPromise]).then(applySingleVariablePlotVisibility);
 }
 
+
+function evolutionStageDisplayName(stage) {
+    const value=Number(stage);
+    return value===1?"Basic":Number.isFinite(value)&&value>=2?"Stage "+(value-1):"Unknown";
+}
+function populateColorBySelects() {
+    const aliases=[["type","Pokémon Type"],["stage","Evolution Stage"],["legendary","Legendary Status"],["regional","Regional Variant"],["generation","Generation Introduced"],["type-count","Number of Types"]];
+    const categorical=[...aliases,...Object.entries(CATEGORICAL_FIELDS).map(([key,field])=>["category:"+key,field.label])];
+    const quantitative=Object.keys(CATEGORICAL_STATS).map(label=>["stat:"+label,categoricalStatLabel(label)]);
+    document.querySelectorAll('select[id="color-by"], select[id$="-color-by"]').forEach(select=>{
+        const previous=select.value||"type";
+        select.replaceChildren();
+        const addGroup=(label,items)=>{const group=document.createElement("optgroup");group.label=label;items.forEach(([value,labelText])=>group.appendChild(new Option(labelText,value)));select.appendChild(group);};
+        addGroup("Categorical",categorical);
+        addGroup("Quantitative",quantitative);
+        select.value=[...categorical,...quantitative].some(([value])=>value===previous)?previous:"type";
+    });
+}
+function syncProfilePokemonOptions(data) {
+    const sorted=[...pokemonData].sort((a,b)=>(Number(a.pokedex_number)||0)-(Number(b.pokedex_number)||0)||String(a.name).localeCompare(String(b.name)));
+    const allowed=new Set(data||[]);
+    const filtered=sorted.map((pokemon,index)=>({pokemon,index})).filter(item=>allowed.has(item.pokemon));
+    [["single-profile-pokemon-select","Rayquaza"],["profile-pokemon-select","Kyogre"],["profile-pokemon-select-2","Groudon"]].forEach(([id,preferred])=>{
+        const select=document.getElementById(id);if(!select)return;
+        const previous=select.value;
+        select.replaceChildren(...filtered.map(({pokemon,index})=>new Option("#"+String(pokemon.pokedex_number??"—").padStart(4,"0")+" · "+(pokemon.name||pokemon.pokemon_id||"Pokémon"),String(index))));
+        if(filtered.some(item=>String(item.index)===previous))select.value=previous;
+        else {const match=filtered.find(item=>String(item.pokemon.name||"").toLowerCase()===preferred.toLowerCase());select.value=String(match?.index??filtered[0]?.index??"");}
+    });
+}
+function populateThreeDimensionalAxisOptions() {
+    ["three-d-x","three-d-y","three-d-z"].forEach((id,index)=>{
+        const select=document.getElementById(id);if(!select)return;
+        const addGroup=(label,entries)=>{const group=document.createElement("optgroup");group.label=label;entries.forEach(([value,name])=>group.appendChild(new Option(name,value)));select.appendChild(group);};
+        select.replaceChildren();
+        addGroup("Quantitative",Object.keys(QUANTITATIVE_STATS).map(name=>["stat:"+name,categoricalStatLabel(name)]));
+        addGroup("Categorical",Object.entries(CATEGORICAL_FIELDS).map(([key,field])=>["category:"+key,field.label]));
+        select.value=["stat:Attack","stat:Defense","stat:Speed"][index];
+    });
+}
+function renderThreeDimensionalExplorer(data) {
+    const chart=document.getElementById("quantitative-3d-chart");if(!chart||!window.Plotly||!data)return;
+    const keys=["three-d-x","three-d-y","three-d-z"].map(id=>document.getElementById(id)?.value||"");
+    const primary=document.getElementById("type-filter")?.value||"all",secondary=document.getElementById("secondary-type-filter")?.value||"all";
+    const axes=keys.map(key=>{
+        if(key.startsWith("stat:")){const stat=key.slice(5);return {key,label:categoricalStatLabel(stat),categorical:false,value:p=>getExplorerStatValue(p,stat)};}
+        const fieldKey=key.slice(9),field=CATEGORICAL_FIELDS[fieldKey];return {key,label:field?.label||fieldKey,categorical:true,fieldKey,field};
+    });
+    const axisData=axes.map(axis=>{
+        if(!axis.categorical)return {axis,values:null,index:null};
+        const categories=categoricalSort(new Set(data.map(p=>axis.field?.get(p)??"Unknown")),axis.fieldKey,data).map(String);
+        return {axis,values:categories,index:new Map(categories.map((value,i)=>[value,i]))};
+    });
+    const points=data.map(p=>({pokemon:p,coords:axisData.map(({axis,index})=>axis.categorical?index?.get(String(axis.field?.get(p)??"Unknown")):axis.value(p))}))
+        .filter(point=>point.coords.every(Number.isFinite));
+    const colorMode=document.getElementById("color-by")?.value||"type",quantitative=isQuantitativeColorMode(colorMode);
+    const colorMap=quantitative?null:getCategoryColorMap(colorMode,primary,secondary),colorScale=quantitative?getQuantitativeColorScale(colorMode):null;
+    const customdata=points.map(({pokemon,coords})=>[
+        ...axes.flatMap((axis,i)=>[axis.label,axis.categorical?String(axis.field?.get(pokemon)??"Unknown"):coords[i]]),
+        pokemon.type_1,pokemon.type_2,pokemon.total,pokemon.hp,pokemon.attack,pokemon.defense,pokemon.sp_atk,pokemon.sp_def,pokemon.speed,
+        pokemon.image_url||(pokemon.image_file_path?"../"+pokemon.image_file_path:""),pokemon.pokedex_number,pokemonRowIds?.get?.(pokemon)??-1
+    ]);
+    const marker={size:4,opacity:0.82,line:{color:"#0c1422",width:0.35}};
+    if(quantitative){marker.color=points.map(point=>getQuantitativeColorValue(point.pokemon,colorMode));marker.cmin=colorScale.min;marker.cmax=colorScale.max;marker.colorscale=CONTINUOUS_COLOR_SCALE;marker.showscale=true;marker.colorbar=quantitativeColorbar(colorMode);}
+    else marker.color=points.map(point=>getCategoryColor(getColorCategory(point.pokemon,colorMode,primary,secondary),colorMode,colorMap));
+    const trace={type:"scatter3d",mode:"markers",name:"Pokémon",x:points.map(p=>p.coords[0]),y:points.map(p=>p.coords[1]),z:points.map(p=>p.coords[2]),text:points.map(p=>p.pokemon.name||"Pokémon"),customdata,marker,hovertemplate:"%{text}<br>%{customdata[0]}: %{customdata[1]}<br>%{customdata[2]}: %{customdata[3]}<br>%{customdata[4]}: %{customdata[5]}<extra></extra>"};
+    const axisLayout=axisData.map(({axis,values})=>{
+        const config={title:axis.label,backgroundcolor:"rgba(8,18,31,.2)",gridcolor:"#34475e",zerolinecolor:"#52647a",color:"#c5d0de",showbackground:true};
+        if(axis.categorical){config.tickmode="array";config.tickvals=values.map((_,i)=>i);config.ticktext=values;config.range=[-0.5,Math.max(0.5,values.length-0.5)];}
+        return config;
+    });
+    const layout={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",font:{family:"Manrope,sans-serif",color:"#c5d0de",size:10},margin:{l:0,r:0,t:30,b:0},height:650,showlegend:false,scene:{xaxis:axisLayout[0],yaxis:axisLayout[1],zaxis:axisLayout[2],bgcolor:"rgba(8,18,31,.25)",camera:{eye:{x:1.55,y:1.55,z:1.2}}},hoverlabel:{bgcolor:"#152338",bordercolor:"#65d6d1",font:{color:"#f1f5fb"}}};
+    if(!points.length)layout.annotations=[{text:"No Pokémon match the current filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper"}];
+    return Plotly.react(chart,points.length?[trace]:[],layout,{responsive:true,displaylogo:false}).then(()=>initializePokemonHoverForChart("quantitative-3d-chart"));
+}
+
 function initializeCategoricalExplorer() {
+    populateColorBySelects();
     const plotSelect = document.getElementById("categorical-plot-type");
     const xSelect = document.getElementById("categorical-x");
     const ySelect = document.getElementById("categorical-y");
@@ -1868,7 +1970,7 @@ function renderSinglePokemonProfile(data){
     const speciesName=String(pokemon.species||pokemon.name||"—").replace(/[-_]/g," ").replace(/\b\w/g,ch=>ch.toUpperCase());
     setDetail("single-profile-species",speciesName);
     setDetail("single-profile-generation",generationLabel);
-    setDetail("single-profile-stage",pokemon.stage?("Stage "+pokemon.stage+" of "+(pokemon.number_of_stages||"—")):"—");
+    setDetail("single-profile-stage",pokemon.stage?(evolutionStageDisplayName(pokemon.stage)+" of "+(pokemon.number_of_stages||"—")):"—");
     setDetail("single-profile-region",pokemon.region);
     setDetail("single-profile-form",pokemon.form||pokemon.regional_form||"Standard");
     setDetail("single-profile-line-length",pokemon.number_of_stages?pokemon.number_of_stages+" stages":"—");
