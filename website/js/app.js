@@ -565,7 +565,7 @@ function populateStatsRangeFilters() {
         {key:"sp_atk",label:"Sp. Atk",min:1,max:255,color:"#0D7F9D"},
         {key:"sp_def",label:"Sp. Def",min:1,max:255,color:"#304591"},
         {key:"speed",label:"Speed",min:1,max:255,color:"#8B1370"},
-        {key:"total",label:"Mean Base Stats",min:1,max:255,color:"#34475E"}
+        {key:"total",label:"Total Stats",min:6,max:780,color:"#34475E"}
     ];
     root.replaceChildren();
     stats.forEach(stat => {
