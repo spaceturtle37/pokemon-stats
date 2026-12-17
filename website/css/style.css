@@ -2833,3 +2833,9 @@ footer {
 #facet-grid-panels { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 @media(max-width:850px){.three-variable-controls{grid-template-columns:repeat(2,minmax(0,1fr));}#facet-grid-panels{grid-template-columns:minmax(0,1fr);}}
 @media(max-width:600px){.three-variable-controls{grid-template-columns:minmax(0,1fr);}#three-variable-chart{height:520px;min-height:520px;}}
+
+
+/* Six Global Filter categories: three columns across two rows. */
+.filter-tab-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.generation-chip-grid, .region-chip-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; max-height:none; overflow:visible; }
+.generation-chip-grid .filter-chip, .region-chip-grid .filter-chip { width:100%; min-width:0; padding:6px 2px; font-size:9px; text-align:center; white-space:nowrap; }
