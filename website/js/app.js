@@ -270,6 +270,13 @@ function initializeDashboard() {
     });
     document.getElementById("color-by").addEventListener("change", updateChart);
     document.getElementById("quantitative-plot-type").addEventListener("change", updateChart);
+    document.getElementById("nav-3d-scatter")?.addEventListener("click", () => {
+        const visualization = document.getElementById("quantitative-plot-type");
+        if (visualization) {
+            visualization.value = "3d";
+            updateChart();
+        }
+    });
 
     ["x-axis", "y-axis"].forEach(id => {
         document.getElementById(id).addEventListener("change", updateChart);
@@ -402,6 +409,7 @@ function populateCheckboxGroup(containerId, options) {
         button.setAttribute("aria-pressed", "true");
         if (containerId === "pokemon-type-filter") {
             const color = palettes?.types?.[option.value] || "#64748b";
+            button.style.setProperty("--pokemon-type-color", color);
             button.style.backgroundColor = color;
             button.style.borderColor = color;
             button.style.color = "#ffffff";
@@ -496,10 +504,11 @@ function populateNumberOfFormsFilter() {
         formCounts.get(speciesId).add(String(pokemon.pokemon_id));
     });
     window.pokemonNonRegionalFormCounts = formCounts;
-    populateCheckboxGroup("number-of-forms-filter", [
-        { value: "one", label: "1 Form" },
-        { value: "multiple", label: "Multiple Forms" }
-    ]);
+    const maximumFormCount = Math.max(1, ...[...formCounts.values()].map(forms => forms.size));
+    populateCheckboxGroup("number-of-forms-filter", Array.from(
+        { length: maximumFormCount },
+        (_, index) => ({ value: String(index + 1), label: String(index + 1) })
+    ));
 }
 
 function populateEvolutionFormFilters() {
@@ -926,7 +935,7 @@ function getFilteredPokemon() {
         const speciesId = String(pokemon.species_id ?? pokemon.species ?? pokemon.pokemon_id);
         const nonRegionalFormCount = window.pokemonNonRegionalFormCounts?.get(speciesId)?.size || 1;
         const matchesNumberOfForms = numberOfFormsModes.length === 0 ||
-            numberOfFormsModes.includes(nonRegionalFormCount > 1 ? "multiple" : "one");
+            numberOfFormsModes.includes(String(nonRegionalFormCount));
         const matchesType = selectedTypes.length === 0 ||
             (pokemonTypeMatchMode === "AND"
                 ? selectedTypes.every(type => types.includes(type))
