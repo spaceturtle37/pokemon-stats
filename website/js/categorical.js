@@ -812,7 +812,8 @@ function evolutionStageDisplayName(stage) {
 }
 function populateColorBySelects() {
     const aliases=[["type","Pokémon Type"],["stage","Evolution Stage"],["legendary","Legendary Status"],["regional","Regional Variant"],["generation","Generation Introduced"],["type-count","Number of Types"]];
-    const categorical=[...aliases,...Object.entries(CATEGORICAL_FIELDS).map(([key,field])=>["category:"+key,field.label])];
+    const aliasKeys=new Set(["stage","legendary_status","regional_form","generation_introduced","number_of_types"]);
+    const categorical=[...aliases,...Object.entries(CATEGORICAL_FIELDS).filter(([key])=>!aliasKeys.has(key)).map(([key,field])=>["category:"+key,field.label])];
     const quantitative=Object.keys(CATEGORICAL_STATS).map(label=>["stat:"+label,categoricalStatLabel(label)]);
     document.querySelectorAll('select[id="color-by"], select[id$="-color-by"]').forEach(select=>{
         const previous=select.value||"type";
