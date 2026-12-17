@@ -1490,6 +1490,7 @@ function configureThreeVariableAxes(mode) {
 function initializeThreeVariablesExplorer() {
     const visualization = document.getElementById("three-variable-visualization");
     const axes = ["three-d-x", "three-d-y", "three-d-z"].map(id => document.getElementById(id));
+    const colorBy = document.getElementById("three-variable-color-by");
     if (!visualization || axes.some(axis => !axis)) return;
     const render = () => {
         if (activeExplorerPage === "three-variables-explorer") {
@@ -1502,6 +1503,7 @@ function initializeThreeVariablesExplorer() {
         render();
     });
     axes.forEach(axis => axis.addEventListener("change", render));
+    colorBy?.addEventListener("change", render);
 }
 
 function renderFacetGrid(data) {
