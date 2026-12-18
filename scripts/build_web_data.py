@@ -109,6 +109,10 @@ def convert_pokemon(row):
         value = row[field].strip()
         pokemon[field] = int(float(value)) if value else None
 
+    for field in ["height_m", "weight_kg"]:
+        value = row.get(field, "").strip()
+        pokemon[field] = float(value) if value else None
+
     text_fields = [
         "species",
         "region",

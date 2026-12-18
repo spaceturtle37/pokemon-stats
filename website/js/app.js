@@ -45,7 +45,8 @@ let renderGeneration = 0;
 let isStandardizedView = false;
 let scatterLayerMode = "points";
 let standardizationMethod = "subset";
-let activeExplorerPage = "single-variable-explorer";
+let activeExplorerPage = "single-pokemon-explorer";
+let pokemonTypeMatchMode = "OR";
 
 const EXPLORER_PAGE_IDS = new Set([
     "pokemon-profile-explorer",
@@ -55,7 +56,7 @@ const EXPLORER_PAGE_IDS = new Set([
     "quantitative-explorer",
     "categorical-explorer",
     "mixed-explorer",
-    "facetgrid",
+    "three-variables-explorer",
     "pairplot"
 ]);
 
@@ -128,7 +129,7 @@ function initializeExplorerNavigation() {
         const requested = window.location.hash.slice(1);
         activeExplorerPage = EXPLORER_PAGE_IDS.has(requested)
             ? requested
-            : "pokemon-profile-explorer";
+            : "single-pokemon-explorer";
 
         document.querySelectorAll(".analysis-content > section[id]").forEach(section => {
             section.hidden = section.id !== activeExplorerPage;
@@ -169,9 +170,9 @@ const STAT_COLUMNS = [...Object.keys(BASE_STAT_FIELDS), ...Object.keys(CALCULATE
 const STAT_DISPLAY_LABELS = {};
 function statDisplayLabel(stat) { return STAT_DISPLAY_LABELS[stat] || stat; }
 
-// Mean Stats is derived from the six base stats.
+// Total Stats is derived from the six base stats.
 // PCA itself uses only these six features.
-const PCA_FEATURES = Object.keys(BASE_STAT_FIELDS).filter(stat => stat !== "Mean Stats");
+const PCA_FEATURES = Object.keys(BASE_STAT_FIELDS).filter(stat => stat !== "Total Stats");
 
 const PC_COLORS = [
     "#BB70F3",
@@ -240,9 +241,8 @@ function initializeDashboard() {
     document.getElementById("x-axis").value = "Attack";
     document.getElementById("y-axis").value = "Defense";
 
-    const types = Object.keys(palettes.types)
-        .filter(type => type[0] === type[0].toUpperCase())
-        .sort();
+    const types = window.sortPokemonTypes(Object.keys(palettes.types)
+        .filter(type => type[0] === type[0].toUpperCase()));
 
     populateCheckboxGroup("pokemon-type-filter", types.map(type => ({ value: type, label: type })));
     document.getElementById("clear-pokemon-types").addEventListener("click", () => {
@@ -253,6 +253,11 @@ function initializeDashboard() {
         updateChart();
     });
     syncPokemonTypeToggleButton();
+    document.getElementById("pokemon-type-match-mode")?.addEventListener("click", () => {
+        pokemonTypeMatchMode = pokemonTypeMatchMode === "OR" ? "AND" : "OR";
+        updateTypeMatchModeButton();
+        updateChart();
+    });
     populateCheckboxFilters();
     populateCheckboxGroup("type-count-filter", [{ value: "1", label: "Single Type" }, { value: "2", label: "Dual Type" }]);
     populateEvolutionFormFilters();
@@ -260,12 +265,12 @@ function initializeDashboard() {
     populateUltraBeastFilter();
     populateNumberOfFormsFilter();
     populateStatsRangeFilters();
-    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "evolution-form-filter"].forEach(id => {
+    populateBiologyRangeFilters();
+    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "baby-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "region-filter", "generation-filter", "species-generation-filter", "primal-filter", "evolution-form-filter"].forEach(id => {
         document.getElementById(id).addEventListener("change", updateChart);
     });
     document.getElementById("color-by").addEventListener("change", updateChart);
     document.getElementById("quantitative-plot-type").addEventListener("change", updateChart);
-
     ["x-axis", "y-axis"].forEach(id => {
         document.getElementById(id).addEventListener("change", updateChart);
     });
@@ -385,6 +390,8 @@ function populateCheckboxGroup(containerId, options) {
     const root = document.getElementById(containerId);
     root.replaceChildren();
     root.style.setProperty("--filter-option-count", String(options.length));
+    root.classList.toggle("generation-chip-grid",["generation-filter","species-generation-filter"].includes(containerId));
+    root.classList.toggle("region-chip-grid",containerId==="region-filter");
     const regionalColors=containerId==="regional-form-filter"
         ? new Map(options.map((option,index)=>[option.value,CATEGORY_COLORS[index % CATEGORY_COLORS.length]]))
         : null;
@@ -397,6 +404,7 @@ function populateCheckboxGroup(containerId, options) {
         button.setAttribute("aria-pressed", "true");
         if (containerId === "pokemon-type-filter") {
             const color = palettes?.types?.[option.value] || "#64748b";
+            button.style.setProperty("--pokemon-type-color", color);
             button.style.backgroundColor = color;
             button.style.borderColor = color;
             button.style.color = "#ffffff";
@@ -429,6 +437,16 @@ function syncPokemonTypeToggleButton() {
     const allActive = choices.every(choice => choice.getAttribute("aria-pressed") === "true");
     button.textContent = allActive ? "Clear all" : "Select all";
     button.setAttribute("aria-label", allActive ? "Clear all Pokémon types" : "Select all Pokémon types");
+    updateTypeMatchModeButton();
+}
+function updateTypeMatchModeButton() {
+    const button = document.getElementById("pokemon-type-match-mode");
+    if (!button) return;
+    button.textContent = pokemonTypeMatchMode;
+    button.setAttribute("aria-label", pokemonTypeMatchMode === "OR"
+        ? "Type filter mode OR: match at least one selected type"
+        : "Type filter mode AND: match every selected type");
+    button.setAttribute("aria-pressed", String(pokemonTypeMatchMode === "AND"));
 }
 function getCheckedFilterValues(id) {
     const root = document.getElementById(id);
@@ -439,9 +457,26 @@ function getCheckedFilterValues(id) {
 }
 function populateCheckboxFilters(){
     populateStagePyramid();
-    populateCheckboxGroup("legendary-filter",[{value:"standard",label:"Non-legendary / non-mythical"},{value:"legendary",label:"Legendary"},{value:"mythical",label:"Mythical"}]);
+    populateCheckboxGroup("legendary-filter",[
+        {value:"standard",label:"Non-legendary / non-mythical"},
+        {value:"pseudo",label:"Pseudo-legendary"},
+        {value:"legendary",label:"Legendary"},
+        {value:"mythical",label:"Mythical"}
+    ]);
+    populateCheckboxGroup("baby-filter",[
+        {value:"non-baby",label:"Non-baby"},
+        {value:"baby",label:"Baby"}
+    ]);
     const forms=[...new Set(pokemonData.map(p=>String(p.regional_form||"").trim()).filter(Boolean))];
     populateCheckboxGroup("regional-form-filter",[{value:"none",label:"No regional variant"},...forms.map(form=>({value:form.toLowerCase(),label:form}))]);
+    const roman=["I","II","III","IV","V","VI","VII","VIII","IX"];
+    const generationOptions=[1,2,3,4,5,6,7,8,9].map(g=>({value:String(g),label:"Gen "+roman[g-1]}));
+    generationOptions.push({value:"unknown",label:"Unknown"});
+    populateCheckboxGroup("generation-filter",generationOptions);
+    populateCheckboxGroup("species-generation-filter",generationOptions.map(option=>({...option})));
+    const regionAliases={Hisui:"Sinnoh",Kitakami:"Paldea"};
+    const regions=[...new Set([...pokemonData.map(p=>regionAliases[String(p.region||"").trim()]||String(p.region||"Unknown").trim()||"Unknown"),"Unknown"])].sort((x,y)=>x.localeCompare(y));
+    populateCheckboxGroup("region-filter",regions.map(region=>({value:region,label:region})));
 }
 function populateParadoxFilter() {
     const ancient = new Set([
@@ -481,10 +516,11 @@ function populateNumberOfFormsFilter() {
         formCounts.get(speciesId).add(String(pokemon.pokemon_id));
     });
     window.pokemonNonRegionalFormCounts = formCounts;
-    populateCheckboxGroup("number-of-forms-filter", [
-        { value: "one", label: "1 Form" },
-        { value: "multiple", label: "Multiple Forms" }
-    ]);
+    const maximumFormCount = Math.max(1, ...[...formCounts.values()].map(forms => forms.size));
+    populateCheckboxGroup("number-of-forms-filter", Array.from(
+        { length: maximumFormCount },
+        (_, index) => ({ value: String(index + 1), label: String(index + 1) })
+    ));
 }
 
 function populateEvolutionFormFilters() {
@@ -492,19 +528,22 @@ function populateEvolutionFormFilters() {
     if (!root) return;
     const options = [
         { value: "non-mega", label: "Standard Form" },
-        { value: "mega", label: "Mega" },
-        { value: "primal", label: "Primal Reversion" }
+        { value: "mega", label: "Mega" }
     ];
     populateCheckboxGroup("evolution-form-filter", options);
+    populateCheckboxGroup("primal-filter", [
+        { value: "non-primal", label: "Non-primal" },
+        { value: "primal", label: "Primal Reversion" }
+    ]);
 }
 
 function updateStatSubsetSummaries(data) {
-    const stats = [["hp",1,255],["attack",1,255],["defense",1,255],["sp_atk",1,255],["sp_def",1,255],["speed",1,255],["mean_stats",1,255]];
+    const stats = [["hp",1,255],["attack",1,255],["defense",1,255],["sp_atk",1,255],["sp_def",1,255],["speed",1,255],["total",6,780]];
     stats.forEach(([key, sliderMin, sliderMax]) => {
         const track = document.querySelector("#stat-" + key + "-min")?.parentElement?.querySelector(".dual-range-track");
         if (!track) return;
         track.querySelectorAll(".stat-reference-marker,.stat-boxplot-whisker,.stat-boxplot-box").forEach(marker=>marker.remove());
-        const values=data.map(p=>key==="mean_stats"?["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,field)=>sum+Number(p[field]||0),0)/6:Number(p[key])).filter(Number.isFinite);
+        const values=data.map(p=>Number(p[key])).filter(Number.isFinite);
         if(!values.length)return;
         const sorted=[...values].sort((a,b)=>a-b);
         const quantile=p=>{const position=(sorted.length-1)*p,lo=Math.floor(position),hi=Math.ceil(position);return sorted[lo]+(sorted[hi]-sorted[lo])*(position-lo);};
@@ -527,7 +566,7 @@ function populateStatsRangeFilters() {
         {key:"sp_atk",label:"Sp. Atk",min:1,max:255,color:"#0D7F9D"},
         {key:"sp_def",label:"Sp. Def",min:1,max:255,color:"#304591"},
         {key:"speed",label:"Speed",min:1,max:255,color:"#8B1370"},
-        {key:"mean_stats",label:"Mean Base Stats",min:1,max:255,color:"#34475E"}
+        {key:"total",label:"Total Stats",min:6,max:780,color:"#34475E"}
     ];
     root.replaceChildren();
     stats.forEach(stat => {
@@ -586,6 +625,23 @@ function populateStatsRangeFilters() {
         minLabel.style.left="0%";maxLabel.style.left="100%";
     });
 }
+
+function populateBiologyRangeFilters(){
+ const root=document.getElementById("biology-range-filters");if(!root)return;
+ [{key:"height_m",label:"Height (m)",unit:" m"},{key:"weight_kg",label:"Weight (kg)",unit:" kg"}].forEach(def=>{
+  const vals=pokemonData.map(p=>Number(p[def.key])).filter(Number.isFinite),min=Math.floor(Math.min(...vals)*10)/10,max=Math.ceil(Math.max(...vals)*10)/10;
+  const row=document.createElement("div");row.className="stat-range-row";const heading=document.createElement("div");heading.className="stat-range-heading";const name=document.createElement("span");name.textContent=def.label;heading.append(name);row.append(heading);
+  const slider=document.createElement("div");slider.className="dual-range-slider";const track=document.createElement("div");track.className="dual-range-track";const fill=document.createElement("div");fill.className="dual-range-fill";
+  const minLabel=document.createElement("output");minLabel.className="stat-handle-label stat-min-label";const maxLabel=document.createElement("output");maxLabel.className="stat-handle-label stat-max-label";
+  const low=document.createElement("input");low.type="range";low.id="biology-"+def.key+"-min";low.className="dual-range-input dual-range-min";low.min=min;low.max=max;low.step=".1";low.value=min;
+  const high=document.createElement("input");high.type="range";high.id="biology-"+def.key+"-max";high.className="dual-range-input dual-range-max";high.min=min;high.max=max;high.step=".1";high.value=max;
+  low.setAttribute("aria-label",def.label+" minimum");high.setAttribute("aria-label",def.label+" maximum");
+  const sync=changed=>{if(+low.value>+high.value){if(changed===low)high.value=low.value;else low.value=high.value;}const l=+low.value,r=+high.value,span=max-min;fill.style.left=(span?(l-min)/span*100:0)+"%";fill.style.width=(span?(r-l)/span*100:100)+"%";minLabel.textContent=l.toFixed(1)+def.unit;maxLabel.textContent=r.toFixed(1)+def.unit;minLabel.style.left=(span?(l-min)/span*100:0)+"%";maxLabel.style.left=(span?(r-min)/span*100:100)+"%";updateChart();};
+  low.addEventListener("input",()=>sync(low));high.addEventListener("input",()=>sync(high));track.append(fill,minLabel,maxLabel);slider.append(track,low,high);row.append(slider);root.append(row);
+  fill.style.left="0%";fill.style.width="100%";minLabel.textContent=min.toFixed(1)+def.unit;maxLabel.textContent=max.toFixed(1)+def.unit;minLabel.style.left="0%";maxLabel.style.left="100%";
+ });
+}
+
 function populateStagePyramid() {
     const root = document.getElementById("evolution-stage-filter");
     if (!root) return;
@@ -612,7 +668,7 @@ function populateStagePyramid() {
             button.type = "button";
             button.className = "filter-chip";
             button.dataset.value = rowConfig.stages + ":" + stage;
-            button.textContent = "Stage " + stage;
+            button.textContent = stage === 1 ? "Basic" : "Stage " + (stage - 1);
             button.style.setProperty("--filter-choice-color", CATEGORY_COLORS[(stage - 1) % CATEGORY_COLORS.length]);
             button.style.backgroundColor = CATEGORY_COLORS[(stage - 1) % CATEGORY_COLORS.length];
             button.style.borderColor = CATEGORY_COLORS[(stage - 1) % CATEGORY_COLORS.length];
@@ -632,10 +688,16 @@ function populateStagePyramid() {
 }
 
 function getColorCategory(p,mode,primary,secondary){
+    if (String(mode).startsWith("category:")) {
+        const key=mode.slice(9),field=typeof CATEGORICAL_FIELDS!=="undefined"?CATEGORICAL_FIELDS[key]:null;
+        if(!field)return "Unknown";
+        const value=field.get(p);
+        return key==="stage"&&typeof evolutionStageDisplayName==="function"?evolutionStageDisplayName(value):(value===null||value===undefined||value===""?"Unknown":String(value));
+    }
     switch(mode){
         case "type":return getDisplayType(p,primary,secondary)||"Unknown";
-        case "stage":return p.stage!==null&&p.stage!==undefined&&p.stage!==""&&Number.isFinite(Number(p.stage))?`Stage ${p.stage}`:"Unknown";
-        case "legendary":return p.is_legendary===true?"Legendary":p.is_mythical===true?"Mythical":"Standard";
+        case "stage":return typeof evolutionStageDisplayName==="function"?evolutionStageDisplayName(p.stage):String(p.stage??"Unknown");
+        case "legendary":return p.is_legendary===true?"Legendary":p.is_mythical===true?"Mythical":p.is_mega!==true&&Number(p.total)===600&&Number(p.number_of_stages)===3?"Pseudo-legendary":"Standard";
         case "regional":return p.regional_form||"No regional variant";
         case "generation":return p.generation_introduced?`Generation ${p.generation_introduced}`:"Unknown";
         case "type-count":return Number(p.number_of_types)===2?"Dual Type":"Single Type";
@@ -649,7 +711,7 @@ const CATEGORY_COLORS = [
 ];
 
 function getCategoryColorMap(mode, primary = "all", secondary = "all") {
-    if (mode === "type" || isQuantitativeColorMode(mode)) return null;
+    if (mode === "type" || mode === "category:type_1" || mode === "category:type_2" || isQuantitativeColorMode(mode)) return null;
 
     // Build the mapping from the full dataset so a category keeps its
     // color when filters hide other categories.
@@ -664,7 +726,7 @@ function getCategoryColorMap(mode, primary = "all", secondary = "all") {
 }
 
 function getCategoryColor(category, mode, colorMap = null) {
-    if (mode === "type") return palettes.types[category] || "#999999";
+    if (mode === "type" || mode === "category:type_1" || mode === "category:type_2") return palettes.types[category] || "#999999";
     return colorMap?.get(category) || "#777777";
 }
 
@@ -678,7 +740,7 @@ function isQuantitativeColorMode(mode) {
 function getQuantitativeColorValue(pokemon, mode) {
     if (!isQuantitativeColorMode(mode)) return NaN;
     const label = mode.slice(5);
-    const field = STAT_FIELDS[label];
+    const field = (typeof CATEGORICAL_STATS!=="undefined" ? CATEGORICAL_STATS[label] : null) || STAT_FIELDS[label];
     return field ? Number(pokemon[field]) : NaN;
 }
 function getQuantitativeColorScale(mode) {
@@ -694,9 +756,10 @@ function quantitativeColorbar(mode, scale = getQuantitativeColorScale(mode)) {
     };
 }
 function populateColorLegend(data, mode, primary, secondary) {
-    const categories = [...new Set(
+    const categoryValues = [...new Set(
         data.map(p => getColorCategory(p, mode, primary, secondary))
-    )].sort((a, b) => a.localeCompare(b));
+    )];
+    const categories = ["type", "category:type_1", "category:type_2"].includes(mode) ? window.sortPokemonTypes(categoryValues) : categoryValues.sort((a, b) => a.localeCompare(b));
     const categoryColors = getCategoryColorMap(mode, primary, secondary);
     const makeCategoryGroup = (label, values) => {
         const group = document.createElement("div");
@@ -746,21 +809,23 @@ function populateColorLegend(data, mode, primary, secondary) {
 
 function captureFilterSnapshot() {
     const chipGroups = {};
-    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "evolution-form-filter"]
+    ["pokemon-type-filter", "type-count-filter", "evolution-stage-filter", "legendary-filter", "baby-filter", "paradox-filter", "ultra-beast-filter", "number-of-forms-filter", "regional-form-filter", "region-filter", "generation-filter", "species-generation-filter", "primal-filter", "evolution-form-filter"]
         .forEach(id => {
             chipGroups[id] = [...document.querySelectorAll("#" + id + " .filter-chip")]
                 .map(button => [button.dataset.value, button.getAttribute("aria-pressed") === "true"]);
         });
     return {
         chipGroups,
-        statRanges: Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "mean_stats"].map(stat => [
+        biologyRanges:Object.fromEntries(["height_m","weight_kg"].map(key=>[key,[document.getElementById("biology-"+key+"-min")?.value,document.getElementById("biology-"+key+"-max")?.value]])),
+        statRanges: Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].map(stat => [
             stat,
             [document.getElementById("stat-" + stat + "-min")?.value ?? "0",
              document.getElementById("stat-" + stat + "-max")?.value ?? "0"]
         ])),
         search: document.getElementById("search").value,
         hiddenTypes: [...hiddenPokemonTypes].sort(),
-        selectedPokemonIds: selectedPokemonIds === null ? null : [...selectedPokemonIds].sort((a, b) => a - b)
+        selectedPokemonIds: selectedPokemonIds === null ? null : [...selectedPokemonIds].sort((a, b) => a - b),
+        typeMatchMode: pokemonTypeMatchMode
     };
 }
 
@@ -812,12 +877,15 @@ function restoreFilterSnapshot(snapshot) {
         fill.style.left = ((Number(minInput.value) - minimum) / span * 100) + "%";
         fill.style.width = ((Number(maxInput.value) - Number(minInput.value)) / span * 100) + "%";
     });
+    Object.entries(snapshot.biologyRanges||{}).forEach(([key,bounds])=>{const low=document.getElementById("biology-"+key+"-min"),high=document.getElementById("biology-"+key+"-max");if(!low||!high||!bounds[0])return;low.value=bounds[0];high.value=bounds[1];const fill=low.parentElement.querySelector(".dual-range-fill"),minLabel=low.parentElement.querySelector(".stat-min-label"),maxLabel=low.parentElement.querySelector(".stat-max-label"),min=Number(low.min),span=Number(high.max)-min,l=Number(low.value),r=Number(high.value);fill.style.left=((l-min)/span*100)+"%";fill.style.width=((r-l)/span*100)+"%";if(minLabel){minLabel.textContent=l.toFixed(1)+(key==="height_m"?" m":" kg");minLabel.style.left=((l-min)/span*100)+"%";}if(maxLabel){maxLabel.textContent=r.toFixed(1)+(key==="height_m"?" m":" kg");maxLabel.style.left=((r-min)/span*100)+"%";}});
     document.getElementById("search").value = snapshot.search;
     hiddenPokemonTypes.clear();
     snapshot.hiddenTypes.forEach(type => hiddenPokemonTypes.add(type));
     selectedPokemonIds = snapshot.selectedPokemonIds === null
         ? null
         : new Set(snapshot.selectedPokemonIds);
+    pokemonTypeMatchMode = snapshot.typeMatchMode === "AND" ? "AND" : "OR";
+    updateTypeMatchModeButton();
 }
 
 function applyFilterHistorySnapshot(snapshot) {
@@ -845,7 +913,7 @@ function getFilteredPokemon() {
 
     const selectedTypes = getSelectedPokemonTypes();
     const selectedTypeCounts = getCheckedFilterValues("type-count-filter");
-    const selectedStatRanges = Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "mean_stats"].map(stat => {
+    const selectedStatRanges = Object.fromEntries(["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].map(stat => {
         const minInput = document.getElementById("stat-" + stat + "-min");
         const maxInput = document.getElementById("stat-" + stat + "-max");
         // A missing slider should not prevent the dashboard from initializing.
@@ -857,7 +925,12 @@ function getFilteredPokemon() {
         .value.trim().toLowerCase();
     const selectedStages=getCheckedFilterValues("evolution-stage-filter");
     const legendaryModes=getCheckedFilterValues("legendary-filter");
+    const babyModes=getCheckedFilterValues("baby-filter");
     const regionalForms=getCheckedFilterValues("regional-form-filter");
+    const regions=getCheckedFilterValues("region-filter");
+    const generations=getCheckedFilterValues("generation-filter");
+    const speciesGenerations=getCheckedFilterValues("species-generation-filter");
+    const primalModes=getCheckedFilterValues("primal-filter");
     const evolutionForms = getCheckedFilterValues("evolution-form-filter");
     const paradoxModes = getCheckedFilterValues("paradox-filter");
     const ultraBeastModes = getCheckedFilterValues("ultra-beast-filter");
@@ -871,9 +944,7 @@ function getFilteredPokemon() {
             selectedTypeCounts.includes(String(pokemon.number_of_types));
 
         const matchesStats = Object.entries(selectedStatRanges).every(([stat, bounds]) => {
-            const value = stat === "mean_stats"
-                ? ["hp","attack","defense","sp_atk","sp_def","speed"].reduce((sum,key)=>sum+Number(pokemon[key]||0),0)/6
-                : Number(pokemon[stat]);
+            const value = Number(pokemon[stat]);
             return Number.isFinite(value) && value >= bounds[0] && value <= bounds[1];
         });
 
@@ -881,13 +952,25 @@ function getFilteredPokemon() {
         const stageKey = Number.isFinite(Number(pokemon.number_of_stages)) && Number.isFinite(Number(pokemon.stage))
             ? Number(pokemon.number_of_stages) + ":" + Number(pokemon.stage) : "";
         const matchesStage = selectedStages.length === 0 || selectedStages.includes(stageKey);
-        const legendaryCategory=pokemon.is_legendary===true?"legendary":pokemon.is_mythical===true?"mythical":"standard";
-        const matchesLegendary=legendaryModes.length===0||legendaryModes.includes(legendaryCategory);
+        const isPseudoLegendary = pokemon.is_mega !== true && Number(pokemon.total) === 600 && Number(pokemon.number_of_stages) === 3;
+        const legendaryCategory = pokemon.is_legendary === true ? "legendary"
+            : pokemon.is_mythical === true ? "mythical"
+            : isPseudoLegendary ? "pseudo" : "standard";
+        const matchesLegendary = legendaryModes.length === 0 || legendaryModes.includes(legendaryCategory);
+        const matchesBaby = babyModes.length === 0 ||
+            babyModes.includes(pokemon.is_baby === true ? "baby" : "non-baby");
         const form=String(pokemon.regional_form||"").trim().toLowerCase();
         const matchesRegionalForm=regionalForms.length===0||regionalForms.includes(form||"none");
+        const generation = Number(pokemon.generation_introduced) || 0;
+        const speciesGeneration=Number(pokemon.evolution_line_generation)||0;
+        const rawRegion=String(pokemon.region||"Unknown"),canonicalRegion=({Hisui:"Sinnoh",Kitakami:"Paldea"})[rawRegion]||rawRegion;
+        const matchesRegion=regions.length===0||regions.includes(canonicalRegion);
+        const matchesGeneration=generations.length===0||generations.includes(generation?String(generation):"unknown");
+        const matchesSpeciesGeneration=speciesGenerations.length===0||speciesGenerations.includes(speciesGeneration?String(speciesGeneration):"unknown");
         const isMega = pokemon.is_mega === true;
         const isPrimal = ["kyogre-primal", "groudon-primal"].includes(String(pokemon.pokemon_id || "").toLowerCase());
-        const evolutionFormCategory = isMega ? "mega" : isPrimal ? "primal" : "non-mega";
+        const matchesPrimal = primalModes.length === 0 || primalModes.includes(isPrimal ? "primal" : "non-primal");
+        const evolutionFormCategory = isMega ? "mega" : "non-mega";
         const matchesEvolutionForm = evolutionForms.length === 0 ||
             evolutionForms.includes(evolutionFormCategory);
         const paradoxId = String(pokemon.pokemon_id || "").toLowerCase();
@@ -901,13 +984,16 @@ function getFilteredPokemon() {
         const speciesId = String(pokemon.species_id ?? pokemon.species ?? pokemon.pokemon_id);
         const nonRegionalFormCount = window.pokemonNonRegionalFormCounts?.get(speciesId)?.size || 1;
         const matchesNumberOfForms = numberOfFormsModes.length === 0 ||
-            numberOfFormsModes.includes(nonRegionalFormCount > 1 ? "multiple" : "one");
+            numberOfFormsModes.includes(String(nonRegionalFormCount));
         const matchesType = selectedTypes.length === 0 ||
-            selectedTypes.some(type => types.includes(type));
+            (pokemonTypeMatchMode === "AND"
+                ? selectedTypes.every(type => types.includes(type))
+                : selectedTypes.some(type => types.includes(type)));
 
-        return matchesType && matchesTypeCount && matchesStats && matchesSearch &&
-            matchesStage && matchesLegendary && matchesParadox && matchesUltraBeast &&
-            matchesNumberOfForms && matchesRegionalForm && matchesEvolutionForm;
+        const matchesBiology=["height_m","weight_kg"].every(field=>{const min=Number(document.getElementById("biology-"+field+"-min")?.value),max=Number(document.getElementById("biology-"+field+"-max")?.value),value=Number(pokemon[field]);return Number.isFinite(value)&&value>=min&&value<=max;});
+        return matchesType && matchesTypeCount && matchesStats && matchesBiology && matchesSearch &&
+            matchesStage && matchesLegendary && matchesBaby && matchesParadox && matchesUltraBeast &&
+            matchesNumberOfForms && matchesRegionalForm && matchesRegion && matchesGeneration && matchesSpeciesGeneration && matchesPrimal && matchesEvolutionForm;
     });
 }
 
@@ -956,7 +1042,7 @@ function getAnalysisPokemon(visualData) {
 // Calculate means and population standard deviations
 // using the active analysis population.
 //
-// Mean Stats is derived from the six base stats; PCA itself uses
+// Total Stats is derived from the six base stats; PCA itself uses
 // only the six individual base stats.
 
 function calculateStandardization(data) {
@@ -1277,7 +1363,7 @@ function calculateGlobalPCA(data, statistics) {
 // For ordinary stats, projection is the corresponding
 // coordinate of the six-dimensional eigenvector.
 //
-// Mean Stats is the average of the six raw stats. Its standardized
+// Total Stats is the average of the six raw stats. Its standardized
 // projection is unchanged by the common 1/6 scaling factor.
 
 function getComponentProjection(
@@ -1291,10 +1377,10 @@ function getComponentProjection(
         return eigenvector[PCA_FEATURES.indexOf(stat)];
     }
 
-    if (stat === "Mean Stats") {
+    if (stat === "Total Stats") {
 
         const totalSD =
-            6 * statistics["Mean Stats"].standardDeviation;
+            6 * statistics["Total Stats"].standardDeviation;
 
         return PCA_FEATURES.reduce(
             (sum, feature, index) => {
@@ -1319,7 +1405,7 @@ function createPCAOverlayTraces(
     statistics
 ) {
 
-    if (!pca || !["Mean Stats", ...PCA_FEATURES].includes(xStat) || !["Mean Stats", ...PCA_FEATURES].includes(yStat)) return [];
+    if (!pca || !["Total Stats", ...PCA_FEATURES].includes(xStat) || !["Total Stats", ...PCA_FEATURES].includes(yStat)) return [];
 
     const traces = [];
 
@@ -1404,7 +1490,7 @@ function createPCAOverlayTraces(
 // coordinate plane. This is computed from the 6x6 covariance matrix,
 // independently of the selected 2x2 subsystem.
 function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistics) {
-    if (!pca || !["Mean Stats", ...PCA_FEATURES].includes(xStat) || !["Mean Stats", ...PCA_FEATURES].includes(yStat)) return [];
+    if (!pca || !["Total Stats", ...PCA_FEATURES].includes(xStat) || !["Total Stats", ...PCA_FEATURES].includes(yStat)) return [];
 
     const projection = stat => {
         if (PCA_FEATURES.includes(stat)) {
@@ -1412,10 +1498,10 @@ function createSixDimensionalProjectedEllipseTraces(pca, xStat, yStat, statistic
             v[PCA_FEATURES.indexOf(stat)] = 1;
             return v;
         }
-        if (stat === "Mean Stats") {
+        if (stat === "Total Stats") {
             return PCA_FEATURES.map(feature =>
                 statistics[feature].standardDeviation /
-                (6 * statistics["Mean Stats"].standardDeviation)
+                (6 * statistics["Total Stats"].standardDeviation)
             );
         }
         return Array(6).fill(0);
@@ -1541,8 +1627,8 @@ function getSixDimensionalProjectionRange(pca, stat, statistics) {
     if (!pca) return null;
     const vector = PCA_FEATURES.includes(stat)
         ? PCA_FEATURES.map(feature => feature === stat ? 1 : 0)
-        : stat === "Mean Stats"
-            ? PCA_FEATURES.map(feature => statistics[feature].standardDeviation / (6 * statistics["Mean Stats"].standardDeviation))
+        : stat === "Total Stats"
+            ? PCA_FEATURES.map(feature => statistics[feature].standardDeviation / (6 * statistics["Total Stats"].standardDeviation))
             : null;
     if (!vector) return null;
     const variance = vector.reduce((sum, ai, i) =>
@@ -2197,40 +2283,32 @@ function updateNoResultsOverlay(isEmpty) {
     if (!isEmpty) return;
     const section = document.getElementById(activeExplorerPage);
     if (!section) return;
-    let host = null;
-    if (activeExplorerPage === "single-variable-explorer") {
-        host = section.querySelector(".single-variable-charts");
-    } else if (activeExplorerPage === "single-categorical-explorer") {
-        host = section.querySelector(".categorical-chart-panel");
-    } else if (activeExplorerPage === "quantitative-explorer") {
-        const mode = document.getElementById("quantitative-plot-type")?.value || "marginal";
-        host = mode === "marginal" || mode === "scatter"
-            ? section.querySelector(".marginal-chart")
-            : section.querySelector(".quantitative-chart-panel");
-    } else {
-        host = section.querySelector("#facet-grid-panels") ||
-            section.querySelector(".categorical-chart-panel") ||
-            section.querySelector(".categorical-workspace") ||
-            section.querySelector(".facetgrid-chart") ||
-            section.querySelector(".pairplot-chart");
-    }
-    if (!host) return;
-    host.classList.add("no-results-host");
-    const overlay = document.createElement("div");
-    overlay.className = "no-results-overlay";
-    overlay.setAttribute("role", "status");
-    const image = document.createElement("img");
-    image.src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png";
-    image.alt = "Pikachu";
-    const message = document.createElement("div");
-    message.className = "no-results-message";
-    const heading = document.createElement("strong");
-    heading.textContent = "No Pokémon match these filters";
-    const detail = document.createElement("span");
-    detail.textContent = "Try adjusting or clearing one or more filters.";
-    message.append(heading, detail);
-    overlay.append(image, message);
-    host.appendChild(overlay);
+
+    let hosts = [...section.querySelectorAll(
+        '[role="img"], .profile-chart, .marginal-plot, .pairplot-chart, #facet-grid-panels'
+    )];
+    hosts = hosts.filter(host => !hosts.some(other => other !== host && other.contains(host)));
+    if (!hosts.length) hosts = [...section.querySelectorAll(
+        ".categorical-chart-panel, .marginal-chart, .single-variable-charts"
+    )];
+    hosts.forEach(host => {
+        host.classList.add("no-results-host");
+        const overlay = document.createElement("div");
+        overlay.className = "no-results-overlay";
+        overlay.setAttribute("role", "status");
+        const image = document.createElement("img");
+        image.src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png";
+        image.alt = "Pikachu";
+        const message = document.createElement("div");
+        message.className = "no-results-message";
+        const heading = document.createElement("strong");
+        heading.textContent = "No Pokémon match these filters";
+        const detail = document.createElement("span");
+        detail.textContent = "Try adjusting or clearing one or more filters.";
+        message.append(heading, detail);
+        overlay.append(image, message);
+        host.appendChild(overlay);
+    });
 }
 
 // =========================================
@@ -2241,17 +2319,42 @@ function updateChart() {
     trackFilterHistory();
     const generation = ++renderGeneration;
     suppressSelectionEvents = true;
+    const visualData = getFilteredPokemon();
+    if (typeof syncProfilePokemonOptions === "function") syncProfilePokemonOptions(visualData);
+    const analysisData = getAnalysisPokemon(visualData);
+    updateStatSubsetSummaries(analysisData);
+    const globalCount = document.getElementById("global-selected-count");
+    if (globalCount) {
+        const currentCount = globalCount.querySelector(".global-selected-current");
+        const totalCount = globalCount.querySelector(".global-selected-total");
+        if (currentCount) currentCount.textContent = analysisData.length.toLocaleString();
+        if (totalCount) totalCount.textContent = pokemonData.length.toLocaleString();
+        const fraction = pokemonData.length
+            ? Math.max(0, Math.min(1, analysisData.length / pokemonData.length))
+            : 0;
+        // Blend continuously from red (0%) through yellow (50%) to green (100%).
+        const red = [248, 113, 113];
+        const yellow = [250, 204, 21];
+        const green = [74, 222, 128];
+        const blendPosition = fraction * 2;
+        const startColor = blendPosition <= 1 ? red : yellow;
+        const endColor = blendPosition <= 1 ? yellow : green;
+        const blend = blendPosition <= 1 ? blendPosition : blendPosition - 1;
+        const rgb = startColor.map((channel, index) =>
+            Math.round(channel + (endColor[index] - channel) * blend)
+        );
+        if (currentCount) {
+            currentCount.style.color = `rgb(${rgb.join(", ")})`;
+            currentCount.removeAttribute("data-level");
+        }
+    }
+
     if (activeExplorerPage === "pokemon-profile-explorer") {
+        updateNoResultsOverlay(analysisData.length === 0);
         updateCategoricalExplorer(pokemonData, activeExplorerPage);
         suppressSelectionEvents = false;
         return;
     }
-
-    const visualData = getFilteredPokemon();
-    const analysisData = getAnalysisPokemon(visualData);
-    updateStatSubsetSummaries(analysisData);
-    const globalCount = document.getElementById("global-selected-count");
-    if (globalCount) globalCount.textContent = `${analysisData.length.toLocaleString()} / ${pokemonData.length.toLocaleString()}`;
     const fractionLabel = document.getElementById("population-fraction");
     if (fractionLabel) {
         fractionLabel.textContent = `${analysisData.length.toLocaleString()} / ${pokemonData.length.toLocaleString()} Pokémon`;
@@ -2549,11 +2652,14 @@ function initializePokemonHoverForChart(chartId) {
         });
         const coordinate = document.createElement("p");
         const statDigits = isStandardizedView ? 2 : 0;
-        if (chartId === "single-dotplot-chart") {
+        if (["single-dotplot-chart","single-boxplot-chart","single-violin-chart"].includes(chartId)) {
             const stat = document.getElementById("single-variable-stat")?.value || "Stat";
             coordinate.textContent = stat + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(statDigits);
         } else if (chartId === "pairplot-chart" || chartId.startsWith("facet-chart-")) {
             coordinate.textContent = custom[0] + ": " + Number(custom[2]).toFixed(statDigits) + "\n" + custom[1] + ": " + Number(custom[3]).toFixed(statDigits);
+            coordinate.style.whiteSpace = "pre-line";
+        } else if (chartId === "three-variable-chart") {
+            coordinate.textContent = [0,2,4].map(index => custom[index] + ": " + custom[index+1]).join("\\n");
             coordinate.style.whiteSpace = "pre-line";
         } else if (chartId === "mixed-chart") {
             coordinate.textContent = (document.getElementById("mixed-y")?.value.replace("stat:", "") || "Stat") + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(statDigits);
@@ -2605,13 +2711,17 @@ function initializePokemonHoverForChart(chartId) {
 
 function resetFilters() {
 
-    ["pokemon-type-filter","type-count-filter","evolution-stage-filter","evolution-form-filter","legendary-filter","paradox-filter","ultra-beast-filter","number-of-forms-filter","regional-form-filter"].forEach(id=>{
+    ["pokemon-type-filter","type-count-filter","evolution-stage-filter","evolution-form-filter","legendary-filter","baby-filter","paradox-filter","ultra-beast-filter","number-of-forms-filter","regional-form-filter","region-filter","generation-filter","species-generation-filter","primal-filter"].forEach(id=>{
         const root=document.getElementById(id);
         root.querySelectorAll(".filter-chip").forEach(button => button.setAttribute("aria-pressed", "true"));
         syncFilterChipGroup(root);
     });
     syncPokemonTypeToggleButton();
+    pokemonTypeMatchMode = "OR";
+    updateTypeMatchModeButton();
     document.getElementById("color-by").value="type";
+    const threeVariableColorBy = document.getElementById("three-variable-color-by");
+    if (threeVariableColorBy) threeVariableColorBy.value = "type";
     scatterLayerMode = "points";
     [["points", "points-layer-button"], ["centroids", "centroids-layer-button"]]
         .forEach(([mode, id]) => {
@@ -2621,7 +2731,7 @@ function resetFilters() {
             button.setAttribute("aria-pressed", String(active));
         });
 
-    ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "mean_stats"].forEach(stat => {
+    ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].forEach(stat => {
         const minInput = document.getElementById("stat-" + stat + "-min");
         const maxInput = document.getElementById("stat-" + stat + "-max");
         if (!minInput || !maxInput) return;
@@ -2637,6 +2747,7 @@ function resetFilters() {
         fill.style.width = ((Number(maxInput.value) - Number(minInput.value)) / span * 100) + "%";
     });
 
+    ["height_m","weight_kg"].forEach(key=>{const low=document.getElementById("biology-"+key+"-min"),high=document.getElementById("biology-"+key+"-max");if(!low||!high)return;low.value=low.min;high.value=high.max;const fill=low.parentElement.querySelector(".dual-range-fill"),minLabel=low.parentElement.querySelector(".stat-min-label"),maxLabel=low.parentElement.querySelector(".stat-max-label");fill.style.left="0%";fill.style.width="100%";if(minLabel){minLabel.textContent=Number(low.min).toFixed(1)+(key==="height_m"?" m":" kg");minLabel.style.left="0%";}if(maxLabel){maxLabel.textContent=Number(high.max).toFixed(1)+(key==="height_m"?" m":" kg");maxLabel.style.left="100%";}});
     document.getElementById("search").value = "";
 
     document.getElementById("x-axis").value = "Attack";

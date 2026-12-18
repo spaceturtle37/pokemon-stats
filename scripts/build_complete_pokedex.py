@@ -504,6 +504,19 @@ def get_pokemon_image_url(pokemon):
     return next((url for url in candidates if url), None)
 
 
+def get_measurement_for_row(row, field, pokemon_cache):
+    """Read a variety measurement, falling back to its base species if needed."""
+    pokemon_id = row.get("pokemon_id")
+    record = pokemon_cache.get(pokemon_id) if pd.notna(pokemon_id) else None
+    if record is None:
+        base_name = str(row.get("name") or "").strip().split("  ", 1)[0]
+        record = pokemon_cache.get(to_species_key(base_name))
+        if record is None and base_name.casefold() == "minior":
+            record = pokemon_cache.get("minior-red")
+    value = record.get(field) if record else None
+    return value / 10 if value is not None else None
+
+
 def load_pokemon_cache():
     """Load cached Pokémon records, indexed by canonical PokéAPI name."""
 
@@ -719,6 +732,14 @@ def main():
             if pd.notna(pokemon_id)
             else None
         )
+    )
+
+    # PokéAPI stores height in decimeters and weight in hectograms.
+    complete["height_m"] = complete.apply(
+        lambda row: get_measurement_for_row(row, "height", pokemon_cache), axis=1
+    )
+    complete["weight_kg"] = complete.apply(
+        lambda row: get_measurement_for_row(row, "weight", pokemon_cache), axis=1
     )
 
     # Duplicate IDs are temporarily permitted for Burmy.

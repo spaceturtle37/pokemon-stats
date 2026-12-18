@@ -1724,7 +1724,12 @@ footer {
 /* Compact, color-coded global Pokémon type filters and per-stat ranges. */
 #pokemon-type-filter { display:grid; grid-template-columns:repeat(auto-fit,minmax(58px,1fr)); gap:6px; }
 #pokemon-type-filter .filter-chip { width:100%; padding:7px 4px; border-color:transparent; color:#101827; text-align:center; font-size:9px; font-weight:800; }
-#pokemon-type-filter .filter-chip[aria-pressed="false"] { background:#101a29 !important; border-color:#34475e !important; color:#718096 !important; opacity:.65; }
+#pokemon-type-filter .filter-chip[aria-pressed="false"] {
+    background:color-mix(in srgb, var(--pokemon-type-color) 20%, #101a29) !important;
+    border-color:color-mix(in srgb, var(--pokemon-type-color) 42%, #34475e) !important;
+    color:color-mix(in srgb, var(--pokemon-type-color) 58%, #dce6f2) !important;
+    opacity:1;
+}
 #pokemon-type-filter .filter-chip:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
 .stats-range-filters { display:flex; flex-direction:column; gap:11px; }
 .stat-range-row { padding:8px 9px; border:1px solid #263b52; border-radius:8px; background:rgba(8,18,31,.34); }
@@ -2704,4 +2709,155 @@ footer {
     .single-profile-identity {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+
+/* On phones and other narrow viewports, hide the global filter rail so the
+   analysis workspace can use the full available width. */
+@media (max-width: 800px) {
+    .stat-lab-layout {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 0 !important;
+    }
+    .stat-lab-layout > .control-panel,
+    .stat-lab-layout > .filter-resize-handle {
+        display: none !important;
+    }
+    .stat-lab-layout > .analysis-content {
+        grid-column: 1 !important;
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+
+/* Keep the full Pokédex total green while the filtered count communicates
+   how much of the dataset remains selected. */
+.global-selected-current { transition: color .2s ease; }
+.global-selected-total { color: #4ade80; }
+.global-selected-divider { color: #8fa2b8; }
+
+
+/* Profile metric selector: show the selected pair of charts at full workspace width. */
+#single-pokemon-explorer .profile-chart-grid, #pokemon-profile-explorer .profile-chart-grid { display:grid; grid-template-columns:minmax(0,1fr); }
+#single-pokemon-explorer .profile-chart-grid > article[data-profile-mode="pca"], #pokemon-profile-explorer .profile-chart-grid > article[data-profile-mode="pca"] { display:none; }
+#pairplot .pairplot-controls { grid-template-columns:repeat(4,minmax(145px,1fr)); }
+@media(max-width:1000px){#pairplot .pairplot-controls{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){#pairplot .pairplot-controls{grid-template-columns:minmax(0,1fr);}}
+
+
+/* Shared visual system: categorical and mixed tabs define the default surfaces. */
+:root { --lab-panel-background: linear-gradient(145deg, #152338, #111d2d); --lab-control-background: #0e1928; --lab-panel-border: var(--line); }
+.control-panel, .chart-panel, .categorical-controls, .categorical-chart-panel, .single-variable-controls, .advanced-plot-controls, .scatter-axis-controls, .facet-panel, .profile-identity, .single-profile-information, .single-pokedex-details, .evolution-chain-section { background: var(--lab-panel-background); border-color: var(--lab-panel-border); }
+.control-group select, .categorical-controls select, .single-variable-controls select, .advanced-plot-controls select, .scatter-axis-controls select { background: var(--lab-control-background); border-color: #34475e; color: var(--text); }
+.categorical-chart-panel, .chart-panel { border: 1px solid var(--lab-panel-border); }
+
+
+/* Selected profile view compares Base Stats and PCA side by side. */
+#single-pokemon-explorer .profile-chart-grid, #pokemon-profile-explorer .profile-chart-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#single-pokemon-explorer .profile-chart-grid > article[data-profile-view="bar"], #pokemon-profile-explorer .profile-chart-grid > article[data-profile-view="bar"] { display:none; }
+@media(max-width:620px){#single-pokemon-explorer .profile-chart-grid, #pokemon-profile-explorer .profile-chart-grid { grid-template-columns:minmax(0,1fr); }}
+.single-variable-charts .categorical-chart-panel:nth-child(5) { grid-area: box; }
+.single-variable-charts .categorical-chart-panel:nth-child(6) { grid-area: violin; }
+.single-variable-charts { grid-template-areas:"dot pp" "hist qq" "box violin"; }
+@media(max-width:1050px){.single-variable-charts{grid-template-areas:"dot" "pp" "hist" "qq" "box" "violin";}}
+
+
+/* Remove inherited sizing and grid constraints from every single-quantitative plot. */
+#single-variable-explorer .single-variable-charts{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;width:100%!important;max-width:none!important;min-width:0!important;}
+#single-variable-explorer .single-variable-chart-panel,#single-variable-explorer .single-variable-chart-panel[data-single-plot]{grid-area:auto!important;grid-column:1!important;display:none;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;justify-self:stretch!important;box-sizing:border-box!important;}
+#single-variable-explorer .single-variable-chart-panel .categorical-chart,#single-variable-explorer #single-boxplot-chart,#single-variable-explorer #single-violin-chart,#single-variable-explorer #single-qq-chart,#single-variable-explorer #single-pp-chart{display:block;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;}
+#single-variable-explorer .single-variable-chart-panel[data-single-plot=boxplot] .categorical-chart,#single-variable-explorer .single-variable-chart-panel[data-single-plot=violin] .categorical-chart{height:560px!important;}
+.cross-group-control{display:none;}#pairplot-chart{width:100%;min-width:0;}
+
+
+/* Uniform navigation tiles and updated Poké Ball brand. */
+.brand { gap: 10px; }
+.brand-icon {
+    display: block;
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.brand strong { line-height: 1.12; }
+.topbar nav { align-items: stretch; }
+.topbar nav a.nav-tab {
+    box-sizing: border-box;
+    flex: 0 0 112px;
+    width: 112px;
+    height: 76px;
+    min-height: 76px;
+    padding: 6px 7px;
+    overflow: hidden;
+    white-space: normal;
+    line-height: 1.12;
+}
+.topbar nav a.nav-tab .nav-tab-title,
+.topbar nav a.nav-tab > span:first-child { max-width: 100%; }
+.topbar nav a.nav-tab-profile { justify-content: space-between; }
+@media (max-width: 1050px) {
+    .topbar nav a.nav-tab { flex-basis: 104px; width: 104px; }
+}
+@media (max-width: 800px) {
+    .topbar nav { align-items: center; }
+    .topbar nav a.nav-tab { flex-basis: 104px; width: 104px; height: 76px; min-height: 76px; }
+}
+
+/* Type-filter actions stay together beside the group heading. */
+.filter-type-actions { display:flex; align-items:center; gap:6px; }
+.filter-mode-button { min-width:34px; text-align:center; color:var(--cyan); border-color:rgba(101,214,209,.55); }
+.filter-mode-button[aria-pressed="true"] { background:rgba(101,214,209,.2); color:#f1f5fb; }
+
+/* Three-dimensional scatter controls and scene. */
+.three-dimensional-controls {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin:0 0 14px;
+}
+.three-dimensional-controls[hidden] { display:none !important; }
+.three-dimensional-chart { width:100%; min-height:650px; height:650px; }
+@media (max-width:700px) {
+    .three-dimensional-controls { grid-template-columns:minmax(0,1fr); }
+    .three-dimensional-chart { min-height:520px; height:520px; }
+}
+
+
+/* Unified three-variable analysis workspace. */
+.three-variable-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 14px; }
+.three-variable-controls select { min-width:0; }
+#three-variable-chart { width:100%; min-height:650px; height:650px; }
+#facet-grid-panels { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+@media(max-width:850px){.three-variable-controls{grid-template-columns:repeat(2,minmax(0,1fr));}#facet-grid-panels{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:600px){.three-variable-controls{grid-template-columns:minmax(0,1fr);}#three-variable-chart{height:520px;min-height:520px;}}
+
+
+/* Six Global Filter categories: three columns across two rows. */
+.filter-tab-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Keep each 10-option generation/region filter in exactly two rows of five.
+   The ID selectors override the generic option-count grid used by other filters. */
+#generation-filter,
+#species-generation-filter,
+#region-filter {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: stretch;
+    gap: 5px;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+}
+#generation-filter .filter-chip,
+#species-generation-filter .filter-chip,
+#region-filter .filter-chip {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 2px;
+    font-size: 9px;
+    text-align: center;
+    white-space: nowrap;
 }
