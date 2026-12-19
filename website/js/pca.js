@@ -66,30 +66,35 @@ function renderPcaFeatureGrid(subsetPopulation, fullPopulation = null) {
     }));
 }
 
-function renderPcaPopulationComparison(elementId, subsetPopulation, fullPopulation) {
+function renderPcaPopulationComparison(elementId, subsetPopulation, fullPopulation = null) {
     const subset = subsetPopulation.model.explainedVariance.slice(0, 6).map(value => value * 100);
-    const full = fullPopulation.model.explainedVariance.slice(0, 6).map(value => value * 100);
+    const full = fullPopulation?.model.explainedVariance.slice(0, 6).map(value => value * 100) || [];
     const labels = subset.map((_, index) => "PC" + (index + 1));
     const cumulative = values => values.reduce((result, value, index) => {
-        result.push((result[index - 1] || 0) + value);
-        return result;
+        result.push((result[index - 1] || 0) + value); return result;
     }, []);
     const traces = [
-        { type: "bar", name: "Current subset · Individual", x: labels, y: subset, offsetgroup: "subset",
+        { type: "bar", name: "Current Subset · Individual", x: labels, y: subset, offsetgroup: "subset",
           marker: { color: "#65d6d1" }, text: subset.map(value => value.toFixed(1) + "%"),
           textposition: "inside", insidetextanchor: "middle",
           hovertemplate: "%{x}<br>Subset: %{y:.2f}%<extra></extra>" },
-        { type: "bar", name: "Full Pokédex · Individual", x: labels, y: full, offsetgroup: "full",
-          marker: { color: "#8b79c6" }, text: full.map(value => value.toFixed(1) + "%"),
-          textposition: "inside", insidetextanchor: "middle",
-          hovertemplate: "%{x}<br>Full Pokédex: %{y:.2f}%<extra></extra>" },
         { type: "scatter", mode: "lines+markers", name: "Subset · Cumulative", x: labels, y: cumulative(subset), yaxis: "y2",
           line: { color: "#f5d66f", width: 2.5 }, marker: { size: 7 },
-          hovertemplate: "%{x}<br>Subset cumulative: %{y:.2f}%<extra></extra>" },
-        { type: "scatter", mode: "lines+markers", name: "Full · Cumulative", x: labels, y: cumulative(full), yaxis: "y2",
-          line: { color: "#f28062", width: 2.5, dash: "dash" }, marker: { size: 7 },
-          hovertemplate: "%{x}<br>Full cumulative: %{y:.2f}%<extra></extra>" }
+          hovertemplate: "%{x}<br>Subset cumulative: %{y:.2f}%<extra></extra>" }
     ];
+    if (fullPopulation) {
+        traces.splice(1, 0, {
+            type: "bar", name: "Full Pokédex · Individual", x: labels, y: full, offsetgroup: "full",
+            marker: { color: "#8b79c6" }, text: full.map(value => value.toFixed(1) + "%"),
+            textposition: "inside", insidetextanchor: "middle",
+            hovertemplate: "%{x}<br>Full Pokédex: %{y:.2f}%<extra></extra>"
+        });
+        traces.push({
+            type: "scatter", mode: "lines+markers", name: "Full · Cumulative", x: labels, y: cumulative(full), yaxis: "y2",
+            line: { color: "#f28062", width: 2.5, dash: "dash" }, marker: { size: 7 },
+            hovertemplate: "%{x}<br>Full cumulative: %{y:.2f}%<extra></extra>"
+        });
+    }
     const element = document.getElementById(elementId);
     if (!element) return Promise.resolve();
     return Plotly.react(element, traces, pcaLayout({
@@ -303,14 +308,12 @@ function renderPcaPopulationRadar(subsetPopulation, fullPopulation = null) {
 
 function updatePcaExplorer(data) {
     const visualization = document.getElementById("pca-visualization")?.value || "variance";
+    const includeFull = (document.getElementById("pca-comparison-mode")?.value || "both") === "both";
     const population = document.getElementById("pca-population");
-    if (population) population.textContent = data.length.toLocaleString() + " / " + pokemonData.length.toLocaleString() + " Pokémon";
+    if (population) population.textContent = data.length.toLocaleString() + " Pokémon in current subset";
     const panelIds = {
-        variance: "pca-variance-panel",
-        loadings: "pca-loadings-panel",
-        features: "pca-features-panel",
-        radar: "pca-radar-panel",
-        similarity: "pca-similarity-panel"
+        variance: "pca-variance-panel", loadings: "pca-loadings-panel",
+        features: "pca-features-panel", radar: "pca-radar-panel", similarity: "pca-similarity-panel"
     };
     Object.values(panelIds).forEach(id => {
         const panel = document.getElementById(id);
@@ -322,29 +325,29 @@ function updatePcaExplorer(data) {
     document.getElementById("pca-empty-message").hidden = !empty;
     Object.values(panelIds).forEach(id => {
         const panel = document.getElementById(id);
-        if (panel) {
-            panel.style.opacity = empty ? "0.25" : "1";
-            panel.style.pointerEvents = empty ? "none" : "";
-        }
+        if (panel) { panel.style.opacity = empty ? "0.25" : "1"; panel.style.pointerEvents = empty ? "none" : ""; }
     });
     if (empty) return;
-
     const subsetModel = pcaModelForPopulation(data);
     if (!subsetModel) return;
-
-    if (visualization === "variance" || visualization === "radar" || visualization === "similarity") {
-        const fullModel = pcaModelForPopulation(pokemonData);
-        if (!fullModel) return;
-        if (visualization === "variance") {
-            renderPcaPopulationComparison("pca-variance-chart", subsetModel, fullModel);
-        } else if (visualization === "radar") {
-            renderPcaPopulationRadar(subsetModel, fullModel);
-        } else {
-            renderPcaCongruence(subsetModel, fullModel);
-        }
+    const fullModel = includeFull ? pcaModelForPopulation(pokemonData) : null;
+    if (visualization === "variance") {
+        renderPcaPopulationComparison("pca-variance-chart", subsetModel, fullModel);
     } else if (visualization === "loadings") {
-        renderPcaLoadingsChart("pca-loadings-chart", subsetModel);
+        renderPcaLoadingsChart("pca-loadings-chart", subsetModel, fullModel);
     } else if (visualization === "features") {
-        renderPcaFeatureGrid(subsetModel);
+        renderPcaFeatureGrid(subsetModel, fullModel);
+    } else if (visualization === "radar") {
+        renderPcaPopulationRadar(subsetModel, fullModel);
+    } else if (visualization === "similarity") {
+        if (fullModel) {
+            renderPcaCongruence(subsetModel, fullModel);
+        } else {
+            Plotly.react("pca-congruence-chart", [], pcaLayout({
+                height: 420,
+                annotations: [{ text: "Select “Include Full Pokédex” to compare component directions.", x: 0.5, y: 0.5, xref: "paper", yref: "paper", showarrow: false, font: { color: "#cbd5e1", size: 14 } }],
+                xaxis: { visible: false }, yaxis: { visible: false }
+            }), PCA_CHART_CONFIG);
+        }
     }
 }
