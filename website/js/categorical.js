@@ -882,8 +882,100 @@ function renderThreeVariablesExplorer(data) {
     renderThreeDimensionalExplorer(data);
 }
 
+
+function renderThreeDimensionalPcaExplorer(data, dimensions) {
+    const chart = document.getElementById("three-variable-chart");
+    if (!chart || !window.Plotly || data.length < 2) return;
+    const selectedKeys = ["three-d-x", "three-d-y", "three-d-z"].map(id => document.getElementById(id)?.value || "");
+    if (dimensions === 3 && selectedKeys.some(key => !key.startsWith("stat:"))) {
+        return Plotly.react(chart, [], {
+            paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,.25)", height: 650,
+            annotations: [{ text: "The 3×3 subsystem PCA requires three quantitative variables. Select a numerical statistic for X, Y, and Z.", showarrow: false, x: .5, y: .5, xref: "paper", yref: "paper", font: { color: "#c5d0de", size: 14 } }]
+        }, { responsive: true, displaylogo: false });
+    }
+    const statistics = calculateStandardization(data);
+    let eigenpairs, explained, scores, modelLabel;
+    if (dimensions === 3) {
+        const fields = selectedKeys.map(key => key.slice(5));
+        const rows = data.map(pokemon => fields.map(stat => getStandardizedValue(pokemon, stat, statistics)));
+        const means = fields.map((_, index) => rows.reduce((sum, row) => sum + row[index], 0) / rows.length);
+        const covariance = Array.from({ length: 3 }, (_, i) => Array.from({ length: 3 }, (_, j) =>
+            rows.reduce((sum, row) => sum + (row[i] - means[i]) * (row[j] - means[j]), 0) / (rows.length - 1)
+        ));
+        eigenpairs = jacobiEigenDecomposition(covariance).slice(0, 3);
+        const total = eigenpairs.reduce((sum, pair) => sum + Math.max(0, pair.value), 0);
+        explained = eigenpairs.map(pair => total > 0 ? Math.max(0, pair.value) / total : 0);
+        scores = rows.map(row => eigenpairs.map(pair =>
+            row.reduce((sum, value, index) => sum + (value - means[index]) * pair.vector[index], 0)
+        ));
+        modelLabel = "PCA fitted to selected 3-stat subsystem";
+    } else {
+        const model = calculateGlobalPCA(data, statistics);
+        if (!model || model.eigenpairs.length < 3) return;
+        eigenpairs = model.eigenpairs.slice(0, 3);
+        explained = model.explainedVariance.slice(0, 3);
+        scores = data.map(pokemon => {
+            const row = PCA_FEATURES.map(stat =>
+                getStandardizedValue(pokemon, stat, statistics) - (model.coordinateMeans[stat] || 0)
+            );
+            return eigenpairs.map(pair => row.reduce((sum, value, index) => sum + value * pair.vector[index], 0));
+        });
+        modelLabel = "PCA fitted to all six base stats";
+    }
+    const colorMode = document.getElementById("three-variable-color-by")?.value || "type";
+    const primary = document.getElementById("type-filter")?.value || "all";
+    const secondary = document.getElementById("secondary-type-filter")?.value || "all";
+    const quantitative = isQuantitativeColorMode(colorMode);
+    const colorMap = quantitative ? null : getCategoryColorMap(colorMode, primary, secondary);
+    const colorScale = quantitative ? getQuantitativeColorScale(colorMode) : null;
+    renderExplorerColorLegend("three-variable-color-legend", data, colorMode, primary, secondary);
+    const customdata = data.map((pokemon, index) => [
+        "PC1", scores[index][0], "PC2", scores[index][1], "PC3", scores[index][2],
+        pokemon.type_1, pokemon.type_2, pokemon.total, pokemon.hp, pokemon.attack, pokemon.defense,
+        pokemon.sp_atk, pokemon.sp_def, pokemon.speed,
+        pokemon.image_url || (pokemon.image_file_path ? "../" + pokemon.image_file_path : ""),
+        pokemon.pokedex_number, pokemonRowIds?.get?.(pokemon) ?? -1
+    ]);
+    const marker = { size: 4, opacity: .82, line: { color: "#0c1422", width: .35 } };
+    if (quantitative) {
+        marker.color = data.map(pokemon => getQuantitativeColorValue(pokemon, colorMode));
+        marker.cmin = colorScale.min; marker.cmax = colorScale.max;
+        marker.colorscale = CONTINUOUS_COLOR_SCALE; marker.showscale = true;
+        marker.colorbar = quantitativeColorbar(colorMode);
+    } else {
+        marker.color = data.map(pokemon => getCategoryColor(getColorCategory(pokemon, colorMode, primary, secondary), colorMode, colorMap));
+    }
+    const trace = {
+        type: "scatter3d", mode: "markers", name: "Pokémon",
+        x: scores.map(row => row[0]), y: scores.map(row => row[1]), z: scores.map(row => row[2]),
+        text: data.map(pokemon => pokemon.name || "Pokémon"), customdata, marker,
+        hovertemplate: "<b>%{text}</b><br>PC1: %{x:.3f}<br>PC2: %{y:.3f}<br>PC3: %{z:.3f}<extra></extra>"
+    };
+    const axes = [0, 1, 2].map(index => ({
+        title: "PC" + (index + 1) + " · " + (explained[index] * 100).toFixed(1) + "%",
+        backgroundcolor: "rgba(8,18,31,.2)", gridcolor: "#34475e",
+        zerolinecolor: "#52647a", color: "#c5d0de", showbackground: true
+    }));
+    const title = document.querySelector("#three-variable-chart-title h3");
+    const population = document.getElementById("three-variable-population");
+    const caption = document.getElementById("three-variable-caption");
+    if (title) title.textContent = dimensions + "×" + dimensions + " PCA Projection";
+    if (population) population.textContent = data.length.toLocaleString() + " Pokémon";
+    if (caption) caption.textContent = modelLabel + ". The three displayed coordinates are PC1, PC2, and PC3; PCA is fit to standardized variables.";
+    return Plotly.react(chart, [trace], {
+        paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,.25)",
+        font: { family: "Manrope,sans-serif", color: "#c5d0de", size: 10 },
+        margin: { l: 0, r: 0, t: 30, b: 0 }, height: 650, showlegend: false,
+        scene: { xaxis: axes[0], yaxis: axes[1], zaxis: axes[2], bgcolor: "rgba(8,18,31,.25)", camera: { eye: { x: 1.55, y: 1.55, z: 1.2 } } },
+        hoverlabel: { bgcolor: "#152338", bordercolor: "#65d6d1", font: { color: "#f1f5fb" } }
+    }, { responsive: true, displaylogo: false }).then(() => initializePokemonHoverForChart("three-variable-chart"));
+}
+
 function renderThreeDimensionalExplorer(data) {
     const chart=document.getElementById("three-variable-chart");if(!chart||!window.Plotly||!data)return;
+    const mode = document.getElementById("three-variable-visualization")?.value || "3d";
+    if (mode === "pca-3x3") return renderThreeDimensionalPcaExplorer(data, 3);
+    if (mode === "pca-6x6") return renderThreeDimensionalPcaExplorer(data, 6);
     const keys=["three-d-x","three-d-y","three-d-z"].map(id=>document.getElementById(id)?.value||"");
     const primary=document.getElementById("type-filter")?.value||"all",secondary=document.getElementById("secondary-type-filter")?.value||"all";
     const axes=keys.map(key=>{
