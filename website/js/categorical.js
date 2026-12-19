@@ -1579,14 +1579,18 @@ function configureThreeVariableAxes(mode) {
         const label = document.getElementById(id);
         if (label) label.textContent = axisLabels[index];
     });
-    const configs = mode === "facet"
+    const configs = mode === "pca-3x3"
+        ? [["quantitative"], ["quantitative"], ["quantitative"]]
+        : mode === "facet"
         ? [["quantitative"], ["quantitative"], ["categorical"]]
         : mode === "one-quant-two-cat"
             ? [["categorical"], ["categorical"], ["quantitative"]]
             : mode === "three-cat"
                 ? [["categorical"], ["categorical"], ["categorical"]]
                 : [["quantitative", "categorical"], ["quantitative", "categorical"], ["quantitative", "categorical"]];
-    const defaults = mode === "facet"
+    const defaults = mode === "pca-3x3"
+        ? ["stat:Attack", "stat:Defense", "stat:Speed"]
+        : mode === "facet"
         ? ["stat:Attack", "stat:Defense", "category:stage"]
         : mode === "one-quant-two-cat"
             ? ["category:type_1", "category:stage", "stat:Total Stats"]
