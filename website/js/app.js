@@ -2473,7 +2473,7 @@ function updateChart() {
                 return;
             }
             const scatter=document.getElementById("raw-scatter");
-            const scatterSize = quantitativeMode === "marginal" ? 2040 : 680;
+            const scatterSize = quantitativeMode === "marginal" ? 1020 : 680;
             const container=scatter?.closest(".scatter-container");
             if(container) {
                 container.style.display="block";
