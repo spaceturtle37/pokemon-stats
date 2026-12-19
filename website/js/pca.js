@@ -43,6 +43,10 @@ function pcaVarianceTraces(model, prefix = "") {
             x: labels,
             y: explained.map(value => value * 100),
             marker: { color: explained.map((_, i) => (palettes.pca || {})["PC" + (i + 1)] || "#65d6d1") },
+            text: explained.map(value => (value * 100).toFixed(1) + "%"),
+            textposition: "inside",
+            insidetextanchor: "middle",
+            textfont: { color: "#f8fafc", size: 10 },
             hovertemplate: "%{x}<br>Explained: %{y:.2f}%<extra></extra>"
         },
         {
@@ -93,40 +97,6 @@ function renderPcaLoadingsChart(elementId, model) {
         xaxis: { side: "bottom", automargin: true, gridcolor: "rgba(0,0,0,0)" },
         yaxis: { autorange: "reversed", automargin: true, gridcolor: "rgba(0,0,0,0)" }
     }), PCA_CHART_CONFIG);
-}
-
-function renderPcaEquations(model) {
-    const host = document.getElementById("pca-equations-table");
-    host.replaceChildren();
-    const table = document.createElement("table");
-    table.className = "pca-equation-table";
-    const thead = document.createElement("thead");
-    const header = document.createElement("tr");
-    ["Component", "Explained variance", "Linear combination of standardized stats"].forEach(label => {
-        const th = document.createElement("th");
-        th.textContent = label;
-        header.appendChild(th);
-    });
-    thead.appendChild(header);
-    const tbody = document.createElement("tbody");
-    model.model.eigenpairs.slice(0, 6).forEach((pair, index) => {
-        const row = document.createElement("tr");
-        const pc = document.createElement("td");
-        pc.textContent = "PC" + (index + 1);
-        const variance = document.createElement("td");
-        variance.textContent = (model.model.explainedVariance[index] * 100).toFixed(2) + "%";
-        const formula = document.createElement("td");
-        formula.className = "pca-equation-formula";
-        formula.textContent = pair.vector.map((coefficient, featureIndex) => {
-            const sign = coefficient < 0 ? " − " : " + ";
-            const term = Math.abs(coefficient).toFixed(3) + " z(" + pcaFeatureLabel(PCA_FEATURES[featureIndex]) + ")";
-            return featureIndex === 0 ? (coefficient < 0 ? "−" : "") + term : sign + term;
-        }).join("");
-        row.append(pc, variance, formula);
-        tbody.appendChild(row);
-    });
-    table.append(thead, tbody);
-    host.appendChild(table);
 }
 
 function renderPcaCongruence(subsetModel, fullModel) {
@@ -222,7 +192,7 @@ function updatePcaExplorer(data) {
     const panelIds = {
         variance: "pca-variance-panel",
         loadings: "pca-loadings-panel",
-        equations: "pca-equations-panel",
+        features: "pca-features-panel",
         "subset-full": "pca-subset-full-panel",
         projection: "pca-projection-panel"
     };
@@ -245,13 +215,12 @@ function updatePcaExplorer(data) {
         renderPcaVarianceChart("pca-variance-chart", subsetModel.model);
     } else if (visualization === "loadings") {
         renderPcaLoadingsChart("pca-loadings-chart", subsetModel);
-    } else if (visualization === "equations") {
-        renderPcaEquations(subsetModel);
+    } else if (visualization === "features") {
+        renderPcaFeatureGrid(subsetModel);
     } else if (visualization === "subset-full") {
         const fullModel = pcaModelForPopulation(pokemonData);
         if (!fullModel) return;
-        renderPcaVarianceChart("pca-subset-variance-chart", subsetModel.model, true);
-        renderPcaVarianceChart("pca-full-variance-chart", fullModel.model, true);
+        renderPcaPopulationComparison("pca-population-comparison-chart", subsetModel, fullModel);
         renderPcaCongruence(subsetModel, fullModel);
     } else if (visualization === "projection") {
         const statX = document.getElementById("pca-projection-x").value;
