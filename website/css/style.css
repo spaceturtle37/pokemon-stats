@@ -2922,3 +2922,12 @@ footer {
         min-height:600px;
     }
 }
+
+#quantitative-marginal-view.marginal-chart {
+    grid-template-rows:90px 30px 680px;
+}
+@media(max-width:900px) {
+    #quantitative-marginal-view.marginal-chart {
+        grid-template-rows:90px 30px 600px;
+    }
+}
