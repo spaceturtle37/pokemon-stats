@@ -272,7 +272,7 @@ function renderPcaProjection(elementId, data, scores, title, explained) {
 
 function renderPcaPopulationRadar(subsetPopulation, fullPopulation = null) {
     const labels = PCA_FEATURES.map(pcaFeatureLabel), theta = [...labels, labels[0]];
-    const traces = [], polarLayout = {};
+    const traces = [], polarLayout = {}, annotations = [];
     for (let index = 0; index < 6; index++) {
         const polarId = index === 0 ? "polar" : "polar" + (index + 1);
         const domain = { x: [(index % 3) / 3 + 0.025, (index % 3 + 1) / 3 - 0.025], y: [index < 3 ? 0.53 : 0.03, index < 3 ? 0.97 : 0.47] };
@@ -295,13 +295,20 @@ function renderPcaPopulationRadar(subsetPopulation, fullPopulation = null) {
         polarLayout[polarId] = {
             domain, bgcolor: "rgba(8,18,31,.18)",
             radialaxis: { visible: true, range: [-1, 1], tickvals: [-1, -0.5, 0, 0.5, 1], gridcolor: "#34475e", tickfont: { size: 7 } },
-            angularaxis: { gridcolor: "#34475e", tickfont: { color: "#f1f5fb", size: 8 }, rotation: 90, direction: "clockwise" },
-            title: { text: "PC" + (index + 1), font: { size: 12, color: "#e2e8f0" } }
+            angularaxis: { gridcolor: "#34475e", tickfont: { color: "#f1f5fb", size: 8 }, rotation: 90, direction: "clockwise" }
         };
+        annotations.push({
+            text: "PC" + (index + 1),
+            x: (domain.x[0] + domain.x[1]) / 2,
+            y: domain.y[1] + 0.015,
+            xref: "paper", yref: "paper", showarrow: false,
+            font: { size: 12, color: "#e2e8f0" }
+        });
     }
     return Plotly.react("pca-population-radar-chart", traces, pcaLayout({
         height: 760, margin: { l: 30, r: 30, t: 45, b: 35 },
         legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.03, font: { size: 10 } },
+        annotations,
         ...polarLayout
     }), PCA_CHART_CONFIG);
 }
