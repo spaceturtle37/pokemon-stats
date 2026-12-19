@@ -1658,21 +1658,25 @@ function initializeAdvancedPlotSections() {
 function configureThreeVariableAxes(mode) {
     const quantitative = Object.keys(QUANTITATIVE_STATS).map(name => ["stat:" + name, categoricalStatLabel(name)]);
     const categorical = Object.entries(CATEGORICAL_FIELDS).map(([key, field]) => ["category:" + key, field.label]);
+    const facetMode = mode === "facet";
     ["three-d-x-label", "three-d-y-label", "three-d-z-label"].forEach((id, index) => {
         const label = document.getElementById(id);
-        if (label) label.textContent = ["X Variable", "Y Variable", "Z Variable"][index];
+        if (label) label.textContent = facetMode && index === 2 ? "Facet By" : ["X Variable", "Y Variable", "Z Variable"][index];
     });
     ["three-d-x", "three-d-y", "three-d-z"].forEach((id, index) => {
         const select = document.getElementById(id);
         if (!select) return;
         const previous = select.value;
         select.replaceChildren();
-        [["Quantitative", quantitative], ["Categorical", categorical]].forEach(([groupLabel, entries]) => {
+        const groups = facetMode
+            ? (index < 2 ? [["Quantitative", quantitative]] : [["Categorical", categorical]])
+            : [["Quantitative", quantitative], ["Categorical", categorical]];
+        groups.forEach(([groupLabel, entries]) => {
             const group = document.createElement("optgroup"); group.label = groupLabel;
             entries.forEach(([value, label]) => group.appendChild(new Option(label, value)));
             select.appendChild(group);
         });
-        const defaults = ["stat:Attack", "stat:Defense", "stat:Speed"];
+        const defaults = facetMode ? ["stat:Attack", "stat:Defense", "category:stage"] : ["stat:Attack", "stat:Defense", "stat:Speed"];
         select.value = [...select.options].some(option => option.value === previous) ? previous : defaults[index];
     });
 }
