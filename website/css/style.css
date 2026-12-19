@@ -492,6 +492,8 @@ body {
     gap: 10px;
 }
 
+#scatter-layer-control[hidden] { display: none !important; }
+
 .view-toggle {
     display: inline-flex;
     padding: 3px;
