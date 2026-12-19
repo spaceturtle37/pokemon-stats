@@ -503,6 +503,8 @@ function renderSingleCategoricalExplorer(data) {
         const cumulative=categoryCounts.map((value,index)=>100*categoryCounts.slice(0,index+1).reduce((sum,count)=>sum+count,0)/total);
         trace={type:"bar",x:categories,y:categoryCounts,
             marker:{color:colors,line:{color:"#0c1422",width:1}},
+            text:categoryCounts.map(String),textposition:"inside",insidetextanchor:"middle",
+            textfont:{color:"#f8fafc",size:10},
             customdata:categories.map((category,index)=>[category,categoryCounts[index]]),hoverinfo:"none"};
         extraTraces=[{type:"scatter",mode:"lines+markers",x:categories,y:cumulative,yaxis:"y2",
             line:{color:"#f5d66f",width:3},marker:{size:7},customdata:categories.map((category,index)=>[category,categoryCounts[index]]),name:"Cumulative %",hovertemplate:"%{x}<br>Cumulative: %{y:.1f}%<extra></extra>"}];
@@ -511,10 +513,14 @@ function renderSingleCategoricalExplorer(data) {
             marker:{colors,line:{color:"#0c1422",width:1}},customdata,textinfo:"label+percent",textposition:"inside",hoverinfo:"none"};
     }else if(visualization==="horizontal"){
         trace={type:"bar",orientation:"h",y:categories,x:categoryCounts,
-            marker:{color:colors,line:{color:"#0c1422",width:1}},customdata,hoverinfo:"none"};
+            marker:{color:colors,line:{color:"#0c1422",width:1}},
+            text:categoryCounts.map(String),textposition:"inside",insidetextanchor:"middle",
+            textfont:{color:"#f8fafc",size:10},customdata,hoverinfo:"none"};
     }else{
         trace={type:"bar",x:categories,y:categoryCounts,
-            marker:{color:colors,line:{color:"#0c1422",width:1}},customdata,hoverinfo:"none"};
+            marker:{color:colors,line:{color:"#0c1422",width:1}},
+            text:categoryCounts.map(String),textposition:"inside",insidetextanchor:"middle",
+            textfont:{color:"#f8fafc",size:10},customdata,hoverinfo:"none"};
     }
     const visualizationLabel = ({donut:"Donut chart",horizontal:"Horizontal bar chart",bar:"Vertical bar chart",lollipop:"Lollipop chart",pareto:"Pareto chart",treemap:"Treemap"})[visualization] || "Category chart";
     document.getElementById("single-categorical-title").textContent = "Pokémon by " + label + " · " + visualizationLabel;
@@ -700,23 +706,38 @@ function renderSingleVariableExplorer(data) {
         if(isQuantitativeColorMode(colorMode)) Object.assign(marker,{cmin:singleColorScale.min,cmax:singleColorScale.max,colorscale:CONTINUOUS_COLOR_SCALE,showscale:true,colorbar:quantitativeColorbar(colorMode)});
         return marker;
     };
-    const boxPromise=Plotly.react(document.getElementById("single-boxplot-chart"),[{
-        type:"box",name:statLabel,orientation:"h",x:values,y:values.map(()=>"Pokémon"),
-        text:pointNames,customdata:individualHoverData,boxpoints:"all",jitter:0.32,pointpos:0,
-        marker:singleMarker(5),line:{color:"#65d6d1"},
-        fillcolor:"rgba(101,214,209,0.22)",hovertemplate:"<extra></extra>"
-    }],{...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",zeroline:false},
-        yaxis:{title:"",showticklabels:false,showgrid:false},showlegend:false,hovermode:"closest"},config)
+    const pointJitter = observations.map((_, index) =>
+        ((index * 0.61803398875) % 1 - 0.5) * 0.42
+    );
+    const individualPointTrace = (size) => ({
+        type:"scatter",mode:"markers",name:"Individual Pokémon",
+        x:values,y:pointJitter,
+        text:pointNames,customdata:individualHoverData,
+        marker:singleMarker(size),hoverinfo:"none",showlegend:false
+    });
+    const boxPromise=Plotly.react(document.getElementById("single-boxplot-chart"),[
+        {
+            type:"box",name:statLabel,orientation:"h",x:values,y:values.map(() => 0),
+            boxpoints:false,marker:{opacity:0},line:{color:"#65d6d1"},
+            fillcolor:"rgba(101,214,209,0.22)",hoverinfo:"skip",showlegend:false
+        },
+        individualPointTrace(6)
+    ],{...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",zeroline:false},
+        yaxis:{title:"",range:[-0.5,0.5],showticklabels:false,showgrid:false,zeroline:false},
+        showlegend:false,hovermode:"closest"},config)
         .then(()=>initializePokemonHoverForChart("single-boxplot-chart"));
-    const violinPromise=Plotly.react(document.getElementById("single-violin-chart"),[{
-        type:"violin",name:statLabel,orientation:"h",x:values,y:values.map(()=>"Pokémon"),
-        text:pointNames,customdata:individualHoverData,points:"all",hoveron:"points+kde",jitter:0.28,pointpos:0,
-        box:{visible:true},meanline:{visible:true},
-        marker:singleMarker(4),line:{color:"#65d6d1"},
-        fillcolor:"rgba(101,214,209,0.25)",hovertemplate:"<extra></extra>"
-    }],{...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",zeroline:false,
+    const violinPromise=Plotly.react(document.getElementById("single-violin-chart"),[
+        {
+            type:"violin",name:statLabel,orientation:"h",x:values,y:values.map(() => 0),
+            points:false,box:{visible:true},meanline:{visible:true},
+            marker:{opacity:0},line:{color:"#65d6d1"},
+            fillcolor:"rgba(101,214,209,0.25)",hoverinfo:"skip",showlegend:false
+        },
+        individualPointTrace(5)
+    ],{...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",zeroline:false,
             showspikes:true,spikemode:"across",spikesnap:"data",spikethickness:1,spikecolor:"#f5d66f"},
-        yaxis:{title:"",showticklabels:false,showgrid:false},showlegend:false,hovermode:"closest"},config)
+        yaxis:{title:"",range:[-0.5,0.5],showticklabels:false,showgrid:false,zeroline:false},
+        showlegend:false,hovermode:"closest"},config)
         .then(()=>initializePokemonHoverForChart("single-violin-chart"));
     const theoretical=[],observed=[],n=Math.min(count,250);
     for(let i=0;i<n;i++){const p=(i+0.5)/n;theoretical.push(normalQuantile(p));observed.push((sampleQuantile(values,p)-mean)/sd);}
@@ -783,6 +804,11 @@ function renderSingleVariableExplorer(data) {
             dotLegendRoot.append(heading,items);
         }
     }
+    ["single-boxplot-color-legend","single-violin-color-legend"].forEach(id => {
+        const root = document.getElementById(id);
+        if (!root || !dotLegendRoot) return;
+        root.replaceChildren(...[...dotLegendRoot.childNodes].map(node => node.cloneNode(true)));
+    });
     const dotPromise=Plotly.react(dot,[...dotTraces,...dotLegendTraces],{
         ...base,xaxis:{title:displayStatLabel,gridcolor:"#29394f",tickmode:"linear",dtick:isStandardizedView?0.5:20,tickformat:isStandardizedView?".2f":"d"},
         yaxis:{
@@ -1617,9 +1643,15 @@ function renderCrossGroupMultivariate(data, visualization) {
             {responsive:true,displaylogo:false});
     }
     if(visualization==="grouped-parallel"){
+        const allValues=stats.flatMap(stat=>valid.map(p=>getExplorerStatValue(p,stat))).filter(Number.isFinite);
+        const rawMin=Math.min(...allValues),rawMax=Math.max(...allValues);
+        const span=rawMax-rawMin||1,rawStep=span/5,power=Math.pow(10,Math.floor(Math.log10(rawStep))),normalized=rawStep/power;
+        const step=(normalized<=1?1:normalized<=2?2:normalized<=2.5?2.5:normalized<=5?5:10)*power;
+        const sharedMin=Math.floor(rawMin/step)*step,sharedMax=Math.ceil(rawMax/step)*step||sharedMin+step;
+        const sharedTicks=Array.from({length:Math.max(2,Math.round((sharedMax-sharedMin)/step)+1)},(_,i)=>Number((sharedMin+i*step).toPrecision(8)));
         const dimensions=stats.map((stat,index)=>{
             const values=valid.map(p=>getExplorerStatValue(p,stat));
-            return {label:(index<xStats.length?"X · ":"Y · ")+explorerStatAxisLabel(stat),values,range:[Math.min(0,...values),Math.max(1,...values)]};
+            return {label:(index<xStats.length?"X · ":"Y · ")+explorerStatAxisLabel(stat),values,range:[sharedMin,sharedMax],tickvals:sharedTicks,ticktext:sharedTicks.map(v=>Number(v.toFixed(2)).toString())};
         });
         const mode=document.getElementById("pairplot-color-by").value;
         const primary=document.getElementById("type-filter")?.value||"all",secondary=document.getElementById("secondary-type-filter")?.value||"all";
@@ -1731,7 +1763,16 @@ function renderPairplot(data) {
             },{responsive:true,displaylogo:false});
         }
         if (visualization === "parallel") {
-            const dimensions=stats.map(stat=>{const values=valid.map(p=>getExplorerStatValue(p,stat));const min=Math.min(0,...values),max=Math.max(0,...values); return {label:explorerStatAxisLabel(stat),values:values,range:[min,max===min?1:max]};});
+            const allValues=stats.flatMap(stat=>valid.map(p=>getExplorerStatValue(p,stat))).filter(Number.isFinite);
+            const rawMin=Math.min(...allValues),rawMax=Math.max(...allValues);
+            const span=rawMax-rawMin||1,rawStep=span/5,power=Math.pow(10,Math.floor(Math.log10(rawStep))),normalized=rawStep/power;
+            const step=(normalized<=1?1:normalized<=2?2:normalized<=2.5?2.5:normalized<=5?5:10)*power;
+            const sharedMin=Math.floor(rawMin/step)*step,sharedMax=Math.ceil(rawMax/step)*step||sharedMin+step;
+            const sharedTicks=Array.from({length:Math.max(2,Math.round((sharedMax-sharedMin)/step)+1)},(_,i)=>Number((sharedMin+i*step).toPrecision(8)));
+            const dimensions=stats.map(stat=>{
+                const values=valid.map(p=>getExplorerStatValue(p,stat));
+                return {label:explorerStatAxisLabel(stat),values,range:[sharedMin,sharedMax],tickvals:sharedTicks,ticktext:sharedTicks.map(v=>Number(v.toFixed(2)).toString())};
+            });
             const lineValues=valid.map(p=>isQuantitativeColorMode(colorMode)?getQuantitativeColorValue(p,colorMode):String(getColorCategory(p,colorMode,primary,secondary)||"Other").split("").reduce((sum,ch)=>sum+ch.charCodeAt(0),0)%17);
             return Plotly.react(chart,[{type:"parcoords",dimensions:dimensions,line:{color:lineValues,colorscale:CONTINUOUS_COLOR_SCALE,showscale:true,cmin:Math.min(...lineValues),cmax:Math.max(...lineValues)||1}}],{paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",font:{family:"Manrope,sans-serif",color:"#c5d0de",size:10},margin:{l:70,r:90,t:45,b:45},height:Math.max(560,stats.length*90),title:{text:"Parallel Coordinates",font:{size:13,color:"#f1f5fb"}}},{responsive:true,displaylogo:false});
         }
