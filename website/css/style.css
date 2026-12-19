@@ -2933,32 +2933,34 @@ footer {
 }
 
 
-/* 3× sizing for the square scatter-with-marginals view (previously 680px). */
+/* Half-size square scatter-with-marginals view (1020px per plot dimension). */
 #quantitative-marginal-view:not(.scatter-only).marginal-chart {
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
-    grid-template-columns: 345px 2040px !important;
-    grid-template-rows: 270px 90px 2040px !important;
+    grid-template-columns: 173px 1020px !important;
+    grid-template-rows: 135px 45px 1020px !important;
 }
 #quantitative-marginal-view:not(.scatter-only) .x-histogram {
-    grid-column: 2; grid-row: 1; width: 2040px;
-    height: 270px; min-height: 270px;
+    grid-column: 2; grid-row: 1; width: 1020px;
+    height: 135px; min-height: 135px;
 }
 #quantitative-marginal-view:not(.scatter-only) .x-axis-label {
-    grid-column: 2; grid-row: 2; height: 90px;
+    grid-column: 2; grid-row: 2; height: 45px;
 }
 #quantitative-marginal-view:not(.scatter-only) .y-histogram {
-    grid-column: 1; grid-row: 3; width: 345px;
-    height: 2040px !important; min-height: 2040px !important;
+    grid-column: 1; grid-row: 3; width: 173px;
+    height: 1020px !important; min-height: 1020px !important;
 }
 #quantitative-marginal-view:not(.scatter-only) .scatter-container,
 #quantitative-marginal-view:not(.scatter-only) .scatter-plot,
 #quantitative-marginal-view:not(.scatter-only) #raw-scatter {
-    grid-column: 2; grid-row: 3; width: 2040px !important;
-    min-width: 2040px !important; height: 2040px !important;
-    min-height: 2040px !important;
+    grid-column: 2; grid-row: 3; width: 1020px !important;
+    min-width: 1020px !important; height: 1020px !important;
+    min-height: 1020px !important;
 }
+#pca-population-radar-chart { height: 650px !important; min-height: 650px; }
+#three-variable-chart { height: 700px; min-height: 700px; }
 
 #quantitative-marginal-view.scatter-only {
     overflow-x: visible;
