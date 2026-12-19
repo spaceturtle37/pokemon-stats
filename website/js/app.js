@@ -43,7 +43,7 @@ const boundCharts = new WeakSet();
 let suppressSelectionEvents = false;
 let renderGeneration = 0;
 let isStandardizedView = false;
-let scatterLayerMode = "points";
+let scatterLayerMode = "pokemon";
 let standardizationMethod = "subset";
 let activeExplorerPage = "single-pokemon-explorer";
 let pokemonTypeMatchMode = "OR";
@@ -298,12 +298,13 @@ function initializeDashboard() {
         });
     });
 
-    document.getElementById("points-layer-button").addEventListener("click", () => {
-        setScatterLayerMode("points");
+    ["pokemon", "centroids", "ellipses"].forEach(mode => {
+        document.getElementById(mode + "-layer-button")?.addEventListener("click", () => {
+            setScatterLayerMode(mode);
+        });
     });
-    document.getElementById("centroids-layer-button").addEventListener("click", () => {
-        setScatterLayerMode("centroids");
-    });
+    document.getElementById("quantitative-plot-type")?.addEventListener("change", syncScatterLayerControls);
+    syncScatterLayerControls();
     // Initial reference is the complete dataset.
     standardizationReference = calculateStandardization(pokemonData);
     standardizationReferenceInfo = {
@@ -342,21 +343,21 @@ function setDisplayMode(mode = "raw") {
     updateChart();
 }
 
+function syncScatterLayerControls() {
+    const controls = document.getElementById("scatter-layer-control");
+    const isMarginal = document.getElementById("quantitative-plot-type")?.value === "marginal";
+    if (controls) controls.hidden = !isMarginal;
+}
 function setScatterLayerMode(mode) {
-    if (!["points", "centroids"].includes(mode)) return;
+    if (!["pokemon", "centroids", "ellipses"].includes(mode)) return;
     scatterLayerMode = mode;
-
-    const buttons = {
-        points: "points-layer-button",
-        centroids: "centroids-layer-button"
-    };
-    Object.entries(buttons).forEach(([key, id]) => {
-        const button = document.getElementById(id);
+    ["pokemon", "centroids", "ellipses"].forEach(key => {
+        const button = document.getElementById(key + "-layer-button");
+        if (!button) return;
         const active = key === mode;
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
     });
-
     updateChart();
 }
 
@@ -2020,7 +2021,7 @@ function drawMarginalHistogram(
         plot_bgcolor: "transparent",
         font: { color: "#9aabc0", size: 9, family: "Manrope, sans-serif" },
         showlegend: false,
-        margin: orientation === "v" ? { ...sharedMargins, t: 8, b: 5 } : sharedMargins,
+        margin: orientation === "v" ? { l: 55, r: 18, t: 8, b: 5 } : sharedMargins,
         bargap: 0.02,
         hoverlabel: { bgcolor: "#152338", bordercolor: color, align: orientation === "h" ? "right" : "left", font: { color: "#ffffff" } }
     };
@@ -2257,7 +2258,7 @@ function drawScatter(
 
     const chartElement = document.getElementById(chartId);
     if (!chartElement) return Promise.resolve();
-    const chartSize = document.getElementById("quantitative-plot-type")?.value === "marginal" ? 2040 : 680;
+    const chartSize = document.getElementById("quantitative-plot-type")?.value === "marginal" ? 750 : 680;
     const chartContainer = chartElement.closest(".scatter-container");
     if (chartContainer) {
         chartContainer.style.display = "block";
