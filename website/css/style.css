@@ -2934,28 +2934,40 @@ footer {
 
 
 /* 3× sizing for the square scatter-with-marginals view (previously 680px). */
-#quantitative-marginal-view.marginal-chart {
+#quantitative-marginal-view:not(.scatter-only).marginal-chart {
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
     grid-template-columns: 345px 2040px !important;
     grid-template-rows: 270px 90px 2040px !important;
 }
-#quantitative-marginal-view .x-histogram {
+#quantitative-marginal-view:not(.scatter-only) .x-histogram {
     grid-column: 2; grid-row: 1; width: 2040px;
     height: 270px; min-height: 270px;
 }
-#quantitative-marginal-view .x-axis-label {
+#quantitative-marginal-view:not(.scatter-only) .x-axis-label {
     grid-column: 2; grid-row: 2; height: 90px;
 }
-#quantitative-marginal-view .y-histogram {
+#quantitative-marginal-view:not(.scatter-only) .y-histogram {
     grid-column: 1; grid-row: 3; width: 345px;
     height: 2040px !important; min-height: 2040px !important;
 }
-#quantitative-marginal-view .scatter-container,
-#quantitative-marginal-view .scatter-plot,
-#quantitative-marginal-view #raw-scatter {
+#quantitative-marginal-view:not(.scatter-only) .scatter-container,
+#quantitative-marginal-view:not(.scatter-only) .scatter-plot,
+#quantitative-marginal-view:not(.scatter-only) #raw-scatter {
     grid-column: 2; grid-row: 3; width: 2040px !important;
     min-width: 2040px !important; height: 2040px !important;
     min-height: 2040px !important;
+}
+
+#quantitative-marginal-view.scatter-only {
+    overflow-x: visible;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: 680px !important;
+}
+#quantitative-marginal-view.scatter-only .scatter-container,
+#quantitative-marginal-view.scatter-only .scatter-plot,
+#quantitative-marginal-view.scatter-only #raw-scatter {
+    width: 100% !important; min-width: 0 !important;
+    height: 680px !important; min-height: 680px !important;
 }
