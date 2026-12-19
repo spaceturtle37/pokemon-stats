@@ -43,7 +43,7 @@ const boundCharts = new WeakSet();
 let suppressSelectionEvents = false;
 let renderGeneration = 0;
 let isStandardizedView = false;
-let scatterLayerMode = "points";
+let scatterLayerMode = "pokemon";
 let standardizationMethod = "subset";
 let activeExplorerPage = "single-pokemon-explorer";
 let pokemonTypeMatchMode = "OR";
@@ -57,7 +57,8 @@ const EXPLORER_PAGE_IDS = new Set([
     "categorical-explorer",
     "mixed-explorer",
     "three-variables-explorer",
-    "pairplot"
+    "pairplot",
+    "pca-explorer"
 ]);
 
 function initializeFilterTabs() {
@@ -291,12 +292,19 @@ function initializeDashboard() {
         select.addEventListener("change", () => setDisplayMode(select.value));
     });
 
-    document.getElementById("points-layer-button").addEventListener("click", () => {
-        setScatterLayerMode("points");
+    ["pca-visualization", "pca-projection-x", "pca-projection-y", "pca-comparison-mode"].forEach(id => {
+        document.getElementById(id)?.addEventListener("change", () => {
+            if (activeExplorerPage === "pca-explorer") updateChart();
+        });
     });
-    document.getElementById("centroids-layer-button").addEventListener("click", () => {
-        setScatterLayerMode("centroids");
+
+    ["pokemon", "centroids", "ellipses"].forEach(mode => {
+        document.getElementById(mode + "-layer-button")?.addEventListener("click", () => {
+            setScatterLayerMode(mode);
+        });
     });
+    document.getElementById("quantitative-plot-type")?.addEventListener("change", syncScatterLayerControls);
+    syncScatterLayerControls();
     // Initial reference is the complete dataset.
     standardizationReference = calculateStandardization(pokemonData);
     standardizationReferenceInfo = {
@@ -335,21 +343,21 @@ function setDisplayMode(mode = "raw") {
     updateChart();
 }
 
+function syncScatterLayerControls() {
+    const controls = document.getElementById("scatter-layer-control");
+    const isMarginal = document.getElementById("quantitative-plot-type")?.value === "marginal";
+    if (controls) controls.hidden = !isMarginal;
+}
 function setScatterLayerMode(mode) {
-    if (!["points", "centroids"].includes(mode)) return;
+    if (!["pokemon", "centroids", "ellipses"].includes(mode)) return;
     scatterLayerMode = mode;
-
-    const buttons = {
-        points: "points-layer-button",
-        centroids: "centroids-layer-button"
-    };
-    Object.entries(buttons).forEach(([key, id]) => {
-        const button = document.getElementById(id);
+    ["pokemon", "centroids", "ellipses"].forEach(key => {
+        const button = document.getElementById(key + "-layer-button");
+        if (!button) return;
         const active = key === mode;
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
     });
-
     updateChart();
 }
 
@@ -566,7 +574,7 @@ function populateStatsRangeFilters() {
         {key:"sp_atk",label:"Sp. Atk",min:1,max:255,color:"#0D7F9D"},
         {key:"sp_def",label:"Sp. Def",min:1,max:255,color:"#304591"},
         {key:"speed",label:"Speed",min:1,max:255,color:"#8B1370"},
-        {key:"total",label:"Total Stats",min:6,max:780,color:"#34475E"}
+        {key:"total",label:"Total Stats",min:6,max:1275,color:"#34475E"}
     ];
     root.replaceChildren();
     stats.forEach(stat => {
@@ -1816,6 +1824,49 @@ function createPokemonTraces(visualData, xStat, yStat, statistics, standardized)
     const primary = getSelectedPokemonTypes()[0] || "all";
     const secondary = "all";
     const mode = document.getElementById("color-by").value;
+    const makeEllipse = (points, color, category) => {
+        if (points.length < 2) return null;
+        const meanX = points.reduce((sum, point) => sum + point.x, 0) / points.length;
+        const meanY = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+        const covXX = points.reduce((sum, point) => sum + (point.x - meanX) ** 2, 0) / points.length;
+        const covYY = points.reduce((sum, point) => sum + (point.y - meanY) ** 2, 0) / points.length;
+        const covXY = points.reduce((sum, point) => sum + (point.x - meanX) * (point.y - meanY), 0) / points.length;
+        const angle = 0.5 * Math.atan2(2 * covXY, covXX - covYY);
+        const root = Math.sqrt(Math.max(0, ((covXX - covYY) / 2) ** 2 + covXY ** 2));
+        const major = Math.sqrt(Math.max(0, (covXX + covYY) / 2 + root));
+        const minor = Math.sqrt(Math.max(0, (covXX + covYY) / 2 - root));
+        const x = [], y = [];
+        for (let step = 0; step <= 96; step++) {
+            const t = step / 96 * Math.PI * 2;
+            const u = major * Math.cos(t), v = minor * Math.sin(t);
+            x.push(meanX + u * Math.cos(angle) - v * Math.sin(angle));
+            y.push(meanY + u * Math.sin(angle) + v * Math.cos(angle));
+        }
+        const hex = color.match(/^#([0-9a-f]{6})$/i)?.[1];
+        const fillcolor = hex
+            ? "rgba(" + [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)).join(",") + ",0.13)"
+            : "rgba(101,214,209,0.13)";
+        return {
+            meta: { traceRole: "categorySpread", category },
+            x, y, mode: "lines", type: "scatter", showlegend: false,
+            line: { color, width: 1.6 },
+            fill: "toself", fillcolor, hoverinfo: "skip"
+        };
+    };
+    const makeCentroid = (points, color, category, extra = {}) => {
+        if (!points.length) return null;
+        const meanX = points.reduce((sum, point) => sum + point.x, 0) / points.length;
+        const meanY = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+        return {
+            meta: { traceRole: "categoryMean", category },
+            x: [meanX], y: [meanY], mode: "markers", type: "scatter",
+            name: category + " centroid", showlegend: false,
+            marker: { color, size: 17, symbol: "diamond", line: { color: "#ffffff", width: 1.5 }, ...extra },
+            text: [category + " centroid (n = " + points.length + ")"],
+            hovertemplate: "%{text}<br>%{x:" + hoverCoordinateFormat + "}, %{y:" + hoverCoordinateFormat + "}<extra></extra>"
+        };
+    };
+
     if (isQuantitativeColorMode(mode)) {
         const scale = getQuantitativeColorScale(mode);
         const points = visualData.map(p => ({
@@ -1824,8 +1875,8 @@ function createPokemonTraces(visualData, xStat, yStat, statistics, standardized)
             y: getCoordinateValue(p, yStat, statistics, standardized),
             z: getQuantitativeColorValue(p, mode)
         })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z));
-        if (scatterLayerMode === "points") return [{
-            meta: {traceRole: "pokemonContinuous"},
+        if (scatterLayerMode === "pokemon") return [{
+            meta: { traceRole: "pokemonContinuous" },
             type: "scatter", mode: "markers",
             x: points.map(p => p.x), y: points.map(p => p.y),
             text: points.map(p => p.pokemon.name),
@@ -1839,105 +1890,61 @@ function createPokemonTraces(visualData, xStat, yStat, statistics, standardized)
                 color: points.map(p => p.z), cmin: scale.min, cmax: scale.max,
                 colorscale: CONTINUOUS_COLOR_SCALE, showscale: true,
                 colorbar: quantitativeColorbar(mode), size: 9, opacity: 0.82,
-                line: {color: "#ffffff55", width: 0.5}
+                line: { color: "#ffffff55", width: 0.5 }
             },
             showlegend: false, hoverinfo: "none"
         }];
         if (!points.length) return [];
-        const meanX = points.reduce((sum,p)=>sum+p.x,0)/points.length;
-        const meanY = points.reduce((sum,p)=>sum+p.y,0)/points.length;
-        const meanZ = points.reduce((sum,p)=>sum+p.z,0)/points.length;
-        return [{
-            meta: {traceRole: "categoryMean", category: "Overall mean"},
-            type: "scatter", mode: "markers", name: "Overall mean",
-            x: [meanX], y: [meanY], showlegend: false,
-            marker: {size: 17, symbol: "diamond", color: meanZ, cmin: scale.min, cmax: scale.max,
-                colorscale: CONTINUOUS_COLOR_SCALE, showscale: true, colorbar: quantitativeColorbar(mode),
-                line: {color: "#ffffff", width: 1.5}},
-            text: [`Overall mean (n = ${points.length})`],
-            hovertemplate: `%{text}<br>%{x:${hoverCoordinateFormat}}, %{y:${hoverCoordinateFormat}}<extra></extra>`
-        }];
+        const meanZ = points.reduce((sum, point) => sum + point.z, 0) / points.length;
+        if (scatterLayerMode === "centroids") {
+            return [makeCentroid(points, "#65d6d1", "Overall", {
+                color: meanZ, cmin: scale.min, cmax: scale.max,
+                colorscale: CONTINUOUS_COLOR_SCALE, showscale: true,
+                colorbar: quantitativeColorbar(mode)
+            })].filter(Boolean);
+        }
+        return [makeEllipse(points, "#65d6d1", "Overall")].filter(Boolean);
     }
+
     const categoryColors = getCategoryColorMap(mode, primary, secondary);
     const groups = new Map();
-
     visualData.forEach(pokemon => {
         const category = getColorCategory(pokemon, mode, primary, secondary);
         if (!groups.has(category)) groups.set(category, []);
         groups.get(category).push(pokemon);
     });
-
     const traces = [];
     for (const [category, members] of groups) {
         const color = getCategoryColor(category, mode, categoryColors);
-        const x = members.map(p => getCoordinateValue(p, xStat, statistics, standardized));
-        const y = members.map(p => getCoordinateValue(p, yStat, statistics, standardized));
-        const points = x.map((value, index) => ({x: value, y: y[index]}))
-            .filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
-
-        if (scatterLayerMode === "points") {
+        const points = members.map(pokemon => ({
+            pokemon,
+            x: getCoordinateValue(pokemon, xStat, statistics, standardized),
+            y: getCoordinateValue(pokemon, yStat, statistics, standardized)
+        })).filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
+        if (scatterLayerMode === "pokemon") {
             traces.push({
-                meta: {traceRole: "pokemonCategory", category},
-                x, y,
-                text: members.map(p => p.name),
-                customdata: members.map(p => [
+                meta: { traceRole: "pokemonCategory", category },
+                x: points.map(point => point.x), y: points.map(point => point.y),
+                text: points.map(point => point.pokemon.name),
+                customdata: points.map(({pokemon:p}) => [
                     p.type_1, p.type_2, p.total, p.hp, p.attack, p.defense,
                     p.sp_atk, p.sp_def, p.speed,
                     p.image_url || `../${p.image_file_path}`,
                     p.pokedex_number, pokemonRowIds.get(p)
                 ]),
-                mode: "markers",
-                type: "scatter",
-                name: category,
+                mode: "markers", type: "scatter", name: category,
                 showlegend: false,
-                marker: {color, size: 9, opacity: 0.8, line: {color: "#ffffff55", width: 0.5}},
+                marker: { color, size: 9, opacity: 0.8, line: { color: "#ffffff55", width: 0.5 } },
                 hoverinfo: "none"
             });
-        }
-
-        if (scatterLayerMode === "centroids" && points.length) {
-            const meanX = points.reduce((sum, point) => sum + point.x, 0) / points.length;
-            const meanY = points.reduce((sum, point) => sum + point.y, 0) / points.length;
-            const covXX = points.reduce((sum, point) => sum + (point.x - meanX) ** 2, 0) / points.length;
-            const covYY = points.reduce((sum, point) => sum + (point.y - meanY) ** 2, 0) / points.length;
-            const covXY = points.reduce((sum, point) => sum + (point.x - meanX) * (point.y - meanY), 0) / points.length;
-            const angle = 0.5 * Math.atan2(2 * covXY, covXX - covYY);
-            const root = Math.sqrt(Math.max(0, ((covXX - covYY) / 2) ** 2 + covXY ** 2));
-            const major = Math.sqrt(Math.max(0, (covXX + covYY) / 2 + root));
-            const minor = Math.sqrt(Math.max(0, (covXX + covYY) / 2 - root));
-            const ellipseX = [], ellipseY = [];
-            for (let step = 0; step <= 64; step++) {
-                const t = step / 64 * Math.PI * 2;
-                const u = major * Math.cos(t), v = minor * Math.sin(t);
-                ellipseX.push(meanX + u * Math.cos(angle) - v * Math.sin(angle));
-                ellipseY.push(meanY + u * Math.sin(angle) + v * Math.cos(angle));
-            }
-            const hex = color.match(/^#([0-9a-f]{6})$/i)?.[1];
-            const fillColor = hex
-                ? "rgba(" + [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)).join(",") + ",0.13)"
-                : "rgba(150,170,190,0.13)";
-            traces.push({
-                meta: {traceRole: "categorySpread", category},
-                x: ellipseX, y: ellipseY,
-                mode: "lines", type: "scatter", showlegend: false,
-                line: {color, width: 1.5, dash: "dot"},
-                fill: "toself", fillcolor: fillColor, hoverinfo: "skip"
-            });
-            traces.push({
-                meta: {traceRole: "categoryMean", category},
-                x: [meanX],
-                y: [meanY],
-                mode: "markers",
-                type: "scatter",
-                name: `${category} mean`,
-                showlegend: false,
-                marker: {color, size: 17, symbol: "diamond", line: {color: "#ffffff", width: 1.5}},
-                text: [`${category} mean (n = ${points.length})`],
-                hovertemplate: `%{text}<br>%{x:${hoverCoordinateFormat}}, %{y:${hoverCoordinateFormat}}<extra></extra>`
-            });
+        } else if (scatterLayerMode === "centroids") {
+            const trace = makeCentroid(points, color, category);
+            if (trace) traces.push(trace);
+        } else {
+            const trace = makeEllipse(points, color, category);
+            if (trace) traces.push(trace);
         }
     }
-
     return traces;
 }
 
@@ -2014,7 +2021,7 @@ function drawMarginalHistogram(
         plot_bgcolor: "transparent",
         font: { color: "#9aabc0", size: 9, family: "Manrope, sans-serif" },
         showlegend: false,
-        margin: orientation === "v" ? { ...sharedMargins, t: 8, b: 5 } : sharedMargins,
+        margin: orientation === "v" ? { l: 157, r: 120, t: 8, b: 5 } : sharedMargins,
         bargap: 0.02,
         hoverlabel: { bgcolor: "#152338", bordercolor: color, align: orientation === "h" ? "right" : "left", font: { color: "#ffffff" } }
     };
@@ -2065,6 +2072,7 @@ function createScatterLayout(
         xaxis: {
             title: { text: "" },
             range: xRange,
+            constrain: "domain",
             gridcolor: "#29394f",
             zerolinecolor: "#29394f"
         },
@@ -2075,6 +2083,9 @@ function createScatterLayout(
                 font: { size: 14, color: "#c5d0de", family: "Manrope, sans-serif" }
             },
             range: yRange,
+            scaleanchor: "x",
+            scaleratio: 1,
+            constrain: "domain",
             gridcolor: "#29394f",
             zerolinecolor: "#29394f"
         },
@@ -2238,7 +2249,7 @@ function drawScatter(
     const pearsonR = regression?.r;
     layout.annotations = [{
         text: "r = " + (Number.isFinite(pearsonR) ? pearsonR.toFixed(3) : "—"),
-        xref: "paper", yref: "paper", x: 0.97, y: 0.97,
+        xref: "paper", yref: "paper", x: 0.84, y: 0.97,
         xanchor: "right", yanchor: "top", showarrow: false,
         bgcolor: "rgba(8,18,31,.82)", bordercolor: "#34475e",
         borderwidth: 1, borderpad: 4,
@@ -2247,18 +2258,21 @@ function drawScatter(
 
     const chartElement = document.getElementById(chartId);
     if (!chartElement) return Promise.resolve();
+    const chartSize = document.getElementById("quantitative-plot-type")?.value === "marginal" ? 750 : 680;
     const chartContainer = chartElement.closest(".scatter-container");
     if (chartContainer) {
         chartContainer.style.display = "block";
-        chartContainer.style.width = "100%";
-        chartContainer.style.height = "560px";
-        chartContainer.style.minHeight = "560px";
+        chartContainer.style.width = chartSize + "px";
+        chartContainer.style.minWidth = chartSize + "px";
+        chartContainer.style.height = chartSize + "px";
+        chartContainer.style.minHeight = chartSize + "px";
     }
     chartElement.style.display = "block";
     chartElement.style.position = "relative";
-    chartElement.style.width = "100%";
-    chartElement.style.height = "560px";
-    chartElement.style.minHeight = "560px";
+    chartElement.style.width = chartSize + "px";
+    chartElement.style.minWidth = chartSize + "px";
+    chartElement.style.height = chartSize + "px";
+    chartElement.style.minHeight = chartSize + "px";
     const measuredWidth = chartElement.getBoundingClientRect().width ||
         chartContainer?.getBoundingClientRect().width ||
         chartElement.parentElement?.getBoundingClientRect().width || 800;
@@ -2266,7 +2280,7 @@ function drawScatter(
         ...layout,
         autosize: false,
         width: Math.max(320, Math.floor(measuredWidth)),
-        height: 560
+        height: chartSize
     }, {
         responsive: true,
         displaylogo: false,
@@ -2361,6 +2375,11 @@ function updateChart() {
         fractionLabel.title = "Pokémon in the active analysis subset / total Pokémon in the dataset";
     }
     updateNoResultsOverlay(analysisData.length === 0);
+    if (activeExplorerPage === "pca-explorer") {
+        if (typeof updatePcaExplorer === "function") updatePcaExplorer(analysisData);
+        suppressSelectionEvents = false;
+        return;
+    }
     if (analysisData.length === 0 && activeExplorerPage !== "single-pokemon-explorer") {
         suppressSelectionEvents = false;
         return;
@@ -2454,16 +2473,21 @@ function updateChart() {
                 return;
             }
             const scatter=document.getElementById("raw-scatter");
+            const scatterSize = quantitativeMode === "marginal" ? 750 : 680;
             const container=scatter?.closest(".scatter-container");
             if(container) {
                 container.style.display="block";
-                container.style.width="100%";
-                container.style.height="560px";
+                container.style.width=scatterSize+"px";
+                container.style.minWidth=scatterSize+"px";
+                container.style.height=scatterSize+"px";
+                container.style.minHeight=scatterSize+"px";
             }
             if(scatter) {
                 scatter.style.display="block";
-                scatter.style.width="100%";
-                scatter.style.height="560px";
+                scatter.style.width=scatterSize+"px";
+                scatter.style.minWidth=scatterSize+"px";
+                scatter.style.height=scatterSize+"px";
+                scatter.style.minHeight=scatterSize+"px";
             }
             const histogramPromises = quantitativeMode === "marginal" ? [
                 drawMarginalHistogram("raw-x-histogram", analysisData, xStat, statistics, standardized, "v", ranges.xRange),
@@ -2659,7 +2683,7 @@ function initializePokemonHoverForChart(chartId) {
             coordinate.textContent = custom[0] + ": " + Number(custom[2]).toFixed(statDigits) + "\n" + custom[1] + ": " + Number(custom[3]).toFixed(statDigits);
             coordinate.style.whiteSpace = "pre-line";
         } else if (chartId === "three-variable-chart") {
-            coordinate.textContent = [0,2,4].map(index => custom[index] + ": " + custom[index+1]).join("\\n");
+            coordinate.textContent = [0,2,4].map(index => custom[index] + ": " + custom[index+1]).join("\n");
             coordinate.style.whiteSpace = "pre-line";
         } else if (chartId === "mixed-chart") {
             coordinate.textContent = (document.getElementById("mixed-y")?.value.replace("stat:", "") || "Stat") + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(statDigits);
@@ -2675,13 +2699,18 @@ function initializePokemonHoverForChart(chartId) {
         info.append(heading, number, typeRow, coordinate);
         card.append(image, info);
         card.style.display = "block";
-        if (chartId === "mixed-chart" && event.event &&
+        if ((chartId === "mixed-chart" || chartId === "three-variable-chart") && event.event &&
             Number.isFinite(event.event.clientX) && Number.isFinite(event.event.clientY)) {
             const pointer = event.event;
             const containerRect = container.getBoundingClientRect();
             const width = card.offsetWidth || 220, height = card.offsetHeight || 220;
             card.style.left = Math.max(5, Math.min(pointer.clientX - containerRect.left + 14, container.clientWidth - width - 5)) + "px";
             card.style.top = Math.max(5, Math.min(pointer.clientY - containerRect.top + 14, container.clientHeight - height - 5)) + "px";
+            return;
+        }
+        if (chartId === "three-variable-chart") {
+            card.style.left = "5px";
+            card.style.top = "5px";
             return;
         }
         const xAxis = point.xaxis || chart._fullLayout?.xaxis, yAxis = point.yaxis || chart._fullLayout?.yaxis;

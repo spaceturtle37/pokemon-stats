@@ -10,6 +10,7 @@
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
     <script src="js/categorical.js" defer></script>
     <script src="js/app.js" defer></script>
+    <script src="js/pca.js" defer></script>
 </head>
 <body>
     <header class="topbar">
@@ -24,6 +25,7 @@
             <a class="nav-tab nav-tab-pair" href="#mixed-explorer"><span>Two Mixed</span><span class="nav-tab-subtitle">Variables</span></a>
             <a class="nav-tab nav-tab-advanced" href="#three-variables-explorer"><span>Three</span><span class="nav-tab-subtitle">Variables</span></a>
             <a class="nav-tab nav-tab-advanced" href="#pairplot">Multivariate Analysis</a>
+            <a class="nav-tab nav-tab-advanced" href="#pca-explorer">PCA</a>
         </nav>
     </header>
     <main>
@@ -125,8 +127,8 @@
                 <div class="single-variable-charts">
                     <div class="categorical-chart-panel single-variable-chart-panel" data-single-plot="histogram"><div class="categorical-chart-heading"><div><p class="eyebrow">HISTOGRAM</p><h3 id="single-histogram-title">Total Stats Histogram</h3></div></div><div id="single-histogram-chart" class="categorical-chart" role="img" aria-label="Histogram of selected Pokémon statistic"></div></div>
                     <div class="categorical-chart-panel single-variable-chart-panel" data-single-plot="dotplot"><div class="categorical-chart-heading"><div><p class="eyebrow">INDIVIDUAL OBSERVATIONS</p><h3>Pokémon Dotplot</h3></div></div><div id="single-dotplot-chart" class="categorical-chart" role="img" aria-label="Dotplot of individual Pokémon"></div><div id="single-dotplot-color-legend" class="color-category-legend"></div></div>
-                    <div class="categorical-chart-panel single-variable-chart-panel" data-single-plot="boxplot"><div class="categorical-chart-heading"><div><p class="eyebrow">DISTRIBUTION SUMMARY</p><h3>Boxplot</h3></div></div><div id="single-boxplot-chart" class="categorical-chart" role="img" aria-label="Boxplot of selected Pokémon statistic"></div></div>
-                    <div class="categorical-chart-panel single-variable-chart-panel" data-single-plot="violin"><div class="categorical-chart-heading"><div><p class="eyebrow">DISTRIBUTION SHAPE</p><h3>Violin Plot</h3></div></div><div id="single-violin-chart" class="categorical-chart" role="img" aria-label="Violin plot of selected Pokémon statistic"></div></div>
+                    <div class="categorical-chart-panel single-variable-chart-panel" data-single-plot="boxplot"><div class="categorical-chart-heading"><div><p class="eyebrow">DISTRIBUTION SUMMARY</p><h3>Boxplot</h3></div></div><div id="single-boxplot-chart" class="categorical-chart" role="img" aria-label="Boxplot of selected Pokémon statistic"></div><div id="single-boxplot-color-legend" class="color-category-legend"></div></div>
+                    <div class="categorical-chart-panel single-variable-chart-panel" data-single-plot="violin"><div class="categorical-chart-heading"><div><p class="eyebrow">DISTRIBUTION SHAPE</p><h3>Violin Plot</h3></div></div><div id="single-violin-chart" class="categorical-chart" role="img" aria-label="Violin plot of selected Pokémon statistic"></div><div id="single-violin-color-legend" class="color-category-legend"></div></div>
                     <div class="categorical-chart-panel single-variable-chart-panel normality-single-panel" data-single-plot="qq"><div class="categorical-chart-heading"><div><p class="eyebrow">NORMALITY</p><h3>Normal Q–Q Plot</h3></div></div><div id="single-qq-chart" class="categorical-chart" role="img" aria-label="Normal quantile-quantile plot"></div></div>
                     <div class="categorical-chart-panel single-variable-chart-panel normality-single-panel" data-single-plot="pp"><div class="categorical-chart-heading"><div><p class="eyebrow">CUMULATIVE DISTRIBUTION</p><h3>Normal P–P Plot</h3></div></div><div id="single-pp-chart" class="categorical-chart" role="img" aria-label="Probability-probability plot comparing empirical and normal CDFs"></div></div>
                 </div>
@@ -163,11 +165,12 @@
                             <p id="view-description">Original Pokémon base-stat values</p>
                         </div>
                         <div class="standardization-controls">
-                            <div class="layer-display-control">
+                            <div id="scatter-layer-control" class="layer-display-control" hidden>
                                 <span>Show</span>
-                                <div class="view-toggle" role="group" aria-label="Scatter data layers">
-                                    <button id="points-layer-button" type="button" class="active" aria-pressed="true">Pokémon</button>
+                                <div class="view-toggle" role="group" aria-label="Scatter data display">
+                                    <button id="pokemon-layer-button" type="button" class="active" aria-pressed="true">Pokémon</button>
                                     <button id="centroids-layer-button" type="button" aria-pressed="false">Centroids</button>
+                                    <button id="ellipses-layer-button" type="button" aria-pressed="false">1σ Ellipses</button>
                                 </div>
                             </div>
                                 
@@ -291,10 +294,9 @@
             <div class="categorical-intro"><p class="eyebrow">THREE-VARIABLE ANALYSIS</p><h2>Three Variables</h2><p>Explore three-variable relationships using 3D scatter plots, faceted quantitative comparisons, and categorical combinations.</p></div>
             <div class="advanced-plot-controls three-variable-controls">
                 <div class="control-group"><label for="three-variable-visualization">Visualization</label><select id="three-variable-visualization">
-                    <option value="3d" selected>3D Scatter</option>
+                    <option value="3d" selected>3D Scatter (3 Quantitative)</option>
+                    <option value="burger">Burger Plot (2 Quantitative + 1 Categorical)</option>
                     <option value="facet">Facet Grid (2 Quantitative + 1 Categorical)</option>
-                    <option value="one-quant-two-cat">1 Quantitative + 2 Categorical</option>
-                    <option value="three-cat">3 Categorical</option>
                 </select></div>
                 <div class="control-group"><label id="three-d-x-label" for="three-d-x">X Variable</label><select id="three-d-x"></select></div>
                 <div class="control-group"><label id="three-d-y-label" for="three-d-y">Y Variable</label><select id="three-d-y"></select></div>
@@ -326,10 +328,67 @@
             <div id="pairplot-color-legend" class="color-category-legend"></div>
             <div class="categorical-chart-panel"><div id="pairplot-chart" class="pairplot-chart" role="img" aria-label="Pairwise scatterplot matrix of the selected Pokémon statistics"></div></div>
         </section>
+        <section id="pca-explorer" class="categorical-section advanced-plot-section pca-explorer-section">
+            <div class="categorical-intro">
+                <p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p>
+                <h2>Principal Component Analysis</h2>
+                <p>Examine how the six base stats combine into orthogonal principal components, how much variation each component explains, and how the results change across Pokémon populations. Toggle the full-Pokédex comparison on or off for every view.</p>
+            </div>
+            <div class="advanced-plot-controls pca-controls">
+                <div class="control-group">
+                    <label for="pca-visualization">Visualization</label>
+                    <select id="pca-visualization">
+                        <option value="variance" selected>Explained Variance · Pareto</option>
+                        <option value="loadings">Component Loadings · Heatmap</option>
+                        <option value="features">Features · Component Bar Charts</option>
+                        <option value="radar">PCA Eigenvector · Radar Plots</option>
+                        <option value="similarity">Component Direction Similarity</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="pca-comparison-mode">Pokédex Comparison</label>
+                    <select id="pca-comparison-mode" aria-label="Include or remove full Pokédex comparison data">
+                        <option value="both" selected>Include Full Pokédex</option>
+                        <option value="subset">Current Subset Only</option>
+                    </select>
+                </div>
+                <span id="pca-population" class="population-fraction">— Pokémon</span>
+            </div>
+            <p class="pca-method-note">PCA is calculated from standardized (z-score) base stats. Each population comparison uses its own means and standard deviations. Eigenvector signs are fixed for consistent display.</p>
+            <div id="pca-empty-message" class="pca-empty-message" hidden>Select at least two Pokémon to calculate PCA. Adjust or clear the Global Filters.</div>
+            <div id="pca-variance-panel" class="categorical-chart-panel pca-view-panel">
+                <div class="categorical-chart-heading"><div><p class="eyebrow">INDIVIDUAL + CUMULATIVE VARIANCE</p><h3>Explained Variance · Current Subset vs. Full Pokédex</h3></div></div>
+                <div id="pca-variance-chart" class="pca-chart" role="img" aria-label="Combined Pareto comparison of individual and cumulative explained variance for current subset and full Pokédex"></div>
+            </div>
+            <div id="pca-loadings-panel" class="categorical-chart-panel pca-view-panel" hidden>
+                <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTORS</p><h3>Principal Component Loadings</h3></div></div>
+                <div id="pca-loadings-chart" class="pca-chart" role="img" aria-label="Heatmap of six principal component eigenvector coefficients across six base stats"></div>
+            </div>
+            <div id="pca-features-panel" class="pca-view-panel" hidden>
+                <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTOR FEATURES</p><h3>Six Feature Contributions Across the Principal Components</h3></div></div>
+                <div class="pca-feature-grid">
+                    <article class="categorical-chart-panel"><div id="pca-feature-pc1-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 1"></div></article>
+                    <article class="categorical-chart-panel"><div id="pca-feature-pc2-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 2"></div></article>
+                    <article class="categorical-chart-panel"><div id="pca-feature-pc3-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 3"></div></article>
+                    <article class="categorical-chart-panel"><div id="pca-feature-pc4-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 4"></div></article>
+                    <article class="categorical-chart-panel"><div id="pca-feature-pc5-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 5"></div></article>
+                    <article class="categorical-chart-panel"><div id="pca-feature-pc6-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 6"></div></article>
+                </div>
+            </div>
+            <div id="pca-radar-panel" class="categorical-chart-panel pca-view-panel" hidden>
+                <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTOR RADAR PLOTS</p><h3>PCA Eigenvectors · Radar Comparison</h3></div></div>
+                <div id="pca-population-radar-chart" class="pca-chart" role="img" aria-label="Radar comparison of mean base stats for the current subset and full Pokédex"></div>
+            </div>
+            <div id="pca-similarity-panel" class="categorical-chart-panel pca-view-panel" hidden>
+                <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTOR ALIGNMENT</p><h3>Component Direction Similarity</h3></div></div>
+                <p class="chart-caption">Absolute cosine similarity between subset and full-Pokédex eigenvectors. Values near 1 indicate similar component directions; absolute values ignore arbitrary eigenvector sign.</p>
+                <div id="pca-congruence-chart" class="pca-chart" role="img" aria-label="Heatmap comparing component directions between subset and full Pokédex PCA"></div>
+            </div>
+        </section>
             </div>
         </div>
-        <section id="about" class="about about-inline"><h2>About This Project</h2><p>Pokémon Stats is a data science exploration combining statistical modeling, visualization, linear algebra, and Pokémon.</p><a class="about-repository-link" href="https://github.com/spaceturtle37/pokemon-stats">View the GitHub Repository →</a></section>
+        <section id="about" class="about about-inline"><h2>About This Project</h2><p>Pokémon Stats is a data science exploration combining statistical modeling, visualization, linear algebra, and Pokémon.</p></section>
     </main>
-    <footer><span>POKÉMON STATS · STAT LAB</span><span>Built for curious minds.</span></footer>
+    <footer><span>POKÉMON STATS · STAT LAB</span><span>Built for curious minds.</span><a class="about-repository-link" href="https://github.com/spaceturtle37/pokemon-stats">View the GitHub Repository →</a></footer>
 </body>
 </html>
