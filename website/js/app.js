@@ -2258,22 +2258,21 @@ function drawScatter(
 
     const chartElement = document.getElementById(chartId);
     if (!chartElement) return Promise.resolve();
+    const chartSize = document.getElementById("quantitative-plot-type")?.value === "marginal" ? 2040 : 680;
     const chartContainer = chartElement.closest(".scatter-container");
     if (chartContainer) {
         chartContainer.style.display = "block";
-        chartContainer.style.width = "100%";
-        chartContainer.style.height = "2040px";
-        chartContainer.style.minHeight = "2040px";
-        chartContainer.style.width = "2040px";
-        chartContainer.style.minWidth = "2040px";
+        chartContainer.style.width = chartSize + "px";
+        chartContainer.style.minWidth = chartSize + "px";
+        chartContainer.style.height = chartSize + "px";
+        chartContainer.style.minHeight = chartSize + "px";
     }
     chartElement.style.display = "block";
     chartElement.style.position = "relative";
-    chartElement.style.width = "100%";
-    chartElement.style.height = "2040px";
-    chartElement.style.minHeight = "2040px";
-    chartElement.style.width = "2040px";
-    chartElement.style.minWidth = "2040px";
+    chartElement.style.width = chartSize + "px";
+    chartElement.style.minWidth = chartSize + "px";
+    chartElement.style.height = chartSize + "px";
+    chartElement.style.minHeight = chartSize + "px";
     const measuredWidth = chartElement.getBoundingClientRect().width ||
         chartContainer?.getBoundingClientRect().width ||
         chartElement.parentElement?.getBoundingClientRect().width || 800;
@@ -2281,7 +2280,7 @@ function drawScatter(
         ...layout,
         autosize: false,
         width: Math.max(320, Math.floor(measuredWidth)),
-        height: 2040
+        height: chartSize
     }, {
         responsive: true,
         displaylogo: false,
@@ -2474,21 +2473,21 @@ function updateChart() {
                 return;
             }
             const scatter=document.getElementById("raw-scatter");
+            const scatterSize = quantitativeMode === "marginal" ? 2040 : 680;
             const container=scatter?.closest(".scatter-container");
             if(container) {
                 container.style.display="block";
-                container.style.width="100%";
-                container.style.height="2040px";
-                container.style.minHeight="2040px";
-                container.style.width="2040px";
-                container.style.minWidth="2040px";
+                container.style.width=scatterSize+"px";
+                container.style.minWidth=scatterSize+"px";
+                container.style.height=scatterSize+"px";
+                container.style.minHeight=scatterSize+"px";
             }
             if(scatter) {
                 scatter.style.display="block";
-                scatter.style.width="2040px";
-                scatter.style.minWidth="2040px";
-                scatter.style.height="2040px";
-                scatter.style.minHeight="2040px";
+                scatter.style.width=scatterSize+"px";
+                scatter.style.minWidth=scatterSize+"px";
+                scatter.style.height=scatterSize+"px";
+                scatter.style.minHeight=scatterSize+"px";
             }
             const histogramPromises = quantitativeMode === "marginal" ? [
                 drawMarginalHistogram("raw-x-histogram", analysisData, xStat, statistics, standardized, "v", ranges.xRange),
