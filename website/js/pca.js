@@ -29,29 +29,39 @@ function pcaModelForPopulation(data) {
 }
 
 
-function renderPcaFeatureGrid(population) {
-    const pairs = population.model.eigenpairs.slice(0, 6);
-    return Promise.all(pairs.map((pair, index) => {
+function renderPcaFeatureGrid(subsetPopulation, fullPopulation = null) {
+    const subsetPairs = subsetPopulation.model.eigenpairs.slice(0, 6);
+    const fullPairs = fullPopulation?.model.eigenpairs.slice(0, 6) || [];
+    return Promise.all(subsetPairs.map((pair, index) => {
         const element = document.getElementById("pca-feature-pc" + (index + 1) + "-chart");
         if (!element) return Promise.resolve();
-        const values = pair.vector;
-        return Plotly.react(element, [{
-            type: "bar", orientation: "h",
-            y: PCA_FEATURES.map(pcaFeatureLabel), x: values,
-            marker: {
-                color: values, colorscale: "RdBu", reversescale: true, cmin: -1, cmax: 1,
-                showscale: index === 0,
-                colorbar: index === 0 ? { title: "Loading", tickvals: [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1], thickness: 12, len: 0.82 } : undefined
-            },
-            text: values.map(value => value.toFixed(3)),
+        const subsetValues = pair.vector;
+        const traces = [{
+            type: "bar", orientation: "h", name: "Current Subset",
+            y: PCA_FEATURES.map(pcaFeatureLabel), x: subsetValues,
+            offsetgroup: "subset", marker: { color: "#65d6d1" },
+            text: subsetValues.map(value => value.toFixed(3)),
             textposition: "outside", cliponaxis: false,
-            hovertemplate: "%{y}<br>Coefficient: %{x:.4f}<extra></extra>"
-        }], pcaLayout({
+            hovertemplate: "Current Subset<br>%{y}<br>Coefficient: %{x:.4f}<extra></extra>"
+        }];
+        if (fullPairs[index]) {
+            const values = fullPairs[index].vector;
+            traces.push({
+                type: "bar", orientation: "h", name: "Full Pokédex",
+                y: PCA_FEATURES.map(pcaFeatureLabel), x: values,
+                offsetgroup: "full", marker: { color: "#8b79c6" },
+                text: values.map(value => value.toFixed(3)),
+                textposition: "outside", cliponaxis: false,
+                hovertemplate: "Full Pokédex<br>%{y}<br>Coefficient: %{x:.4f}<extra></extra>"
+            });
+        }
+        return Plotly.react(element, traces, pcaLayout({
             title: { text: "PC" + (index + 1), font: { size: 13, color: "#e2e8f0" } },
-            margin: { l: 76, r: 28, t: 42, b: 28 },
+            barmode: "group", margin: { l: 76, r: 28, t: 42, b: 28 },
             xaxis: { title: "Eigenvector coefficient", range: [-1.2, 1.2], dtick: 0.25, tickangle: 0, automargin: true, zeroline: true, gridcolor: "rgba(148,163,184,.14)" },
             yaxis: { autorange: "reversed", automargin: true, tickangle: 0, gridcolor: "rgba(0,0,0,0)" },
-            showlegend: false
+            showlegend: index === 0,
+            legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.16, font: { size: 9 } }
         }), PCA_CHART_CONFIG);
     }));
 }
@@ -138,28 +148,37 @@ function renderPcaVarianceChart(elementId, model, compact = false) {
     }), PCA_CHART_CONFIG);
 }
 
-function renderPcaLoadingsChart(elementId, model) {
-    const components = model.model.eigenpairs.slice(0, 6);
+function renderPcaLoadingsChart(elementId, subsetPopulation, fullPopulation = null) {
     const labels = PCA_FEATURES.map(pcaFeatureLabel);
-    return Plotly.react(elementId, [{
+    const makeTrace = (population, comparison = false) => ({
         type: "heatmap",
         x: labels,
-        y: components.map((_, i) => "PC" + (i + 1)),
-        z: components.map(pair => pair.vector),
-        zmin: -1,
-        zmax: 1,
-        colorscale: "RdBu",
-        reversescale: true,
-        xgap: 2,
-        ygap: 3,
-        colorbar: { title: "Loading", ticks: [-1, -0.5, 0, 0.5, 1] },
-        customdata: components.map(pair => pair.vector.map(value => value.toFixed(3))),
+        y: population.model.eigenpairs.slice(0, 6).map((_, i) => "PC" + (i + 1)),
+        z: population.model.eigenpairs.slice(0, 6).map(pair => pair.vector),
+        xaxis: comparison ? "x2" : "x", yaxis: comparison ? "y2" : "y",
+        zmin: -1, zmax: 1, colorscale: "RdBu", reversescale: true,
+        xgap: 2, ygap: 3, showscale: !comparison,
+        colorbar: comparison ? undefined : { title: "Loading", ticks: [-1, -0.5, 0, 0.5, 1] },
         hovertemplate: "%{y} · %{x}<br>Coefficient: %{z:.4f}<extra></extra>"
-    }], pcaLayout({
-        margin: { l: 55, r: 70, t: 24, b: 58 },
-        xaxis: { side: "bottom", automargin: true, gridcolor: "rgba(0,0,0,0)" },
-        yaxis: { autorange: "reversed", automargin: true, gridcolor: "rgba(0,0,0,0)" }
-    }), PCA_CHART_CONFIG);
+    });
+    const hasFull = !!fullPopulation;
+    const traces = [makeTrace(subsetPopulation)];
+    if (hasFull) traces.push(makeTrace(fullPopulation, true));
+    const axes = hasFull ? {
+        xaxis: { domain: [0, 0.46], side: "bottom", automargin: true, gridcolor: "rgba(0,0,0,0)" },
+        yaxis: { domain: [0, 1], autorange: "reversed", automargin: true, gridcolor: "rgba(0,0,0,0)" },
+        xaxis2: { domain: [0.54, 1], side: "bottom", anchor: "y2", automargin: true, gridcolor: "rgba(0,0,0,0)" },
+        yaxis2: { domain: [0, 1], anchor: "x2", autorange: "reversed", automargin: true, gridcolor: "rgba(0,0,0,0)", matches: "y" },
+        annotations: [
+            { text: "Current Subset", x: 0.23, y: 1.06, xref: "paper", yref: "paper", showarrow: false, font: { color: "#e2e8f0", size: 12 } },
+            { text: "Full Pokédex", x: 0.77, y: 1.06, xref: "paper", yref: "paper", showarrow: false, font: { color: "#e2e8f0", size: 12 } }
+        ]
+    } : {
+        xaxis: { domain: [0, 1], side: "bottom", automargin: true, gridcolor: "rgba(0,0,0,0)" },
+        yaxis: { domain: [0, 1], autorange: "reversed", automargin: true, gridcolor: "rgba(0,0,0,0)" },
+        annotations: [{ text: "Current Subset", x: 0.5, y: 1.06, xref: "paper", yref: "paper", showarrow: false, font: { color: "#e2e8f0", size: 12 } }]
+    };
+    return Plotly.react(elementId, traces, pcaLayout({ margin: { l: 65, r: 80, t: 38, b: 58 }, ...axes }), PCA_CHART_CONFIG);
 }
 
 function renderPcaCongruence(subsetModel, fullModel) {
@@ -246,30 +265,39 @@ function renderPcaProjection(elementId, data, scores, title, explained) {
 }
 
 
-function renderPcaPopulationRadar(subsetPopulation, fullPopulation) {
-    const stats = PCA_FEATURES, labels = stats.map(pcaFeatureLabel);
-    const meanFor = population => stats.map(stat => {
-        const values = population.data.map(pokemon => Number(pokemon[STAT_FIELDS[stat]])).filter(Number.isFinite);
-        return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
-    });
-    const subsetMeans = meanFor(subsetPopulation), fullMeans = meanFor(fullPopulation);
-    const theta = [...labels, labels[0]];
-    const traces = [
-        { type: "scatterpolar", mode: "lines+markers", name: "Current Subset", theta, r: [...subsetMeans, subsetMeans[0]],
-          fill: "toself", fillcolor: "rgba(101,214,209,.13)", line: { color: "#65d6d1", width: 2.5 },
-          marker: { color: "#65d6d1", size: 5 }, hovertemplate: "Current Subset<br>%{theta}: %{r:.2f}<extra></extra>" },
-        { type: "scatterpolar", mode: "lines+markers", name: "Full Pokédex", theta, r: [...fullMeans, fullMeans[0]],
-          fill: "toself", fillcolor: "rgba(139,121,198,.12)", line: { color: "#8b79c6", width: 2.5 },
-          marker: { color: "#8b79c6", size: 5 }, hovertemplate: "Full Pokédex<br>%{theta}: %{r:.2f}<extra></extra>" }
-    ];
-    return Plotly.react("pca-population-radar-chart", traces, pcaLayout({
-        height: 650, margin: { l: 85, r: 85, t: 35, b: 110 },
-        legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.12, font: { size: 10 } },
-        polar: {
-            bgcolor: "rgba(8,18,31,.25)",
-            radialaxis: { visible: true, range: [0, 255], tickvals: [0, 50, 100, 150, 200, 250], gridcolor: "#34475e", tickfont: { size: 9 } },
-            angularaxis: { gridcolor: "#34475e", tickfont: { color: "#f1f5fb", size: 10 }, rotation: 90, direction: "clockwise" }
+function renderPcaPopulationRadar(subsetPopulation, fullPopulation = null) {
+    const labels = PCA_FEATURES.map(pcaFeatureLabel), theta = [...labels, labels[0]];
+    const traces = [], polarLayout = {};
+    for (let index = 0; index < 6; index++) {
+        const polarId = index === 0 ? "polar" : "polar" + (index + 1);
+        const domain = { x: [(index % 3) / 3 + 0.025, (index % 3 + 1) / 3 - 0.025], y: [index < 3 ? 0.53 : 0.03, index < 3 ? 0.97 : 0.47] };
+        const subsetValues = subsetPopulation.model.eigenpairs[index].vector;
+        traces.push({
+            type: "scatterpolar", subplot: polarId, mode: "lines+markers", name: "Current Subset",
+            theta, r: [...subsetValues, subsetValues[0]], line: { color: "#65d6d1", width: 2 },
+            marker: { color: "#65d6d1", size: 4 }, fill: "toself", fillcolor: "rgba(101,214,209,.10)",
+            hovertemplate: "Current Subset<br>%{theta}: %{r:.3f}<extra></extra>"
+        });
+        if (fullPopulation) {
+            const fullValues = fullPopulation.model.eigenpairs[index].vector;
+            traces.push({
+                type: "scatterpolar", subplot: polarId, mode: "lines+markers", name: "Full Pokédex",
+                theta, r: [...fullValues, fullValues[0]], line: { color: "#8b79c6", width: 2 },
+                marker: { color: "#8b79c6", size: 4 }, fill: "toself", fillcolor: "rgba(139,121,198,.08)",
+                hovertemplate: "Full Pokédex<br>%{theta}: %{r:.3f}<extra></extra>"
+            });
         }
+        polarLayout[polarId] = {
+            domain, bgcolor: "rgba(8,18,31,.18)",
+            radialaxis: { visible: true, range: [-1, 1], tickvals: [-1, -0.5, 0, 0.5, 1], gridcolor: "#34475e", tickfont: { size: 7 } },
+            angularaxis: { gridcolor: "#34475e", tickfont: { color: "#f1f5fb", size: 8 }, rotation: 90, direction: "clockwise" },
+            title: { text: "PC" + (index + 1), font: { size: 12, color: "#e2e8f0" } }
+        };
+    }
+    return Plotly.react("pca-population-radar-chart", traces, pcaLayout({
+        height: 760, margin: { l: 30, r: 30, t: 45, b: 35 },
+        legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.03, font: { size: 10 } },
+        ...polarLayout
     }), PCA_CHART_CONFIG);
 }
 
