@@ -573,7 +573,7 @@ function populateStatsRangeFilters() {
         {key:"sp_atk",label:"Sp. Atk",min:1,max:255,color:"#0D7F9D"},
         {key:"sp_def",label:"Sp. Def",min:1,max:255,color:"#304591"},
         {key:"speed",label:"Speed",min:1,max:255,color:"#8B1370"},
-        {key:"total",label:"Total Stats",min:6,max:780,color:"#34475E"}
+        {key:"total",label:"Total Stats",min:6,max:1275,color:"#34475E"}
     ];
     root.replaceChildren();
     stats.forEach(stat => {
@@ -2262,14 +2262,18 @@ function drawScatter(
     if (chartContainer) {
         chartContainer.style.display = "block";
         chartContainer.style.width = "100%";
-        chartContainer.style.height = "680px";
-        chartContainer.style.minHeight = "680px";
+        chartContainer.style.height = "2040px";
+        chartContainer.style.minHeight = "2040px";
+        chartContainer.style.width = "2040px";
+        chartContainer.style.minWidth = "2040px";
     }
     chartElement.style.display = "block";
     chartElement.style.position = "relative";
     chartElement.style.width = "100%";
-    chartElement.style.height = "680px";
-    chartElement.style.minHeight = "680px";
+    chartElement.style.height = "2040px";
+    chartElement.style.minHeight = "2040px";
+    chartElement.style.width = "2040px";
+    chartElement.style.minWidth = "2040px";
     const measuredWidth = chartElement.getBoundingClientRect().width ||
         chartContainer?.getBoundingClientRect().width ||
         chartElement.parentElement?.getBoundingClientRect().width || 800;
@@ -2277,7 +2281,7 @@ function drawScatter(
         ...layout,
         autosize: false,
         width: Math.max(320, Math.floor(measuredWidth)),
-        height: 680
+        height: 2040
     }, {
         responsive: true,
         displaylogo: false,
@@ -2474,12 +2478,17 @@ function updateChart() {
             if(container) {
                 container.style.display="block";
                 container.style.width="100%";
-                container.style.height="680px";
+                container.style.height="2040px";
+                container.style.minHeight="2040px";
+                container.style.width="2040px";
+                container.style.minWidth="2040px";
             }
             if(scatter) {
                 scatter.style.display="block";
-                scatter.style.width="100%";
-                scatter.style.height="680px";
+                scatter.style.width="2040px";
+                scatter.style.minWidth="2040px";
+                scatter.style.height="2040px";
+                scatter.style.minHeight="2040px";
             }
             const histogramPromises = quantitativeMode === "marginal" ? [
                 drawMarginalHistogram("raw-x-histogram", analysisData, xStat, statistics, standardized, "v", ranges.xRange),
