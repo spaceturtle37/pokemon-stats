@@ -2683,7 +2683,7 @@ function initializePokemonHoverForChart(chartId) {
             coordinate.textContent = custom[0] + ": " + Number(custom[2]).toFixed(statDigits) + "\n" + custom[1] + ": " + Number(custom[3]).toFixed(statDigits);
             coordinate.style.whiteSpace = "pre-line";
         } else if (chartId === "three-variable-chart") {
-            coordinate.textContent = [0,2,4].map(index => custom[index] + ": " + custom[index+1]).join("\\n");
+            coordinate.textContent = [0,2,4].map(index => custom[index] + ": " + custom[index+1]).join("\n");
             coordinate.style.whiteSpace = "pre-line";
         } else if (chartId === "mixed-chart") {
             coordinate.textContent = (document.getElementById("mixed-y")?.value.replace("stat:", "") || "Stat") + (isStandardizedView ? " (z-score)" : "") + ": " + Number(custom[0]).toFixed(statDigits);
@@ -2699,7 +2699,7 @@ function initializePokemonHoverForChart(chartId) {
         info.append(heading, number, typeRow, coordinate);
         card.append(image, info);
         card.style.display = "block";
-        if (chartId === "mixed-chart" && event.event &&
+        if ((chartId === "mixed-chart" || chartId === "three-variable-chart") && event.event &&
             Number.isFinite(event.event.clientX) && Number.isFinite(event.event.clientY)) {
             const pointer = event.event;
             const containerRect = container.getBoundingClientRect();
