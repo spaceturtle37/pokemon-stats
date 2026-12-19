@@ -2072,6 +2072,7 @@ function createScatterLayout(
         xaxis: {
             title: { text: "" },
             range: xRange,
+            constrain: "domain",
             gridcolor: "#29394f",
             zerolinecolor: "#29394f"
         },
@@ -2082,6 +2083,9 @@ function createScatterLayout(
                 font: { size: 14, color: "#c5d0de", family: "Manrope, sans-serif" }
             },
             range: yRange,
+            scaleanchor: "x",
+            scaleratio: 1,
+            constrain: "domain",
             gridcolor: "#29394f",
             zerolinecolor: "#29394f"
         },
@@ -2258,14 +2262,14 @@ function drawScatter(
     if (chartContainer) {
         chartContainer.style.display = "block";
         chartContainer.style.width = "100%";
-        chartContainer.style.height = "560px";
-        chartContainer.style.minHeight = "560px";
+        chartContainer.style.height = "680px";
+        chartContainer.style.minHeight = "680px";
     }
     chartElement.style.display = "block";
     chartElement.style.position = "relative";
     chartElement.style.width = "100%";
-    chartElement.style.height = "560px";
-    chartElement.style.minHeight = "560px";
+    chartElement.style.height = "680px";
+    chartElement.style.minHeight = "680px";
     const measuredWidth = chartElement.getBoundingClientRect().width ||
         chartContainer?.getBoundingClientRect().width ||
         chartElement.parentElement?.getBoundingClientRect().width || 800;
@@ -2273,7 +2277,7 @@ function drawScatter(
         ...layout,
         autosize: false,
         width: Math.max(320, Math.floor(measuredWidth)),
-        height: 560
+        height: 680
     }, {
         responsive: true,
         displaylogo: false,
