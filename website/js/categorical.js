@@ -1070,9 +1070,9 @@ function renderThreeDimensionalExplorer(data) {
             });
             addLine("3×3 PCA · PC" + (index + 1), direction, 0.34, "solid", false, ["#65d6d1", "#f5d66f", "#f28062"][index]);
         });
-        const fullStats = calculateStandardization(pokemonData);
-        const fullModel = calculateGlobalPCA(pokemonData, fullStats);
-        if (fullModel) fullModel.eigenpairs.slice(0, 6).forEach((pair, index) => {
+        const sixStats = calculateStandardization(data);
+        const sixModel = calculateGlobalPCA(data, sixStats);
+        if (sixModel) sixModel.eigenpairs.slice(0, 6).forEach((pair, index) => {
             const direction = selectedStats.map((stat, axisIndex) => {
                 const featureIndex = PCA_FEATURES.indexOf(stat);
                 const displaySd = Math.sqrt(points.reduce((sum, point) => sum + (point.coords[axisIndex] - means[axisIndex]) ** 2, 0) / Math.max(1, points.length - 1));
