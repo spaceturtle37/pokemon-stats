@@ -292,7 +292,7 @@ function initializeDashboard() {
         select.addEventListener("change", () => setDisplayMode(select.value));
     });
 
-    ["pca-visualization", "pca-projection-x", "pca-projection-y"].forEach(id => {
+    ["pca-visualization", "pca-projection-x", "pca-projection-y", "pca-comparison-mode"].forEach(id => {
         document.getElementById(id)?.addEventListener("change", () => {
             if (activeExplorerPage === "pca-explorer") updateChart();
         });
