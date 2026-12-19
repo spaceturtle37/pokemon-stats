@@ -57,7 +57,8 @@ const EXPLORER_PAGE_IDS = new Set([
     "categorical-explorer",
     "mixed-explorer",
     "three-variables-explorer",
-    "pairplot"
+    "pairplot",
+    "pca-explorer"
 ]);
 
 function initializeFilterTabs() {
@@ -289,6 +290,12 @@ function initializeDashboard() {
 
     document.querySelectorAll("[data-display-scale-select]").forEach(select => {
         select.addEventListener("change", () => setDisplayMode(select.value));
+    });
+
+    ["pca-visualization", "pca-projection-x", "pca-projection-y"].forEach(id => {
+        document.getElementById(id)?.addEventListener("change", () => {
+            if (activeExplorerPage === "pca-explorer") updateChart();
+        });
     });
 
     document.getElementById("points-layer-button").addEventListener("click", () => {
@@ -2361,6 +2368,11 @@ function updateChart() {
         fractionLabel.title = "Pokémon in the active analysis subset / total Pokémon in the dataset";
     }
     updateNoResultsOverlay(analysisData.length === 0);
+    if (activeExplorerPage === "pca-explorer") {
+        if (typeof updatePcaExplorer === "function") updatePcaExplorer(analysisData);
+        suppressSelectionEvents = false;
+        return;
+    }
     if (analysisData.length === 0 && activeExplorerPage !== "single-pokemon-explorer") {
         suppressSelectionEvents = false;
         return;
