@@ -2708,6 +2708,11 @@ function initializePokemonHoverForChart(chartId) {
             card.style.top = Math.max(5, Math.min(pointer.clientY - containerRect.top + 14, container.clientHeight - height - 5)) + "px";
             return;
         }
+        if (chartId === "three-variable-chart") {
+            card.style.left = "5px";
+            card.style.top = "5px";
+            return;
+        }
         const xAxis = point.xaxis || chart._fullLayout?.xaxis, yAxis = point.yaxis || chart._fullLayout?.yaxis;
         if (!xAxis || !yAxis) return;
         const subplotAxes = Boolean(point.xaxis && point.yaxis && (chartId === "pairplot-chart" || chartId.startsWith("facet-chart-")));
