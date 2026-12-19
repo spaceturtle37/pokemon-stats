@@ -868,8 +868,6 @@ function renderThreeVariablesExplorer(data) {
     const chart = document.getElementById("three-variable-chart");
     const facets = document.getElementById("facet-grid-panels");
     const title = document.querySelector("#three-variable-chart-title h3");
-    const colorGroup = document.getElementById("three-variable-color-by")?.closest(".control-group");
-    if (colorGroup) colorGroup.hidden = mode === "burger";
     if (mode === "facet") {
         if (chart) chart.style.display = "none";
         if (facets) { facets.hidden = false; facets.style.display = "grid"; }
@@ -1024,17 +1022,12 @@ function renderThreeDimensionalExplorer(data, mode = "3d") {
         pokemon.pokedex_number, pokemonRowIds?.get?.(pokemon) ?? -1
     ]);
     const marker = { size: 4, opacity: 0.82, line: { color: "#0c1422", width: 0.35 } };
-    if (burgerMode) {
-        const categoryColors = new Map((axisData[2].values || []).map((value, index) =>
-            [String(value), CATEGORICAL_COLORS[index % CATEGORICAL_COLORS.length]]
-        ));
-        marker.color = points.map(point => categoryColors.get(categoryValue(axes[2], point.pokemon)) || "#65d6d1");
-        marker.showscale = false;
-    } else if (quantitative) {
+    if (quantitative) {
         marker.color = points.map(point => getQuantitativeColorValue(point.pokemon, colorMode));
         marker.cmin = colorScale.min; marker.cmax = colorScale.max;
-        marker.colorscale = CONTINUOUS_COLOR_SCALE; marker.showscale = true;
-        marker.colorbar = quantitativeColorbar(colorMode);
+        marker.colorscale = CONTINUOUS_COLOR_SCALE;
+        marker.showscale = !burgerMode;
+        if (!burgerMode) marker.colorbar = quantitativeColorbar(colorMode);
     } else {
         marker.color = points.map(point => getCategoryColor(getColorCategory(point.pokemon, colorMode, primary, secondary), colorMode, colorMap));
     }
