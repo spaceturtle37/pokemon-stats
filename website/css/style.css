@@ -2931,3 +2931,31 @@ footer {
         grid-template-rows:90px 30px 600px;
     }
 }
+
+
+/* 3× sizing for the square scatter-with-marginals view (previously 680px). */
+#quantitative-marginal-view.marginal-chart {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    grid-template-columns: 345px 2040px !important;
+    grid-template-rows: 270px 90px 2040px !important;
+}
+#quantitative-marginal-view .x-histogram {
+    grid-column: 2; grid-row: 1; width: 2040px;
+    height: 270px; min-height: 270px;
+}
+#quantitative-marginal-view .x-axis-label {
+    grid-column: 2; grid-row: 2; height: 90px;
+}
+#quantitative-marginal-view .y-histogram {
+    grid-column: 1; grid-row: 3; width: 345px;
+    height: 2040px !important; min-height: 2040px !important;
+}
+#quantitative-marginal-view .scatter-container,
+#quantitative-marginal-view .scatter-plot,
+#quantitative-marginal-view #raw-scatter {
+    grid-column: 2; grid-row: 3; width: 2040px !important;
+    min-width: 2040px !important; height: 2040px !important;
+    min-height: 2040px !important;
+}
