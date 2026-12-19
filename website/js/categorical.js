@@ -868,6 +868,8 @@ function renderThreeVariablesExplorer(data) {
     const chart = document.getElementById("three-variable-chart");
     const facets = document.getElementById("facet-grid-panels");
     const title = document.querySelector("#three-variable-chart-title h3");
+    const colorGroup = document.getElementById("three-variable-color-by")?.closest(".control-group");
+    if (colorGroup) colorGroup.hidden = mode === "burger";
     if (mode === "facet") {
         if (chart) chart.style.display = "none";
         if (facets) { facets.hidden = false; facets.style.display = "grid"; }
@@ -878,8 +880,6 @@ function renderThreeVariablesExplorer(data) {
     if (facets) { facets.hidden = true; facets.style.display = "none"; }
     if (chart) chart.style.display = "block";
     if (title) title.textContent = mode === "burger" ? "Burger Plot" : "3D Scatter";
-    const colorGroup = document.getElementById("three-variable-color-by")?.closest(".control-group");
-    if (colorGroup) colorGroup.hidden = mode === "burger";
     renderThreeDimensionalExplorer(data, mode);
 }
 
