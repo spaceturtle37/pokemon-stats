@@ -293,7 +293,8 @@
             <div class="categorical-intro"><p class="eyebrow">THREE-VARIABLE ANALYSIS</p><h2>Three Variables</h2><p>Explore three-variable relationships using 3D scatter plots, faceted quantitative comparisons, and categorical combinations.</p></div>
             <div class="advanced-plot-controls three-variable-controls">
                 <div class="control-group"><label for="three-variable-visualization">Visualization</label><select id="three-variable-visualization">
-                    <option value="3d" selected>3D Scatter</option>
+                    <option value="3d" selected>3D Scatter (3 Quantitative)</option>
+                    <option value="burger">Burger Plot (2 Quantitative + 1 Categorical)</option>
                     <option value="facet">Facet Grid (2 Quantitative + 1 Categorical)</option>
                 </select></div>
                 <div class="control-group"><label id="three-d-x-label" for="three-d-x">X Variable</label><select id="three-d-x"></select></div>
@@ -339,7 +340,8 @@
                         <option value="variance" selected>Explained Variance · Pareto</option>
                         <option value="loadings">Component Loadings · Heatmap</option>
                         <option value="features">Features · Component Bar Charts</option>
-                        <option value="subset-full">Current Subset vs Full Pokédex</option>
+                        <option value="radar">Mean Base Stats · Radar Comparison</option>
+                        <option value="similarity">Component Direction Similarity</option>
                     </select>
                 </div>
                 <span id="pca-population" class="population-fraction">— Pokémon</span>
@@ -347,8 +349,8 @@
             <p class="pca-method-note">PCA is calculated from standardized (z-score) base stats. Each population comparison uses its own means and standard deviations. Eigenvector signs are fixed for consistent display.</p>
             <div id="pca-empty-message" class="pca-empty-message" hidden>Select at least two Pokémon to calculate PCA. Adjust or clear the Global Filters.</div>
             <div id="pca-variance-panel" class="categorical-chart-panel pca-view-panel">
-                <div class="categorical-chart-heading"><div><p class="eyebrow">SCREE + PARETO</p><h3>Explained Variance by Principal Component</h3></div></div>
-                <div id="pca-variance-chart" class="pca-chart" role="img" aria-label="Explained variance and cumulative explained variance for six principal components"></div>
+                <div class="categorical-chart-heading"><div><p class="eyebrow">INDIVIDUAL + CUMULATIVE VARIANCE</p><h3>Explained Variance · Current Subset vs. Full Pokédex</h3></div></div>
+                <div id="pca-variance-chart" class="pca-chart" role="img" aria-label="Combined Pareto comparison of individual and cumulative explained variance for current subset and full Pokédex"></div>
             </div>
             <div id="pca-loadings-panel" class="categorical-chart-panel pca-view-panel" hidden>
                 <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTORS</p><h3>Principal Component Loadings</h3></div></div>
@@ -365,20 +367,14 @@
                     <article class="categorical-chart-panel"><div id="pca-feature-pc6-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 6"></div></article>
                 </div>
             </div>
-            <div id="pca-subset-full-panel" class="pca-view-panel" hidden>
-                <article class="categorical-chart-panel">
-                    <div class="categorical-chart-heading"><div><p class="eyebrow">INDIVIDUAL + CUMULATIVE VARIANCE</p><h3>Current Subset vs. Full Pokédex</h3></div></div>
-                    <div id="pca-population-comparison-chart" class="pca-chart" role="img" aria-label="Grouped comparison of individual and cumulative explained variance for current subset and full Pokédex"></div>
-                </article>
-                <article class="categorical-chart-panel pca-congruence-panel">
-                    <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTOR ALIGNMENT</p><h3>Component Direction Similarity</h3></div></div>
-                    <p class="chart-caption">Absolute cosine similarity between subset and full-Pokédex eigenvectors. Values near 1 indicate similar component directions; absolute values ignore arbitrary eigenvector sign.</p>
-                    <div id="pca-congruence-chart" class="pca-chart" role="img" aria-label="Heatmap comparing component directions between subset and full Pokédex PCA"></div>
-                </article>
-                <article class="categorical-chart-panel">
-                    <div class="categorical-chart-heading"><div><p class="eyebrow">BASE STAT PROFILE</p><h3>Mean Base Stats · Radar Comparison</h3></div></div>
-                    <div id="pca-population-radar-chart" class="pca-chart" role="img" aria-label="Radar comparison of mean base stats for the current subset and full Pokédex"></div>
-                </article>
+            <div id="pca-radar-panel" class="categorical-chart-panel pca-view-panel" hidden>
+                <div class="categorical-chart-heading"><div><p class="eyebrow">BASE STAT PROFILE</p><h3>Mean Base Stats · Radar Comparison</h3></div></div>
+                <div id="pca-population-radar-chart" class="pca-chart" role="img" aria-label="Radar comparison of mean base stats for the current subset and full Pokédex"></div>
+            </div>
+            <div id="pca-similarity-panel" class="categorical-chart-panel pca-view-panel" hidden>
+                <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTOR ALIGNMENT</p><h3>Component Direction Similarity</h3></div></div>
+                <p class="chart-caption">Absolute cosine similarity between subset and full-Pokédex eigenvectors. Values near 1 indicate similar component directions; absolute values ignore arbitrary eigenvector sign.</p>
+                <div id="pca-congruence-chart" class="pca-chart" role="img" aria-label="Heatmap comparing component directions between subset and full Pokédex PCA"></div>
             </div>
         </section>
             </div>
