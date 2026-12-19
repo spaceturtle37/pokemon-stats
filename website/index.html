@@ -344,6 +344,13 @@
                         <option value="similarity">Component Direction Similarity</option>
                     </select>
                 </div>
+                <div class="control-group">
+                    <label for="pca-comparison-mode">Pokédex Comparison</label>
+                    <select id="pca-comparison-mode" aria-label="Include or remove full Pokédex comparison data">
+                        <option value="both" selected>Include Full Pokédex</option>
+                        <option value="subset">Current Subset Only</option>
+                    </select>
+                </div>
                 <span id="pca-population" class="population-fraction">— Pokémon</span>
             </div>
             <p class="pca-method-note">PCA is calculated from standardized (z-score) base stats. Each population comparison uses its own means and standard deviations. Eigenvector signs are fixed for consistent display.</p>
