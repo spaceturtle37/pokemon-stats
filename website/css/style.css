@@ -2864,7 +2864,7 @@ footer {
 
 
 /* Dedicated PCA analysis tab */
-.pca-controls { display:grid; grid-template-columns:minmax(220px,1.4fr) minmax(150px,1fr) minmax(150px,1fr) auto; align-items:end; gap:12px; }
+.pca-controls { display:grid; grid-template-columns:minmax(220px,1.4fr) minmax(190px,1fr) auto; align-items:end; gap:12px; }
 .pca-controls .control-group { min-width:0; }
 .pca-controls .control-group[hidden] { display:none !important; }
 .pca-method-note { margin:0 0 14px; color:var(--muted); font-size:11px; line-height:1.55; }
@@ -2933,33 +2933,33 @@ footer {
 }
 
 
-/* Half-size square scatter-with-marginals view (1020px per plot dimension). */
+/* Square scatter-with-marginals view scaled to 750px per plot dimension. */
 #quantitative-marginal-view:not(.scatter-only).marginal-chart {
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
-    grid-template-columns: 173px 1020px !important;
-    grid-template-rows: 135px 45px 1020px !important;
+    grid-template-columns: 127px 750px !important;
+    grid-template-rows: 100px 33px 750px !important;
 }
 #quantitative-marginal-view:not(.scatter-only) .x-histogram {
-    grid-column: 2; grid-row: 1; width: 1020px;
-    height: 135px; min-height: 135px;
+    grid-column: 2; grid-row: 1; width: 750px;
+    height: 100px; min-height: 100px;
 }
 #quantitative-marginal-view:not(.scatter-only) .x-axis-label {
-    grid-column: 2; grid-row: 2; height: 45px;
+    grid-column: 2; grid-row: 2; height: 33px;
 }
 #quantitative-marginal-view:not(.scatter-only) .y-histogram {
-    grid-column: 1; grid-row: 3; width: 173px;
-    height: 1020px !important; min-height: 1020px !important;
+    grid-column: 1; grid-row: 3; width: 127px;
+    height: 750px !important; min-height: 750px !important;
 }
 #quantitative-marginal-view:not(.scatter-only) .scatter-container,
 #quantitative-marginal-view:not(.scatter-only) .scatter-plot,
 #quantitative-marginal-view:not(.scatter-only) #raw-scatter {
-    grid-column: 2; grid-row: 3; width: 1020px !important;
-    min-width: 1020px !important; height: 1020px !important;
-    min-height: 1020px !important;
+    grid-column: 2; grid-row: 3; width: 750px !important;
+    min-width: 750px !important; height: 750px !important;
+    min-height: 750px !important;
 }
-#pca-population-radar-chart { height: 650px !important; min-height: 650px; }
+#pca-population-radar-chart { height: 760px !important; min-height: 760px; }
 #three-variable-chart { height: 720px; min-height: 720px; }
 
 #quantitative-marginal-view.scatter-only {
