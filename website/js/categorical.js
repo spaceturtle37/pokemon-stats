@@ -1056,16 +1056,18 @@ function renderThreeDimensionalExplorer(data, mode = "3d") {
             hoverinfo: "skip", showlegend: !burgerMode, legend: legendId
         });
     };
-    if (points.length >= 2) {
-        const covariance = Array.from({ length: 3 }, (_, i) => Array.from({ length: 3 }, (_, j) =>
-            points.reduce((sum, point) => sum + (point.coords[i] - means[i]) * (point.coords[j] - means[j]), 0) / Math.max(1, points.length - 1)
-        ));
-        addLine("3D line of best fit", jacobiEigenDecomposition(covariance)[0]?.vector || [1, 0, 0], 0.42, "solid", true, "#65d6d1");
+    if (!burgerMode) {
+        if (points.length >= 2) {
+            const covariance = Array.from({ length: 3 }, (_, i) => Array.from({ length: 3 }, (_, j) =>
+                points.reduce((sum, point) => sum + (point.coords[i] - means[i]) * (point.coords[j] - means[j]), 0) / Math.max(1, points.length - 1)
+            ));
+            addLine("3D line of best fit", jacobiEigenDecomposition(covariance)[0]?.vector || [1, 0, 0], 0.42, "solid", true, "#65d6d1");
+        }
+        ["X", "Y", "Z"].forEach((axisName, index) => {
+            const direction = [0, 0, 0]; direction[index] = 1;
+            addLine("Mean " + axisName + " (" + axes[index].label + ")", direction, 0.5, "dash", true, ["#f5d66f", "#f28062", "#8b79c6"][index]);
+        });
     }
-    ["X", "Y", "Z"].forEach((axisName, index) => {
-        const direction = [0, 0, 0]; direction[index] = 1;
-        addLine("Mean " + axisName + " (" + axes[index].label + ")", direction, 0.5, "dash", true, ["#f5d66f", "#f28062", "#8b79c6"][index]);
-    });
     const selectedStats = axes.map(axis => axis.categorical ? null : axis.stat);
     const threeStatBase = selectedStats.every(Boolean) && selectedStats.every(stat => PCA_FEATURES.includes(stat));
     if (threeStatBase && points.length >= 2) {
@@ -1117,7 +1119,7 @@ function renderThreeDimensionalExplorer(data, mode = "3d") {
     if (title) title.textContent = (burgerMode ? "Burger Plot: " : "3D Scatter: ") + axes.map(axis => axis.label).join(" · ");
     if (population) population.textContent = points.length.toLocaleString() + " Pokémon";
     if (caption) caption.textContent = burgerMode
-        ? "Each marker is one Pokémon. X and Y are quantitative; Z is categorical, with categories shown as evenly spaced levels. The solid line is the 3D best fit and dashed mean guides intersect at the center of mass."
+        ? "Each marker is one Pokémon. X and Y are quantitative; Z is categorical, with categories shown as evenly spaced levels. Categories are evenly spaced on Z; the plot shows Pokémon positions without mean guides or a best-fit line."
         : "Each marker is one Pokémon. The solid line is the orthogonal 3D best fit; dashed mean guides intersect at the common center of mass. Legend row 2 toggles the 3×3 PCA vectors; row 3 toggles the 6×6 PCA vectors.";
     if (!points.length) layout.annotations = [{ text: "No Pokémon match the active filters", showarrow: false, x: .5, y: .5, xref: "paper", yref: "paper" }];
     return Plotly.react(chart, points.length ? traces : [], layout, { responsive: true, displaylogo: false })
