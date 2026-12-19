@@ -2974,6 +2974,9 @@ footer {
 
 /* Keep the repository link at the far right of the site footer. */
 footer .about-repository-link {
+    display: inline-block;
+    flex: 0 0 auto;
+    margin-top: 0;
     margin-left: auto;
     color: var(--cyan);
     text-decoration: none;
