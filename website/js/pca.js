@@ -28,6 +28,65 @@ function pcaModelForPopulation(data) {
     return model ? { data, statistics, model } : null;
 }
 
+
+function renderPcaFeatureGrid(population) {
+    const pairs = population.model.eigenpairs.slice(0, 6);
+    return Promise.all(pairs.map((pair, index) => {
+        const element = document.getElementById("pca-feature-pc" + (index + 1) + "-chart");
+        if (!element) return Promise.resolve();
+        const values = pair.vector;
+        return Plotly.react(element, [{
+            type: "bar", orientation: "h",
+            y: PCA_FEATURES.map(pcaFeatureLabel), x: values,
+            marker: { color: values.map(value => value >= 0 ? "#65d6d1" : "#f28062") },
+            text: values.map(value => value.toFixed(3)),
+            textposition: "outside", cliponaxis: false,
+            hovertemplate: "%{y}<br>Coefficient: %{x:.4f}<extra></extra>"
+        }], pcaLayout({
+            title: { text: "PC" + (index + 1), font: { size: 13, color: "#e2e8f0" } },
+            margin: { l: 76, r: 28, t: 42, b: 28 },
+            xaxis: { title: "Eigenvector coefficient", range: [-1.2, 1.2], zeroline: true },
+            yaxis: { autorange: "reversed", automargin: true, gridcolor: "rgba(0,0,0,0)" },
+            showlegend: false
+        }), PCA_CHART_CONFIG);
+    }));
+}
+
+function renderPcaPopulationComparison(elementId, subsetPopulation, fullPopulation) {
+    const subset = subsetPopulation.model.explainedVariance.slice(0, 6).map(value => value * 100);
+    const full = fullPopulation.model.explainedVariance.slice(0, 6).map(value => value * 100);
+    const labels = subset.map((_, index) => "PC" + (index + 1));
+    const cumulative = values => values.reduce((result, value, index) => {
+        result.push((result[index - 1] || 0) + value);
+        return result;
+    }, []);
+    const traces = [
+        { type: "bar", name: "Current subset · Individual", x: labels, y: subset, offsetgroup: "subset",
+          marker: { color: "#65d6d1" }, text: subset.map(value => value.toFixed(1) + "%"),
+          textposition: "inside", insidetextanchor: "middle",
+          hovertemplate: "%{x}<br>Subset: %{y:.2f}%<extra></extra>" },
+        { type: "bar", name: "Full Pokédex · Individual", x: labels, y: full, offsetgroup: "full",
+          marker: { color: "#8b79c6" }, text: full.map(value => value.toFixed(1) + "%"),
+          textposition: "inside", insidetextanchor: "middle",
+          hovertemplate: "%{x}<br>Full Pokédex: %{y:.2f}%<extra></extra>" },
+        { type: "scatter", mode: "lines+markers", name: "Subset · Cumulative", x: labels, y: cumulative(subset), yaxis: "y2",
+          line: { color: "#f5d66f", width: 2.5 }, marker: { size: 7 },
+          hovertemplate: "%{x}<br>Subset cumulative: %{y:.2f}%<extra></extra>" },
+        { type: "scatter", mode: "lines+markers", name: "Full · Cumulative", x: labels, y: cumulative(full), yaxis: "y2",
+          line: { color: "#f28062", width: 2.5, dash: "dash" }, marker: { size: 7 },
+          hovertemplate: "%{x}<br>Full cumulative: %{y:.2f}%<extra></extra>" }
+    ];
+    const element = document.getElementById(elementId);
+    if (!element) return Promise.resolve();
+    return Plotly.react(element, traces, pcaLayout({
+        barmode: "group", margin: { l: 65, r: 70, t: 28, b: 90 },
+        legend: { orientation: "h", y: -0.2, x: 0.5, xanchor: "center", font: { size: 10 } },
+        xaxis: { title: "Principal Component", gridcolor: "rgba(0,0,0,0)" },
+        yaxis: { title: "Individual explained variance (%)", range: [0, 100], ticksuffix: "%" },
+        yaxis2: { title: "Cumulative explained variance (%)", overlaying: "y", side: "right", range: [0, 105], ticksuffix: "%", showgrid: false, zeroline: false }
+    }), PCA_CHART_CONFIG);
+}
+
 function pcaVarianceTraces(model, prefix = "") {
     const explained = model?.explainedVariance || [];
     const labels = explained.map((_, i) => "PC" + (i + 1));
@@ -186,15 +245,11 @@ function updatePcaExplorer(data) {
     const visualization = document.getElementById("pca-visualization")?.value || "variance";
     const population = document.getElementById("pca-population");
     if (population) population.textContent = data.length.toLocaleString() + " / " + pokemonData.length.toLocaleString() + " Pokémon";
-    document.querySelectorAll(".pca-projection-control").forEach(control => {
-        control.hidden = visualization !== "projection";
-    });
     const panelIds = {
         variance: "pca-variance-panel",
         loadings: "pca-loadings-panel",
         features: "pca-features-panel",
         "subset-full": "pca-subset-full-panel",
-        projection: "pca-projection-panel"
     };
     Object.values(panelIds).forEach(id => {
         document.getElementById(id).hidden = true;
@@ -222,17 +277,5 @@ function updatePcaExplorer(data) {
         if (!fullModel) return;
         renderPcaPopulationComparison("pca-population-comparison-chart", subsetModel, fullModel);
         renderPcaCongruence(subsetModel, fullModel);
-    } else if (visualization === "projection") {
-        const statX = document.getElementById("pca-projection-x").value;
-        const statY = document.getElementById("pca-projection-y").value;
-        if (statX === statY) {
-            document.getElementById("pca-projection-y").value = PCA_FEATURES.find(stat => stat !== statX) || "Attack";
-        }
-        const selectedY = document.getElementById("pca-projection-y").value;
-        const twoFeature = pcaTwoFeatureModel(data, subsetModel.statistics, statX, selectedY);
-        if (!twoFeature) return;
-        const sixFeatureScores = pcaSixFeatureScores(data, subsetModel);
-        renderPcaProjection("pca-projection-2d-chart", data, twoFeature.scores, "PCA fitted to " + statX + " + " + selectedY, twoFeature.explainedVariance);
-        renderPcaProjection("pca-projection-6d-chart", data, sixFeatureScores, "PCA fitted to all six base stats", subsetModel.model.explainedVariance);
     }
 }
