@@ -971,53 +971,143 @@ function renderThreeDimensionalPcaExplorer(data, dimensions) {
     }, { responsive: true, displaylogo: false }).then(() => initializePokemonHoverForChart("three-variable-chart"));
 }
 
+
 function renderThreeDimensionalExplorer(data) {
-    const chart=document.getElementById("three-variable-chart");if(!chart||!window.Plotly||!data)return;
-    const mode = document.getElementById("three-variable-visualization")?.value || "3d";
-    if (mode === "pca-3x3") return renderThreeDimensionalPcaExplorer(data, 3);
-    if (mode === "pca-6x6") return renderThreeDimensionalPcaExplorer(data, 6);
-    const keys=["three-d-x","three-d-y","three-d-z"].map(id=>document.getElementById(id)?.value||"");
-    const primary=document.getElementById("type-filter")?.value||"all",secondary=document.getElementById("secondary-type-filter")?.value||"all";
-    const axes=keys.map(key=>{
-        if(key.startsWith("stat:")){const stat=key.slice(5);return {key,label:explorerStatAxisLabel(stat),categorical:false,value:p=>getExplorerStatValue(p,stat)};}
-        const fieldKey=key.slice(9),field=CATEGORICAL_FIELDS[fieldKey];return {key,label:field?.label||fieldKey,categorical:true,fieldKey,field};
+    const chart = document.getElementById("three-variable-chart");
+    if (!chart || !window.Plotly || !data) return;
+    const keys = ["three-d-x", "three-d-y", "three-d-z"].map(id => document.getElementById(id)?.value || "");
+    const primary = document.getElementById("type-filter")?.value || "all";
+    const secondary = document.getElementById("secondary-type-filter")?.value || "all";
+    const axes = keys.map(key => {
+        if (key.startsWith("stat:")) {
+            const stat = key.slice(5);
+            return { key, stat, label: explorerStatAxisLabel(stat), categorical: false, value: p => getExplorerStatValue(p, stat) };
+        }
+        const fieldKey = key.slice(9), field = CATEGORICAL_FIELDS[fieldKey];
+        return { key, label: field?.label || fieldKey, categorical: true, fieldKey, field };
     });
-    const categoryValue=(axis,p)=>axis.fieldKey==="stage"?evolutionStageDisplayName(axis.field?.get(p)):String(axis.field?.get(p)??"Unknown");
-    const axisData=axes.map(axis=>{
-        if(!axis.categorical)return {axis,values:null,index:null};
-        const categories=categoricalSort(new Set(data.map(p=>categoryValue(axis,p))),axis.fieldKey,data).map(String);
-        return {axis,values:categories,index:new Map(categories.map((value,i)=>[value,i]))};
+    const categoryValue = (axis, pokemon) => axis.fieldKey === "stage"
+        ? evolutionStageDisplayName(axis.field?.get(pokemon))
+        : String(axis.field?.get(pokemon) ?? "Unknown");
+    const axisData = axes.map(axis => {
+        if (!axis.categorical) return { axis, values: null, index: null };
+        const categories = categoricalSort(new Set(data.map(pokemon => categoryValue(axis, pokemon))), axis.fieldKey, data).map(String);
+        return { axis, values: categories, index: new Map(categories.map((value, index) => [value, index])) };
     });
-    const points=data.map(p=>({pokemon:p,coords:axisData.map(({axis,index})=>axis.categorical?index?.get(categoryValue(axis,p)):axis.value(p))}))
-        .filter(point=>point.coords.every(Number.isFinite));
-    const colorMode=document.getElementById("three-variable-color-by")?.value||"type",quantitative=isQuantitativeColorMode(colorMode);
-    const colorMap=quantitative?null:getCategoryColorMap(colorMode,primary,secondary),colorScale=quantitative?getQuantitativeColorScale(colorMode):null;
+    const points = data.map(pokemon => ({
+        pokemon,
+        coords: axisData.map(({ axis, index }) => axis.categorical ? index?.get(categoryValue(axis, pokemon)) : axis.value(pokemon))
+    })).filter(point => point.coords.every(Number.isFinite));
+    const colorMode = document.getElementById("three-variable-color-by")?.value || "type";
+    const quantitative = isQuantitativeColorMode(colorMode);
+    const colorMap = quantitative ? null : getCategoryColorMap(colorMode, primary, secondary);
+    const colorScale = quantitative ? getQuantitativeColorScale(colorMode) : null;
     renderExplorerColorLegend("three-variable-color-legend", data, colorMode, primary, secondary);
-    const customdata=points.map(({pokemon,coords})=>[
-        ...axes.flatMap((axis,i)=>[axis.label,axis.categorical?categoryValue(axis,pokemon):coords[i]]),
-        pokemon.type_1,pokemon.type_2,pokemon.total,pokemon.hp,pokemon.attack,pokemon.defense,pokemon.sp_atk,pokemon.sp_def,pokemon.speed,
-        pokemon.image_url||(pokemon.image_file_path?"../"+pokemon.image_file_path:""),pokemon.pokedex_number,pokemonRowIds?.get?.(pokemon)??-1
+    const customdata = points.map(({ pokemon, coords }) => [
+        ...axes.flatMap((axis, index) => [axis.label, axis.categorical ? categoryValue(axis, pokemon) : coords[index]]),
+        pokemon.type_1, pokemon.type_2, pokemon.total, pokemon.hp, pokemon.attack, pokemon.defense,
+        pokemon.sp_atk, pokemon.sp_def, pokemon.speed,
+        pokemon.image_url || (pokemon.image_file_path ? "../" + pokemon.image_file_path : ""),
+        pokemon.pokedex_number, pokemonRowIds?.get?.(pokemon) ?? -1
     ]);
-    const marker={size:4,opacity:0.82,line:{color:"#0c1422",width:0.35}};
-    if(quantitative){marker.color=points.map(point=>getQuantitativeColorValue(point.pokemon,colorMode));marker.cmin=colorScale.min;marker.cmax=colorScale.max;marker.colorscale=CONTINUOUS_COLOR_SCALE;marker.showscale=true;marker.colorbar=quantitativeColorbar(colorMode);}
-    else marker.color=points.map(point=>getCategoryColor(getColorCategory(point.pokemon,colorMode,primary,secondary),colorMode,colorMap));
-    const trace={type:"scatter3d",mode:"markers",name:"Pokémon",x:points.map(p=>p.coords[0]),y:points.map(p=>p.coords[1]),z:points.map(p=>p.coords[2]),text:points.map(p=>p.pokemon.name||"Pokémon"),customdata,marker,hovertemplate:"%{text}<br>%{customdata[0]}: %{customdata[1]}<br>%{customdata[2]}: %{customdata[3]}<br>%{customdata[4]}: %{customdata[5]}<extra></extra>"};
-    const axisLayout=axisData.map(({axis,values})=>{
-        const config={title:axis.label,backgroundcolor:"rgba(8,18,31,.2)",gridcolor:"#34475e",zerolinecolor:"#52647a",color:"#c5d0de",showbackground:true};
-        if(axis.categorical){config.tickmode="array";config.tickvals=values.map((_,i)=>i);config.ticktext=values;config.range=[-0.5,Math.max(0.5,values.length-0.5)];}
+    const marker = { size: 4, opacity: 0.82, line: { color: "#0c1422", width: 0.35 } };
+    if (quantitative) {
+        marker.color = points.map(point => getQuantitativeColorValue(point.pokemon, colorMode));
+        marker.cmin = colorScale.min; marker.cmax = colorScale.max;
+        marker.colorscale = CONTINUOUS_COLOR_SCALE; marker.showscale = true;
+        marker.colorbar = quantitativeColorbar(colorMode);
+    } else {
+        marker.color = points.map(point => getCategoryColor(getColorCategory(point.pokemon, colorMode, primary, secondary), colorMode, colorMap));
+    }
+    const traces = [{
+        type: "scatter3d", mode: "markers", name: "Pokémon",
+        x: points.map(point => point.coords[0]), y: points.map(point => point.coords[1]), z: points.map(point => point.coords[2]),
+        text: points.map(point => point.pokemon.name || "Pokémon"), customdata, marker,
+        hovertemplate: "<b>%{text}</b><br>%{customdata[0]}: %{customdata[1]}<br>%{customdata[2]}: %{customdata[3]}<br>%{customdata[4]}: %{customdata[5]}<extra></extra>"
+    }];
+    const means = [0, 1, 2].map(index => points.length ? points.reduce((sum, point) => sum + point.coords[index], 0) / points.length : 0);
+    const ranges = [0, 1, 2].map(index => {
+        const values = points.map(point => point.coords[index]);
+        const min = values.length ? Math.min(...values) : -1, max = values.length ? Math.max(...values) : 1;
+        const pad = Math.max((max - min) * 0.06, 0.5);
+        return [min - pad, max + pad];
+    });
+    const addLine = (name, direction, scale, dash, visible = true, color = "#f5d66f") => {
+        const norm = Math.max(...direction.map((value, index) => Math.abs(value) / Math.max(ranges[index][1] - ranges[index][0], 1e-9)), 1e-9);
+        const delta = direction.map((value, index) => value / norm * scale);
+        traces.push({
+            type: "scatter3d", mode: "lines", name,
+            x: [means[0] - delta[0], means[0] + delta[0]],
+            y: [means[1] - delta[1], means[1] + delta[1]],
+            z: [means[2] - delta[2], means[2] + delta[2]],
+            line: { color, width: 5, dash }, visible: visible ? true : "legendonly",
+            hoverinfo: "skip", showlegend: true
+        });
+    };
+    if (points.length >= 2) {
+        const covariance = Array.from({ length: 3 }, (_, i) => Array.from({ length: 3 }, (_, j) =>
+            points.reduce((sum, point) => sum + (point.coords[i] - means[i]) * (point.coords[j] - means[j]), 0) / Math.max(1, points.length - 1)
+        ));
+        addLine("3D line of best fit", jacobiEigenDecomposition(covariance)[0]?.vector || [1, 0, 0], 0.42, "solid", true, "#65d6d1");
+    }
+    ["X", "Y", "Z"].forEach((axisName, index) => {
+        const direction = [0, 0, 0]; direction[index] = 1;
+        addLine("Mean " + axisName + " (" + axes[index].label + ")", direction, 0.5, "dash", true, ["#f5d66f", "#f28062", "#8b79c6"][index]);
+    });
+    const selectedStats = axes.map(axis => axis.categorical ? null : axis.stat);
+    const threeStatBase = selectedStats.every(Boolean) && selectedStats.every(stat => PCA_FEATURES.includes(stat));
+    if (threeStatBase && points.length >= 2) {
+        const stats = calculateStandardization(data);
+        const rows = data.map(pokemon => selectedStats.map(stat => getStandardizedValue(pokemon, stat, stats)));
+        const means3 = [0, 1, 2].map(index => rows.reduce((sum, row) => sum + row[index], 0) / rows.length);
+        const covariance3 = Array.from({ length: 3 }, (_, i) => Array.from({ length: 3 }, (_, j) =>
+            rows.reduce((sum, row) => sum + (row[i] - means3[i]) * (row[j] - means3[j]), 0) / Math.max(1, rows.length - 1)
+        ));
+        jacobiEigenDecomposition(covariance3).slice(0, 3).forEach((pair, index) => {
+            const direction = pair.vector.map((value, axisIndex) => {
+                const displaySd = Math.sqrt(points.reduce((sum, point) => sum + (point.coords[axisIndex] - means[axisIndex]) ** 2, 0) / Math.max(1, points.length - 1));
+                return value * displaySd;
+            });
+            addLine("3×3 PCA · PC" + (index + 1), direction, 0.34, "solid", false, ["#65d6d1", "#f5d66f", "#f28062"][index]);
+        });
+        const fullStats = calculateStandardization(pokemonData);
+        const fullModel = calculateGlobalPCA(pokemonData, fullStats);
+        if (fullModel) fullModel.eigenpairs.slice(0, 6).forEach((pair, index) => {
+            const direction = selectedStats.map((stat, axisIndex) => {
+                const featureIndex = PCA_FEATURES.indexOf(stat);
+                const displaySd = Math.sqrt(points.reduce((sum, point) => sum + (point.coords[axisIndex] - means[axisIndex]) ** 2, 0) / Math.max(1, points.length - 1));
+                return pair.vector[featureIndex] * displaySd;
+            });
+            addLine("6×6 PCA · PC" + (index + 1), direction, 0.34, "solid", false, ["#8b79c6", "#65d6d1", "#f5d66f", "#f28062", "#74ec8f", "#cfba6e"][index]);
+        });
+    }
+    const axisLayout = axisData.map(({ axis, values }) => {
+        const config = { title: axis.label, backgroundcolor: "rgba(8,18,31,.2)", gridcolor: "#34475e", zerolinecolor: "#52647a", color: "#c5d0de", showbackground: true };
+        if (axis.categorical) {
+            config.tickmode = "array"; config.tickvals = values.map((_, index) => index);
+            config.ticktext = values; config.range = [-0.5, Math.max(0.5, values.length - 0.5)];
+        }
         return config;
     });
-    const layout={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(8,18,31,.25)",font:{family:"Manrope,sans-serif",color:"#c5d0de",size:10},margin:{l:0,r:0,t:30,b:0},height:650,showlegend:false,scene:{xaxis:axisLayout[0],yaxis:axisLayout[1],zaxis:axisLayout[2],bgcolor:"rgba(8,18,31,.25)",camera:{eye:{x:1.55,y:1.55,z:1.2}}},hoverlabel:{bgcolor:"#152338",bordercolor:"#65d6d1",font:{color:"#f1f5fb"}}};
-    const title=document.querySelector("#three-variable-chart-title h3"),population=document.getElementById("three-variable-population"),caption=document.getElementById("three-variable-caption");
-    const visualization = document.getElementById("three-variable-visualization")?.value || "3d";
-    const visualizationLabel = visualization === "one-quant-two-cat" ? "1 Quantitative + 2 Categorical"
-        : visualization === "three-cat" ? "3 Categorical" : "3D Scatter";
-    if(title)title.textContent=visualizationLabel+": "+axes.map(axis=>axis.label).join(" · ");
-    if(population)population.textContent=points.length.toLocaleString()+" Pokémon";
-    if(caption)caption.textContent="Each marker is one Pokémon. Categorical axes use evenly spaced labeled positions, while quantitative axes retain their numeric scales. Rotate the scene to inspect the three-variable relationship.";
-    if(!points.length)layout.annotations=[{text:"No Pokémon match the current filters",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper"}];
-    return Plotly.react(chart,points.length?[trace]:[],layout,{responsive:true,displaylogo:false}).then(()=>initializePokemonHoverForChart("three-variable-chart"));
+    const layout = {
+        paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,.25)",
+        font: { family: "Manrope,sans-serif", color: "#c5d0de", size: 10 },
+        margin: { l: 0, r: 0, t: 30, b: 0 }, height: 650, showlegend: true,
+        legend: { orientation: "h", y: -0.08, x: 0.5, xanchor: "center", font: { size: 9 } },
+        scene: { xaxis: axisLayout[0], yaxis: axisLayout[1], zaxis: axisLayout[2], bgcolor: "rgba(8,18,31,.25)", camera: { eye: { x: 1.55, y: 1.55, z: 1.2 } } },
+        hoverlabel: { bgcolor: "#152338", bordercolor: "#65d6d1", font: { color: "#f1f5fb" } }
+    };
+    const title = document.querySelector("#three-variable-chart-title h3");
+    const population = document.getElementById("three-variable-population");
+    const caption = document.getElementById("three-variable-caption");
+    if (title) title.textContent = "3D Scatter: " + axes.map(axis => axis.label).join(" · ");
+    if (population) population.textContent = points.length.toLocaleString() + " Pokémon";
+    if (caption) caption.textContent = "Each marker is one Pokémon. Categorical axes use evenly spaced labeled positions; quantitative axes retain numeric scales. The solid line is the orthogonal 3D best fit. Dashed mean axes intersect at the common center of mass. PCA overlays are available in the legend when all three axes are base stats; click a legend item to toggle them.";
+    if (!points.length) layout.annotations = [{ text: "No Pokémon match the active filters", showarrow: false, x: .5, y: .5, xref: "paper", yref: "paper" }];
+    return Plotly.react(chart, points.length ? traces : [], layout, { responsive: true, displaylogo: false })
+        .then(() => initializePokemonHoverForChart("three-variable-chart"));
 }
+
 
 function initializeCategoricalExplorer() {
     populateColorBySelects();
@@ -1564,54 +1654,29 @@ function initializeAdvancedPlotSections() {
         renderPairplot(getAnalysisPokemon(getFilteredPokemon()))));
 }
 
+
 function configureThreeVariableAxes(mode) {
     const quantitative = Object.keys(QUANTITATIVE_STATS).map(name => ["stat:" + name, categoricalStatLabel(name)]);
     const categorical = Object.entries(CATEGORICAL_FIELDS).map(([key, field]) => ["category:" + key, field.label]);
-    const labelIds = ["three-d-x-label", "three-d-y-label", "three-d-z-label"];
-    const axisLabels = mode === "facet"
-        ? ["X Variable", "Y Variable", "Facet By"]
-        : mode === "one-quant-two-cat"
-            ? ["Categorical X", "Categorical Y", "Quantitative Z"]
-            : mode === "three-cat"
-                ? ["Categorical X", "Categorical Y", "Categorical Z"]
-                : ["X Variable", "Y Variable", "Z Variable"];
-    labelIds.forEach((id, index) => {
+    ["three-d-x-label", "three-d-y-label", "three-d-z-label"].forEach((id, index) => {
         const label = document.getElementById(id);
-        if (label) label.textContent = axisLabels[index];
+        if (label) label.textContent = ["X Variable", "Y Variable", "Z Variable"][index];
     });
-    const configs = mode === "pca-3x3"
-        ? [["quantitative"], ["quantitative"], ["quantitative"]]
-        : mode === "facet"
-        ? [["quantitative"], ["quantitative"], ["categorical"]]
-        : mode === "one-quant-two-cat"
-            ? [["categorical"], ["categorical"], ["quantitative"]]
-            : mode === "three-cat"
-                ? [["categorical"], ["categorical"], ["categorical"]]
-                : [["quantitative", "categorical"], ["quantitative", "categorical"], ["quantitative", "categorical"]];
-    const defaults = mode === "pca-3x3"
-        ? ["stat:Attack", "stat:Defense", "stat:Speed"]
-        : mode === "facet"
-        ? ["stat:Attack", "stat:Defense", "category:stage"]
-        : mode === "one-quant-two-cat"
-            ? ["category:type_1", "category:stage", "stat:Total Stats"]
-            : mode === "three-cat"
-                ? ["category:type_1", "category:type_2", "category:stage"]
-                : ["stat:Attack", "stat:Defense", "stat:Speed"];
     ["three-d-x", "three-d-y", "three-d-z"].forEach((id, index) => {
         const select = document.getElementById(id);
         if (!select) return;
         const previous = select.value;
         select.replaceChildren();
-        configs[index].forEach(kind => {
-            const group = document.createElement("optgroup");
-            group.label = kind === "quantitative" ? "Quantitative" : "Categorical";
-            (kind === "quantitative" ? quantitative : kind === "categorical" ? categorical : [...quantitative, ...categorical])
-                .forEach(([value, label]) => group.appendChild(new Option(label, value)));
+        [["Quantitative", quantitative], ["Categorical", categorical]].forEach(([groupLabel, entries]) => {
+            const group = document.createElement("optgroup"); group.label = groupLabel;
+            entries.forEach(([value, label]) => group.appendChild(new Option(label, value)));
             select.appendChild(group);
         });
+        const defaults = ["stat:Attack", "stat:Defense", "stat:Speed"];
         select.value = [...select.options].some(option => option.value === previous) ? previous : defaults[index];
     });
 }
+
 
 function initializeThreeVariablesExplorer() {
     const visualization = document.getElementById("three-variable-visualization");
