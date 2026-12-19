@@ -2960,7 +2960,7 @@ footer {
     min-height: 1020px !important;
 }
 #pca-population-radar-chart { height: 650px !important; min-height: 650px; }
-#three-variable-chart { height: 700px; min-height: 700px; }
+#three-variable-chart { height: 720px; min-height: 720px; }
 
 #quantitative-marginal-view.scatter-only {
     overflow-x: visible;
