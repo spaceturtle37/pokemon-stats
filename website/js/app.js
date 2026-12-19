@@ -2751,14 +2751,15 @@ function resetFilters() {
     document.getElementById("color-by").value="type";
     const threeVariableColorBy = document.getElementById("three-variable-color-by");
     if (threeVariableColorBy) threeVariableColorBy.value = "type";
-    scatterLayerMode = "points";
-    [["points", "points-layer-button"], ["centroids", "centroids-layer-button"]]
-        .forEach(([mode, id]) => {
-            const button = document.getElementById(id);
-            const active = mode === "points";
-            button.classList.toggle("active", active);
-            button.setAttribute("aria-pressed", String(active));
-        });
+    scatterLayerMode = "pokemon";
+    ["pokemon", "centroids", "ellipses"].forEach(mode => {
+        const button = document.getElementById(mode + "-layer-button");
+        if (!button) return;
+        const active = mode === "pokemon";
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
+    syncScatterLayerControls();
 
     ["hp", "attack", "defense", "sp_atk", "sp_def", "speed", "total"].forEach(stat => {
         const minInput = document.getElementById("stat-" + stat + "-min");
