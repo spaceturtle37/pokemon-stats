@@ -297,6 +297,8 @@
                     <option value="facet">Facet Grid (2 Quantitative + 1 Categorical)</option>
                     <option value="one-quant-two-cat">1 Quantitative + 2 Categorical</option>
                     <option value="three-cat">3 Categorical</option>
+                    <option value="pca-3x3">3×3 Subsystem PCA Projection</option>
+                    <option value="pca-6x6">6×6 PCA Projection</option>
                 </select></div>
                 <div class="control-group"><label id="three-d-x-label" for="three-d-x">X Variable</label><select id="three-d-x"></select></div>
                 <div class="control-group"><label id="three-d-y-label" for="three-d-y">Y Variable</label><select id="three-d-y"></select></div>
@@ -342,19 +344,6 @@
                         <option value="loadings">Component Loadings · Heatmap</option>
                         <option value="features">Features · Component Bar Charts</option>
                         <option value="subset-full">Current Subset vs Full Pokédex</option>
-                        <option value="projection">2×2 vs 6×6 Projection</option>
-                    </select>
-                </div>
-                <div class="control-group pca-projection-control" hidden>
-                    <label for="pca-projection-x">2×2 PCA · First Stat</label>
-                    <select id="pca-projection-x">
-                        <option>HP</option><option>Attack</option><option selected>Defense</option><option>Sp. Atk</option><option>Sp. Def</option><option>Speed</option>
-                    </select>
-                </div>
-                <div class="control-group pca-projection-control" hidden>
-                    <label for="pca-projection-y">2×2 PCA · Second Stat</label>
-                    <select id="pca-projection-y">
-                        <option>HP</option><option selected>Attack</option><option>Defense</option><option>Sp. Atk</option><option>Sp. Def</option><option>Speed</option>
                     </select>
                 </div>
                 <span id="pca-population" class="population-fraction">— Pokémon</span>
@@ -390,19 +379,6 @@
                     <p class="chart-caption">Absolute cosine similarity between subset and full-Pokédex eigenvectors. Values near 1 indicate similar component directions; absolute values ignore arbitrary eigenvector sign.</p>
                     <div id="pca-congruence-chart" class="pca-chart" role="img" aria-label="Heatmap comparing component directions between subset and full Pokédex PCA"></div>
                 </article>
-            </div>
-            <div id="pca-projection-panel" class="pca-view-panel" hidden>
-                <p class="chart-caption">Both panels use the same currently filtered Pokémon. The 2×2 model is fit using the two selected stats; the 6×6 model is fit using all six base stats, then displayed on its first two principal components.</p>
-                <div class="pca-comparison-grid">
-                    <article class="categorical-chart-panel">
-                        <div class="categorical-chart-heading"><div><p class="eyebrow">TWO-FEATURE MODEL</p><h3>2×2 PCA</h3></div></div>
-                        <div id="pca-projection-2d-chart" class="pca-chart pca-projection-chart" role="img" aria-label="PCA projection from a two-stat covariance matrix"></div>
-                    </article>
-                    <article class="categorical-chart-panel">
-                        <div class="categorical-chart-heading"><div><p class="eyebrow">SIX-FEATURE MODEL</p><h3>6×6 PCA</h3></div></div>
-                        <div id="pca-projection-6d-chart" class="pca-chart pca-projection-chart" role="img" aria-label="First two component projection from a six-stat covariance matrix"></div>
-                    </article>
-                </div>
             </div>
         </section>
             </div>
