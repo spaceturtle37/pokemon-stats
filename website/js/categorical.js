@@ -929,7 +929,7 @@ function renderThreeDimensionalPcaExplorer(data, dimensions) {
     const quantitative = isQuantitativeColorMode(colorMode);
     const colorMap = quantitative ? null : getCategoryColorMap(colorMode, primary, secondary);
     const colorScale = quantitative ? getQuantitativeColorScale(colorMode) : null;
-    const burgerMode = mode === "burger";
+    const burgerMode = false;
     const colorLegend = document.getElementById("three-variable-color-legend");
     if (burgerMode) {
         if (colorLegend) colorLegend.replaceChildren();
@@ -1009,7 +1009,13 @@ function renderThreeDimensionalExplorer(data, mode = "3d") {
     const quantitative = isQuantitativeColorMode(colorMode);
     const colorMap = quantitative ? null : getCategoryColorMap(colorMode, primary, secondary);
     const colorScale = quantitative ? getQuantitativeColorScale(colorMode) : null;
-    renderExplorerColorLegend("three-variable-color-legend", data, colorMode, primary, secondary);
+    const burgerMode = mode === "burger";
+    const colorLegend = document.getElementById("three-variable-color-legend");
+    if (burgerMode) {
+        if (colorLegend) colorLegend.replaceChildren();
+    } else {
+        renderExplorerColorLegend("three-variable-color-legend", data, colorMode, primary, secondary);
+    }
     const customdata = points.map(({ pokemon, coords }) => [
         ...axes.flatMap((axis, index) => [axis.label, axis.categorical ? categoryValue(axis, pokemon) : coords[index]]),
         pokemon.type_1, pokemon.type_2, pokemon.total, pokemon.hp, pokemon.attack, pokemon.defense,
