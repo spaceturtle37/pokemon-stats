@@ -908,7 +908,7 @@ function renderThreeDimensionalPcaExplorer(data, dimensions) {
         scores = rows.map(row => eigenpairs.map(pair =>
             row.reduce((sum, value, index) => sum + (value - means[index]) * pair.vector[index], 0)
         ));
-        modelLabel = "PCA fitted to selected 3-stat subsystem";
+        modelLabel = "PCA fitted to selected 3-stat subsystem (" + fields.join(", ") + ")";
     } else {
         const model = calculateGlobalPCA(data, statistics);
         if (!model || model.eigenpairs.length < 3) return;
