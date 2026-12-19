@@ -2906,3 +2906,19 @@ footer {
     .pca-feature-grid { grid-template-columns:minmax(0,1fr); }
     .pca-feature-chart { height:270px; }
 }
+
+/* Taller marginal scatter with equal X/Y data-unit scaling */
+#quantitative-marginal-view .scatter-container,
+#quantitative-marginal-view .scatter-plot,
+#quantitative-marginal-view .y-histogram {
+    height:680px;
+    min-height:680px;
+}
+@media(max-width:900px) {
+    #quantitative-marginal-view .scatter-container,
+    #quantitative-marginal-view .scatter-plot,
+    #quantitative-marginal-view .y-histogram {
+        height:600px;
+        min-height:600px;
+    }
+}
