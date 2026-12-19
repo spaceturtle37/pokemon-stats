@@ -2861,3 +2861,31 @@ footer {
     text-align: center;
     white-space: nowrap;
 }
+
+
+/* Dedicated PCA analysis tab */
+.pca-controls { display:grid; grid-template-columns:minmax(220px,1.4fr) minmax(150px,1fr) minmax(150px,1fr) auto; align-items:end; gap:12px; }
+.pca-controls .control-group { min-width:0; }
+.pca-controls .control-group[hidden] { display:none !important; }
+.pca-method-note { margin:0 0 14px; color:var(--muted); font-size:11px; line-height:1.55; }
+.pca-view-panel[hidden] { display:none !important; }
+.pca-chart { width:100%; min-width:0; height:440px; min-height:360px; }
+.pca-comparison-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:stretch; }
+.pca-comparison-grid > article { min-width:0; }
+.pca-comparison-grid .pca-chart { height:390px; min-height:340px; }
+.pca-congruence-panel { margin-top:14px; }
+.pca-equations-table { width:100%; overflow-x:auto; }
+.pca-equation-table { width:100%; border-collapse:collapse; font-size:12px; }
+.pca-equation-table th,.pca-equation-table td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+.pca-equation-table th { color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.06em; }
+.pca-equation-table td:first-child { color:var(--cyan); font-weight:800; white-space:nowrap; }
+.pca-equation-formula { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; line-height:1.7; overflow-wrap:anywhere; }
+.pca-empty-message { padding:22px; border:1px dashed var(--line); border-radius:10px; color:var(--muted); text-align:center; }
+@media(max-width:900px) {
+  .pca-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .pca-controls #pca-population { grid-column:1/-1; }
+}
+@media(max-width:700px) {
+  .pca-comparison-grid { grid-template-columns:minmax(0,1fr); }
+  .pca-chart,.pca-comparison-grid .pca-chart { height:360px; min-height:320px; }
+}
