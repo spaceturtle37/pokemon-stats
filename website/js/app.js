@@ -2474,12 +2474,12 @@ function updateChart() {
             if(container) {
                 container.style.display="block";
                 container.style.width="100%";
-                container.style.height="560px";
+                container.style.height="680px";
             }
             if(scatter) {
                 scatter.style.display="block";
                 scatter.style.width="100%";
-                scatter.style.height="560px";
+                scatter.style.height="680px";
             }
             const histogramPromises = quantitativeMode === "marginal" ? [
                 drawMarginalHistogram("raw-x-histogram", analysisData, xStat, statistics, standardized, "v", ranges.xRange),
