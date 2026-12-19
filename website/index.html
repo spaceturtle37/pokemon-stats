@@ -165,11 +165,12 @@
                             <p id="view-description">Original Pokémon base-stat values</p>
                         </div>
                         <div class="standardization-controls">
-                            <div class="layer-display-control">
+                            <div id="scatter-layer-control" class="layer-display-control" hidden>
                                 <span>Show</span>
-                                <div class="view-toggle" role="group" aria-label="Scatter data layers">
-                                    <button id="points-layer-button" type="button" class="active" aria-pressed="true">Pokémon</button>
+                                <div class="view-toggle" role="group" aria-label="Scatter data display">
+                                    <button id="pokemon-layer-button" type="button" class="active" aria-pressed="true">Pokémon</button>
                                     <button id="centroids-layer-button" type="button" aria-pressed="false">Centroids</button>
+                                    <button id="ellipses-layer-button" type="button" aria-pressed="false">1σ Ellipses</button>
                                 </div>
                             </div>
                                 
