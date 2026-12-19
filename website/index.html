@@ -24,6 +24,7 @@
             <a class="nav-tab nav-tab-pair" href="#mixed-explorer"><span>Two Mixed</span><span class="nav-tab-subtitle">Variables</span></a>
             <a class="nav-tab nav-tab-advanced" href="#three-variables-explorer"><span>Three</span><span class="nav-tab-subtitle">Variables</span></a>
             <a class="nav-tab nav-tab-advanced" href="#pairplot">Multivariate Analysis</a>
+            <a class="nav-tab nav-tab-advanced" href="#pca-explorer">PCA</a>
         </nav>
     </header>
     <main>
@@ -325,6 +326,82 @@
             </div>
             <div id="pairplot-color-legend" class="color-category-legend"></div>
             <div class="categorical-chart-panel"><div id="pairplot-chart" class="pairplot-chart" role="img" aria-label="Pairwise scatterplot matrix of the selected Pokémon statistics"></div></div>
+        </section>
+        <section id="pca-explorer" class="categorical-section advanced-plot-section pca-explorer-section">
+            <div class="categorical-intro">
+                <p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p>
+                <h2>Principal Component Analysis</h2>
+                <p>Examine how the six base stats combine into orthogonal principal components, how much variation each component explains, and how the results change across Pokémon populations.</p>
+            </div>
+            <div class="advanced-plot-controls pca-controls">
+                <div class="control-group">
+                    <label for="pca-visualization">Visualization</label>
+                    <select id="pca-visualization">
+                        <option value="variance" selected>Explained Variance · Pareto</option>
+                        <option value="loadings">Component Loadings</option>
+                        <option value="equations">Component Equations</option>
+                        <option value="subset-full">Current Subset vs Full Pokédex</option>
+                        <option value="projection">2×2 vs 6×6 Projection</option>
+                    </select>
+                </div>
+                <div class="control-group pca-projection-control" hidden>
+                    <label for="pca-projection-x">2×2 PCA · First Stat</label>
+                    <select id="pca-projection-x">
+                        <option>HP</option><option>Attack</option><option selected>Defense</option><option>Sp. Atk</option><option>Sp. Def</option><option>Speed</option>
+                    </select>
+                </div>
+                <div class="control-group pca-projection-control" hidden>
+                    <label for="pca-projection-y">2×2 PCA · Second Stat</label>
+                    <select id="pca-projection-y">
+                        <option>HP</option><option selected>Attack</option><option>Defense</option><option>Sp. Atk</option><option>Sp. Def</option><option>Speed</option>
+                    </select>
+                </div>
+                <span id="pca-population" class="population-fraction">— Pokémon</span>
+            </div>
+            <p class="pca-method-note">PCA is calculated from standardized (z-score) base stats. Component equations use the six standardized variables; eigenvector signs are fixed for consistent display.</p>
+            <div id="pca-empty-message" class="pca-empty-message" hidden>Select at least two Pokémon to calculate PCA. Adjust or clear the Global Filters.</div>
+            <div id="pca-variance-panel" class="categorical-chart-panel pca-view-panel">
+                <div class="categorical-chart-heading"><div><p class="eyebrow">SCREE + PARETO</p><h3>Explained Variance by Principal Component</h3></div></div>
+                <div id="pca-variance-chart" class="pca-chart" role="img" aria-label="Explained variance and cumulative explained variance for six principal components"></div>
+            </div>
+            <div id="pca-loadings-panel" class="categorical-chart-panel pca-view-panel" hidden>
+                <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTORS</p><h3>Principal Component Loadings</h3></div></div>
+                <div id="pca-loadings-chart" class="pca-chart" role="img" aria-label="Heatmap of six principal component eigenvector coefficients across six base stats"></div>
+            </div>
+            <div id="pca-equations-panel" class="categorical-chart-panel pca-view-panel" hidden>
+                <div class="categorical-chart-heading"><div><p class="eyebrow">LINEAR COMBINATIONS</p><h3>Principal Component Equations</h3></div></div>
+                <div id="pca-equations-table" class="pca-equations-table"></div>
+            </div>
+            <div id="pca-subset-full-panel" class="pca-view-panel" hidden>
+                <div class="pca-comparison-grid">
+                    <article class="categorical-chart-panel">
+                        <div class="categorical-chart-heading"><div><p class="eyebrow">FILTERED POPULATION</p><h3>Current Subset</h3></div></div>
+                        <div id="pca-subset-variance-chart" class="pca-chart" role="img" aria-label="PCA explained variance for the currently filtered Pokémon subset"></div>
+                    </article>
+                    <article class="categorical-chart-panel">
+                        <div class="categorical-chart-heading"><div><p class="eyebrow">REFERENCE POPULATION</p><h3>Full Pokédex</h3></div></div>
+                        <div id="pca-full-variance-chart" class="pca-chart" role="img" aria-label="PCA explained variance for the full Pokédex"></div>
+                    </article>
+                </div>
+                <article class="categorical-chart-panel pca-congruence-panel">
+                    <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTOR ALIGNMENT</p><h3>Component Direction Similarity</h3></div></div>
+                    <p class="chart-caption">Absolute cosine similarity between subset and full-Pokédex eigenvectors. Values near 1 indicate similar component directions; absolute values ignore arbitrary eigenvector sign.</p>
+                    <div id="pca-congruence-chart" class="pca-chart" role="img" aria-label="Heatmap comparing component directions between subset and full Pokédex PCA"></div>
+                </article>
+            </div>
+            <div id="pca-projection-panel" class="pca-view-panel" hidden>
+                <p class="chart-caption">Both panels use the same currently filtered Pokémon. The 2×2 model is fit using the two selected stats; the 6×6 model is fit using all six base stats, then displayed on its first two principal components.</p>
+                <div class="pca-comparison-grid">
+                    <article class="categorical-chart-panel">
+                        <div class="categorical-chart-heading"><div><p class="eyebrow">TWO-FEATURE MODEL</p><h3>2×2 PCA</h3></div></div>
+                        <div id="pca-projection-2d-chart" class="pca-chart pca-projection-chart" role="img" aria-label="PCA projection from a two-stat covariance matrix"></div>
+                    </article>
+                    <article class="categorical-chart-panel">
+                        <div class="categorical-chart-heading"><div><p class="eyebrow">SIX-FEATURE MODEL</p><h3>6×6 PCA</h3></div></div>
+                        <div id="pca-projection-6d-chart" class="pca-chart pca-projection-chart" role="img" aria-label="First two component projection from a six-stat covariance matrix"></div>
+                    </article>
+                </div>
+            </div>
         </section>
             </div>
         </div>
