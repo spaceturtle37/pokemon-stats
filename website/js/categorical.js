@@ -1111,10 +1111,10 @@ function renderThreeDimensionalExplorer(data, mode = "3d") {
     const layout = {
         paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(8,18,31,.25)",
         font: { family: "Manrope,sans-serif", color: "#c5d0de", size: 10 },
-        margin: { l: 0, r: 0, t: 30, b: 125 }, height: 700, showlegend: !burgerMode,
-        legend: { orientation: "h", y: -0.04, x: 0.5, xanchor: "center", font: { size: 9 } },
-        legend2: { orientation: "h", y: -0.14, x: 0.5, xanchor: "center", font: { size: 9 } },
-        legend3: { orientation: "h", y: -0.24, x: 0.5, xanchor: "center", font: { size: 9 } },
+        margin: { l: 0, r: 0, t: 30, b: 150 }, height: 720, showlegend: !burgerMode,
+        legend: { orientation: "h", y: -0.02, x: 0.5, xanchor: "center", font: { size: 9 } },
+        legend2: { orientation: "h", y: -0.10, x: 0.5, xanchor: "center", font: { size: 9 } },
+        legend3: { orientation: "h", y: -0.18, x: 0.5, xanchor: "center", font: { size: 9 } },
         scene: { xaxis: axisLayout[0], yaxis: axisLayout[1], zaxis: axisLayout[2], bgcolor: "rgba(8,18,31,.25)", camera: { eye: { x: 1.55, y: 1.55, z: 1.2 } } },
         hoverlabel: { bgcolor: "#152338", bordercolor: "#65d6d1", font: { color: "#f1f5fb" } }
     };
