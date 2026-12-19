@@ -339,8 +339,8 @@
                     <label for="pca-visualization">Visualization</label>
                     <select id="pca-visualization">
                         <option value="variance" selected>Explained Variance · Pareto</option>
-                        <option value="loadings">Component Loadings</option>
-                        <option value="equations">Component Equations</option>
+                        <option value="loadings">Component Loadings · Heatmap</option>
+                        <option value="features">Features · Component Bar Charts</option>
                         <option value="subset-full">Current Subset vs Full Pokédex</option>
                         <option value="projection">2×2 vs 6×6 Projection</option>
                     </select>
@@ -359,7 +359,7 @@
                 </div>
                 <span id="pca-population" class="population-fraction">— Pokémon</span>
             </div>
-            <p class="pca-method-note">PCA is calculated from standardized (z-score) base stats. Each population comparison uses its own means and standard deviations; component equations show the six standardized variables. Eigenvector signs are fixed for consistent display.</p>
+            <p class="pca-method-note">PCA is calculated from standardized (z-score) base stats. Each population comparison uses its own means and standard deviations. Eigenvector signs are fixed for consistent display.</p>
             <div id="pca-empty-message" class="pca-empty-message" hidden>Select at least two Pokémon to calculate PCA. Adjust or clear the Global Filters.</div>
             <div id="pca-variance-panel" class="categorical-chart-panel pca-view-panel">
                 <div class="categorical-chart-heading"><div><p class="eyebrow">SCREE + PARETO</p><h3>Explained Variance by Principal Component</h3></div></div>
@@ -369,21 +369,22 @@
                 <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTORS</p><h3>Principal Component Loadings</h3></div></div>
                 <div id="pca-loadings-chart" class="pca-chart" role="img" aria-label="Heatmap of six principal component eigenvector coefficients across six base stats"></div>
             </div>
-            <div id="pca-equations-panel" class="categorical-chart-panel pca-view-panel" hidden>
-                <div class="categorical-chart-heading"><div><p class="eyebrow">LINEAR COMBINATIONS</p><h3>Principal Component Equations</h3></div></div>
-                <div id="pca-equations-table" class="pca-equations-table"></div>
+            <div id="pca-features-panel" class="pca-view-panel" hidden>
+                <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTOR FEATURES</p><h3>Six Feature Contributions Across the Principal Components</h3></div></div>
+                <div class="pca-feature-grid">
+                    <article class="categorical-chart-panel"><div id="pca-feature-pc1-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 1"></div></article>
+                    <article class="categorical-chart-panel"><div id="pca-feature-pc2-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 2"></div></article>
+                    <article class="categorical-chart-panel"><div id="pca-feature-pc3-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 3"></div></article>
+                    <article class="categorical-chart-panel"><div id="pca-feature-pc4-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 4"></div></article>
+                    <article class="categorical-chart-panel"><div id="pca-feature-pc5-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 5"></div></article>
+                    <article class="categorical-chart-panel"><div id="pca-feature-pc6-chart" class="pca-feature-chart" role="img" aria-label="Feature coefficients for principal component 6"></div></article>
+                </div>
             </div>
             <div id="pca-subset-full-panel" class="pca-view-panel" hidden>
-                <div class="pca-comparison-grid">
-                    <article class="categorical-chart-panel">
-                        <div class="categorical-chart-heading"><div><p class="eyebrow">FILTERED POPULATION</p><h3>Current Subset</h3></div></div>
-                        <div id="pca-subset-variance-chart" class="pca-chart" role="img" aria-label="PCA explained variance for the currently filtered Pokémon subset"></div>
-                    </article>
-                    <article class="categorical-chart-panel">
-                        <div class="categorical-chart-heading"><div><p class="eyebrow">REFERENCE POPULATION</p><h3>Full Pokédex</h3></div></div>
-                        <div id="pca-full-variance-chart" class="pca-chart" role="img" aria-label="PCA explained variance for the full Pokédex"></div>
-                    </article>
-                </div>
+                <article class="categorical-chart-panel">
+                    <div class="categorical-chart-heading"><div><p class="eyebrow">INDIVIDUAL + CUMULATIVE VARIANCE</p><h3>Current Subset vs. Full Pokédex</h3></div></div>
+                    <div id="pca-population-comparison-chart" class="pca-chart" role="img" aria-label="Grouped comparison of individual and cumulative explained variance for current subset and full Pokédex"></div>
+                </article>
                 <article class="categorical-chart-panel pca-congruence-panel">
                     <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTOR ALIGNMENT</p><h3>Component Direction Similarity</h3></div></div>
                     <p class="chart-caption">Absolute cosine similarity between subset and full-Pokédex eigenvectors. Values near 1 indicate similar component directions; absolute values ignore arbitrary eigenvector sign.</p>
