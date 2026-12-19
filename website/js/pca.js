@@ -38,14 +38,18 @@ function renderPcaFeatureGrid(population) {
         return Plotly.react(element, [{
             type: "bar", orientation: "h",
             y: PCA_FEATURES.map(pcaFeatureLabel), x: values,
-            marker: { color: values.map(value => value >= 0 ? "#65d6d1" : "#f28062") },
+            marker: {
+                color: values, colorscale: "RdBu", reversescale: true, cmin: -1, cmax: 1,
+                showscale: index === 0,
+                colorbar: index === 0 ? { title: "Loading", tickvals: [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1], thickness: 12, len: 0.82 } : undefined
+            },
             text: values.map(value => value.toFixed(3)),
             textposition: "outside", cliponaxis: false,
             hovertemplate: "%{y}<br>Coefficient: %{x:.4f}<extra></extra>"
         }], pcaLayout({
             title: { text: "PC" + (index + 1), font: { size: 13, color: "#e2e8f0" } },
             margin: { l: 76, r: 28, t: 42, b: 28 },
-            xaxis: { title: "Eigenvector coefficient", range: [-1.2, 1.2], zeroline: true },
+            xaxis: { title: "Eigenvector coefficient", range: [-1.2, 1.2], dtick: 0.25, zeroline: true, gridcolor: "rgba(148,163,184,.14)" },
             yaxis: { autorange: "reversed", automargin: true, gridcolor: "rgba(0,0,0,0)" },
             showlegend: false
         }), PCA_CHART_CONFIG);
@@ -241,6 +245,34 @@ function renderPcaProjection(elementId, data, scores, title, explained) {
     }), PCA_CHART_CONFIG);
 }
 
+
+function renderPcaPopulationRadar(subsetPopulation, fullPopulation) {
+    const stats = PCA_FEATURES, labels = stats.map(pcaFeatureLabel);
+    const meanFor = population => stats.map(stat => {
+        const values = population.data.map(pokemon => Number(pokemon[STAT_FIELDS[stat]])).filter(Number.isFinite);
+        return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
+    });
+    const subsetMeans = meanFor(subsetPopulation), fullMeans = meanFor(fullPopulation);
+    const theta = [...labels, labels[0]];
+    const traces = [
+        { type: "scatterpolar", mode: "lines+markers", name: "Current Subset", theta, r: [...subsetMeans, subsetMeans[0]],
+          fill: "toself", fillcolor: "rgba(101,214,209,.13)", line: { color: "#65d6d1", width: 2.5 },
+          marker: { color: "#65d6d1", size: 5 }, hovertemplate: "Current Subset<br>%{theta}: %{r:.2f}<extra></extra>" },
+        { type: "scatterpolar", mode: "lines+markers", name: "Full Pokédex", theta, r: [...fullMeans, fullMeans[0]],
+          fill: "toself", fillcolor: "rgba(139,121,198,.12)", line: { color: "#8b79c6", width: 2.5 },
+          marker: { color: "#8b79c6", size: 5 }, hovertemplate: "Full Pokédex<br>%{theta}: %{r:.2f}<extra></extra>" }
+    ];
+    return Plotly.react("pca-population-radar-chart", traces, pcaLayout({
+        height: 560, margin: { l: 70, r: 70, t: 35, b: 55 },
+        legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.08, font: { size: 10 } },
+        polar: {
+            bgcolor: "rgba(8,18,31,.25)",
+            radialaxis: { visible: true, range: [0, 255], tickvals: [0, 50, 100, 150, 200, 250], gridcolor: "#34475e", tickfont: { size: 9 } },
+            angularaxis: { gridcolor: "#34475e", tickfont: { color: "#f1f5fb", size: 10 }, rotation: 90, direction: "clockwise" }
+        }
+    }), PCA_CHART_CONFIG);
+}
+
 function updatePcaExplorer(data) {
     const visualization = document.getElementById("pca-visualization")?.value || "variance";
     const population = document.getElementById("pca-population");
@@ -277,5 +309,6 @@ function updatePcaExplorer(data) {
         if (!fullModel) return;
         renderPcaPopulationComparison("pca-population-comparison-chart", subsetModel, fullModel);
         renderPcaCongruence(subsetModel, fullModel);
+        renderPcaPopulationRadar(subsetModel, fullModel);
     }
 }
