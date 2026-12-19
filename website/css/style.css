@@ -2971,3 +2971,18 @@ footer {
     width: 100% !important; min-width: 0 !important;
     height: 680px !important; min-height: 680px !important;
 }
+
+/* Keep the repository link at the far right of the site footer. */
+footer .about-repository-link {
+    margin-left: auto;
+    color: var(--cyan);
+    text-decoration: none;
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: inherit;
+    white-space: nowrap;
+}
+footer .about-repository-link:hover { color: var(--yellow); }
+@media(max-width:600px) {
+    footer .about-repository-link { margin-left: 0; }
+}
