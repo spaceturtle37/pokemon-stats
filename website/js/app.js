@@ -2021,7 +2021,7 @@ function drawMarginalHistogram(
         plot_bgcolor: "transparent",
         font: { color: "#9aabc0", size: 9, family: "Manrope, sans-serif" },
         showlegend: false,
-        margin: orientation === "v" ? { l: 55, r: 18, t: 8, b: 5 } : sharedMargins,
+        margin: orientation === "v" ? { l: 157, r: 120, t: 8, b: 5 } : sharedMargins,
         bargap: 0.02,
         hoverlabel: { bgcolor: "#152338", bordercolor: color, align: orientation === "h" ? "right" : "left", font: { color: "#ffffff" } }
     };
@@ -2249,7 +2249,7 @@ function drawScatter(
     const pearsonR = regression?.r;
     layout.annotations = [{
         text: "r = " + (Number.isFinite(pearsonR) ? pearsonR.toFixed(3) : "—"),
-        xref: "paper", yref: "paper", x: 0.97, y: 0.97,
+        xref: "paper", yref: "paper", x: 0.84, y: 0.97,
         xanchor: "right", yanchor: "top", showarrow: false,
         bgcolor: "rgba(8,18,31,.82)", bordercolor: "#34475e",
         borderwidth: 1, borderpad: 4,
