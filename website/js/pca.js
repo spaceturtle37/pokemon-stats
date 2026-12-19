@@ -49,8 +49,8 @@ function renderPcaFeatureGrid(population) {
         }], pcaLayout({
             title: { text: "PC" + (index + 1), font: { size: 13, color: "#e2e8f0" } },
             margin: { l: 76, r: 28, t: 42, b: 28 },
-            xaxis: { title: "Eigenvector coefficient", range: [-1.2, 1.2], dtick: 0.25, zeroline: true, gridcolor: "rgba(148,163,184,.14)" },
-            yaxis: { autorange: "reversed", automargin: true, gridcolor: "rgba(0,0,0,0)" },
+            xaxis: { title: "Eigenvector coefficient", range: [-1.2, 1.2], dtick: 0.25, tickangle: 0, automargin: true, zeroline: true, gridcolor: "rgba(148,163,184,.14)" },
+            yaxis: { autorange: "reversed", automargin: true, tickangle: 0, gridcolor: "rgba(0,0,0,0)" },
             showlegend: false
         }), PCA_CHART_CONFIG);
     }));
@@ -263,8 +263,8 @@ function renderPcaPopulationRadar(subsetPopulation, fullPopulation) {
           marker: { color: "#8b79c6", size: 5 }, hovertemplate: "Full Pokédex<br>%{theta}: %{r:.2f}<extra></extra>" }
     ];
     return Plotly.react("pca-population-radar-chart", traces, pcaLayout({
-        height: 560, margin: { l: 70, r: 70, t: 35, b: 55 },
-        legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.08, font: { size: 10 } },
+        height: 650, margin: { l: 85, r: 85, t: 35, b: 110 },
+        legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.12, font: { size: 10 } },
         polar: {
             bgcolor: "rgba(8,18,31,.25)",
             radialaxis: { visible: true, range: [0, 255], tickvals: [0, 50, 100, 150, 200, 250], gridcolor: "#34475e", tickfont: { size: 9 } },
@@ -281,34 +281,42 @@ function updatePcaExplorer(data) {
         variance: "pca-variance-panel",
         loadings: "pca-loadings-panel",
         features: "pca-features-panel",
-        "subset-full": "pca-subset-full-panel",
+        radar: "pca-radar-panel",
+        similarity: "pca-similarity-panel"
     };
     Object.values(panelIds).forEach(id => {
-        document.getElementById(id).hidden = true;
+        const panel = document.getElementById(id);
+        if (panel) { panel.hidden = true; panel.style.opacity = "1"; panel.style.pointerEvents = ""; }
     });
-    document.getElementById(panelIds[visualization] || panelIds.variance).hidden = false;
+    const activePanel = document.getElementById(panelIds[visualization] || panelIds.variance);
+    if (activePanel) activePanel.hidden = false;
     const empty = data.length < 2;
     document.getElementById("pca-empty-message").hidden = !empty;
     Object.values(panelIds).forEach(id => {
-        document.getElementById(id).style.opacity = empty ? "0.25" : "1";
-        document.getElementById(id).style.pointerEvents = empty ? "none" : "";
+        const panel = document.getElementById(id);
+        if (panel) {
+            panel.style.opacity = empty ? "0.25" : "1";
+            panel.style.pointerEvents = empty ? "none" : "";
+        }
     });
     if (empty) return;
 
     const subsetModel = pcaModelForPopulation(data);
     if (!subsetModel) return;
 
-    if (visualization === "variance") {
-        renderPcaVarianceChart("pca-variance-chart", subsetModel.model);
+    if (visualization === "variance" || visualization === "radar" || visualization === "similarity") {
+        const fullModel = pcaModelForPopulation(pokemonData);
+        if (!fullModel) return;
+        if (visualization === "variance") {
+            renderPcaPopulationComparison("pca-variance-chart", subsetModel, fullModel);
+        } else if (visualization === "radar") {
+            renderPcaPopulationRadar(subsetModel, fullModel);
+        } else {
+            renderPcaCongruence(subsetModel, fullModel);
+        }
     } else if (visualization === "loadings") {
         renderPcaLoadingsChart("pca-loadings-chart", subsetModel);
     } else if (visualization === "features") {
         renderPcaFeatureGrid(subsetModel);
-    } else if (visualization === "subset-full") {
-        const fullModel = pcaModelForPopulation(pokemonData);
-        if (!fullModel) return;
-        renderPcaPopulationComparison("pca-population-comparison-chart", subsetModel, fullModel);
-        renderPcaCongruence(subsetModel, fullModel);
-        renderPcaPopulationRadar(subsetModel, fullModel);
     }
 }
