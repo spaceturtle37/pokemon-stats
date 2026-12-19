@@ -331,7 +331,7 @@
             <div class="categorical-intro">
                 <p class="eyebrow">PRINCIPAL COMPONENT ANALYSIS</p>
                 <h2>Principal Component Analysis</h2>
-                <p>Examine how the six base stats combine into orthogonal principal components, how much variation each component explains, and how the results change across Pokémon populations.</p>
+                <p>Examine how the six base stats combine into orthogonal principal components, how much variation each component explains, and how the results change across Pokémon populations. Toggle the full-Pokédex comparison on or off for every view.</p>
             </div>
             <div class="advanced-plot-controls pca-controls">
                 <div class="control-group">
@@ -340,7 +340,7 @@
                         <option value="variance" selected>Explained Variance · Pareto</option>
                         <option value="loadings">Component Loadings · Heatmap</option>
                         <option value="features">Features · Component Bar Charts</option>
-                        <option value="radar">Mean Base Stats · Radar Comparison</option>
+                        <option value="radar">PCA Eigenvector · Radar Plots</option>
                         <option value="similarity">Component Direction Similarity</option>
                     </select>
                 </div>
@@ -375,7 +375,7 @@
                 </div>
             </div>
             <div id="pca-radar-panel" class="categorical-chart-panel pca-view-panel" hidden>
-                <div class="categorical-chart-heading"><div><p class="eyebrow">BASE STAT PROFILE</p><h3>Mean Base Stats · Radar Comparison</h3></div></div>
+                <div class="categorical-chart-heading"><div><p class="eyebrow">EIGENVECTOR RADAR PLOTS</p><h3>PCA Eigenvectors · Radar Comparison</h3></div></div>
                 <div id="pca-population-radar-chart" class="pca-chart" role="img" aria-label="Radar comparison of mean base stats for the current subset and full Pokédex"></div>
             </div>
             <div id="pca-similarity-panel" class="categorical-chart-panel pca-view-panel" hidden>
