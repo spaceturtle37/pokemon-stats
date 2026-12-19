@@ -2889,3 +2889,20 @@ footer {
   .pca-comparison-grid { grid-template-columns:minmax(0,1fr); }
   .pca-chart,.pca-comparison-grid .pca-chart { height:360px; min-height:320px; }
 }
+
+/* PCA feature coefficient small multiples */
+.pca-feature-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    align-items:stretch;
+}
+.pca-feature-grid > article { min-width:0; padding:4px; }
+.pca-feature-chart { width:100%; min-width:0; height:285px; min-height:250px; }
+@media(max-width:1000px) {
+    .pca-feature-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+    .pca-feature-grid { grid-template-columns:minmax(0,1fr); }
+    .pca-feature-chart { height:270px; }
+}
